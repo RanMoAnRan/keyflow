@@ -4,12 +4,20 @@ import { ErrorTable } from '../ErrorTable'
 import { getRowsFromErrorWordData } from '../ErrorTable/columns'
 import { ReviewDetail } from '../ReviewDetail'
 import useErrorWordData from '../hooks/useErrorWords'
+import { ProInlineNotice } from '@/components/ProGate'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { currentChapterAtom, currentDictIdAtom, dictPlacesAtom, missedPracticeAtom, reviewModeInfoAtom } from '@/store'
 import type { Dictionary } from '@/typings'
 import { getChapterName } from '@/utils'
+import {
+  FREE_DICT_TRIAL_CHAPTERS,
+  isChapterLockedForUser,
+  isProDictionary,
+  useDictTieringEnabled,
+  useHasProAccess,
+} from '@/utils/entitlements'
 import range from '@/utils/range'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useMemo, useState } from 'react'
@@ -25,6 +33,9 @@ enum Tab {
 }
 
 export default function DictDetail({ dictionary: dict }: { dictionary: Dictionary }) {
+  const hasPro = useHasProAccess()
+  const dictTieringEnabled = useDictTieringEnabled()
+  const isProDict = isProDictionary(dict.id)
   const [currentChapter, setCurrentChapter] = useAtom(currentChapterAtom)
   const [currentDictId, setCurrentDictId] = useAtom(currentDictIdAtom)
   const dictPlaces = useAtomValue(dictPlacesAtom)
@@ -56,6 +67,10 @@ export default function DictDetail({ dictionary: dict }: { dictionary: Dictionar
 
   const onChangeChapter = useCallback(
     (index: number) => {
+      if (isChapterLockedForUser(dict.id, index, hasPro, dictTieringEnabled)) {
+        navigate('/go-premium')
+        return
+      }
       setMissedPractice(null)
       setCurrentDictId(dict.id)
       setCurrentChapter(index)
@@ -63,7 +78,17 @@ export default function DictDetail({ dictionary: dict }: { dictionary: Dictionar
       setReviewModeInfo((old) => ({ ...old, isReviewMode: false }))
       navigate('/')
     },
-    [dict.id, navigate, setCurrentChapter, setCurrentDictId, setDictPlaces, setMissedPractice, setReviewModeInfo],
+    [
+      dict.id,
+      dictTieringEnabled,
+      hasPro,
+      navigate,
+      setCurrentChapter,
+      setCurrentDictId,
+      setDictPlaces,
+      setMissedPractice,
+      setReviewModeInfo,
+    ],
   )
 
   const handleTabChange = useCallback(
@@ -129,6 +154,15 @@ export default function DictDetail({ dictionary: dict }: { dictionary: Dictionar
         <Tabs value={curTab} className="h-[28rem] w-full">
           <TabsContent value={Tab.Chapters} className="mt-0 h-full">
             <ScrollArea className="h-[28rem] pr-2">
+              {dictTieringEnabled && !hasPro && isProDict && (
+                <div className="mb-4">
+                  <ProInlineNotice
+                    compact
+                    title={`PRO 词库 · 前 ${FREE_DICT_TRIAL_CHAPTERS} 章免费试练`}
+                    description={`开通 PRO 解锁「${dict.name}」全部 ${dict.chapterCount} 个章节。`}
+                  />
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {range(0, dict.chapterCount, 1).map((index) => (
                   <Chapter
@@ -137,6 +171,7 @@ export default function DictDetail({ dictionary: dict }: { dictionary: Dictionar
                     label={getChapterName(dict, index)}
                     checked={chapter === index}
                     dictID={dict.id}
+                    locked={isChapterLockedForUser(dict.id, index, hasPro, dictTieringEnabled)}
                     onChange={onChangeChapter}
                   />
                 ))}

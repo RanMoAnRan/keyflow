@@ -13,6 +13,8 @@ type TypingPracticePanelProps = {
   speakingIndex?: number | null
   onToggleParagraphSpeech?: (index: number) => void
   onSpeakParagraph?: (index: number) => void
+  canUseSpeech?: boolean
+  onSpeechLocked?: () => void
 }
 
 function toPracticeSegments(paragraphs: string[]) {
@@ -98,6 +100,8 @@ export default function TypingPracticePanel({
   speakingIndex = null,
   onToggleParagraphSpeech,
   onSpeakParagraph,
+  canUseSpeech = true,
+  onSpeechLocked,
 }: TypingPracticePanelProps) {
   const segments = useMemo(() => toPracticeSegments(paragraphs), [paragraphs])
   const [playKeySound, playWrongSound, playHintSound] = useKeySounds()
@@ -120,6 +124,10 @@ export default function TypingPracticePanel({
   const hasMountedAutoSpeakRef = useRef(false)
 
   const toggleAutoSpeak = () => {
+    if (!canUseSpeech) {
+      onSpeechLocked?.()
+      return
+    }
     setAutoSpeak((prev) => {
       const next = !prev
       try {
@@ -320,7 +328,7 @@ export default function TypingPracticePanel({
       hasMountedAutoSpeakRef.current = true
       return
     }
-    if (autoSpeak && !isFinished && currentIndex < paragraphs.length) {
+    if (canUseSpeech && autoSpeak && !isFinished && currentIndex < paragraphs.length) {
       onSpeakParagraph?.(currentIndex)
     }
     // Speak whenever advancing to a new paragraph with autoSpeak enabled

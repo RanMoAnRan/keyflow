@@ -145,27 +145,29 @@ async function findReusablePendingOrder(userId: string, planId: string): Promise
 }
 
 async function createOrder(request: Request, payload: Record<string, unknown>) {
+  const { notifyUrl, enabled } = getAlipayEnv()
+  if (!enabled) {
+    return jsonResponse({ ok: false, error: '在线支付宝支付暂未开放，请前往会员中心使用兑换码开通。' }, 503)
+  }
+
   const userId = await requireUserId(request)
   const planCode = parsePlanCode(payload.planCode)
   const plan = await getPlanByCode(planCode)
-  const { mockMode, notifyUrl } = getAlipayEnv()
 
-  if (!mockMode) {
-    const existing = await findReusablePendingOrder(userId, plan.id)
-    if (existing && existing.qr_code) {
-      return jsonResponse({
-        ok: true,
-        provider: 'alipay',
-        orderNo: existing.order_no,
-        planCode: plan.code,
-        amount: existing.amount,
-        orderStatus: 'pending',
-        qrCode: existing.qr_code,
-        payUrl: existing.qr_code,
-        expiresAt: resolveOrderExpiresAt(existing),
-        reused: true,
-      })
-    }
+  const existing = await findReusablePendingOrder(userId, plan.id)
+  if (existing && existing.qr_code) {
+    return jsonResponse({
+      ok: true,
+      provider: 'alipay',
+      orderNo: existing.order_no,
+      planCode: plan.code,
+      amount: existing.amount,
+      orderStatus: 'pending',
+      qrCode: existing.qr_code,
+      payUrl: existing.qr_code,
+      expiresAt: resolveOrderExpiresAt(existing),
+      reused: true,
+    })
   }
 
   const orderNo = generateOrderNo()
@@ -207,26 +209,6 @@ async function createOrder(request: Request, payload: Record<string, unknown>) {
       throw new Error(legacyInsert.error?.message || fullInsert.error?.message || '创建订单失败。')
     }
     createdOrder = legacyInsert.data
-  }
-
-  if (mockMode) {
-    const paid = await markOrderPaid({
-      orderNo,
-      providerTxnId: `MOCK_${orderNo}`,
-      paidAmount: plan.price_cny,
-      rawPayload: { mock: true, order_no: orderNo },
-    })
-    return jsonResponse({
-      ok: true,
-      provider: 'alipay',
-      orderNo,
-      planCode: plan.code,
-      amount: plan.price_cny,
-      orderStatus: 'paid',
-      expiresAt,
-      premiumExpiresAt: paid.premiumExpiresAt,
-      mock: true,
-    })
   }
 
   try {
@@ -347,17 +329,8 @@ async function getOrderStatus(request: Request, payload: Record<string, unknown>
   let premiumExpiresAt: string | null = null
 
   if (order.status === 'pending') {
-    const { mockMode } = getAlipayEnv()
-    if (mockMode) {
-      const paid = await markOrderPaid({
-        orderNo,
-        providerTxnId: `MOCK_${orderNo}`,
-        paidAmount: order.amount,
-        rawPayload: { mock: true, order_no: orderNo },
-      })
-      orderStatus = 'paid'
-      premiumExpiresAt = paid.premiumExpiresAt
-    } else {
+    const { enabled } = getAlipayEnv()
+    if (enabled) {
       try {
         const refreshed = await refreshPendingOrder(order)
         orderStatus = refreshed.orderStatus
@@ -424,8 +397,8 @@ async function cancelOrder(request: Request, payload: Record<string, unknown>) {
     })
   }
 
-  const { mockMode } = getAlipayEnv()
-  if (!mockMode) {
+  const { enabled } = getAlipayEnv()
+  if (enabled) {
     try {
       await callAlipayApi({
         method: 'alipay.trade.close',

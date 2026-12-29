@@ -14,6 +14,7 @@ import {
   reviewModeInfoAtom,
   wordDictationConfigAtom,
 } from '@/store'
+import { isChapterLockedForUser, useDictTieringEnabled, useHasProAccess } from '@/utils/entitlements'
 import { Transition } from '@headlessui/react'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useEffect, useMemo } from 'react'
@@ -26,6 +27,8 @@ const ResultScreen = () => {
   // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
   const { state, dispatch } = useContext(TypingContext)!
 
+  const hasPro = useHasProAccess()
+  const dictTieringEnabled = useDictTieringEnabled()
   const setWordDictationConfig = useSetAtom(wordDictationConfigAtom)
   const currentDictInfo = useAtomValue(currentDictInfoAtom)
   const [currentChapter, setCurrentChapter] = useAtom(currentChapterAtom)
@@ -80,6 +83,15 @@ const ResultScreen = () => {
   const isLastChapter = useMemo(() => {
     return currentChapter >= currentDictInfo.chapterCount - 1
   }, [currentChapter, currentDictInfo])
+
+  const isNextChapterLocked = useMemo(
+    () =>
+      !isLastChapter &&
+      !isReviewMode &&
+      !practiceQueue &&
+      isChapterLockedForUser(currentDictInfo.id, currentChapter + 1, hasPro, dictTieringEnabled),
+    [currentChapter, currentDictInfo.id, dictTieringEnabled, hasPro, isLastChapter, isReviewMode, practiceQueue],
+  )
 
   const correctRate = useMemo(() => {
     const chapterLength = state.chapterData.words.length
@@ -167,10 +179,14 @@ const ResultScreen = () => {
       return old
     })
     if (!isLastChapter) {
+      if (isNextChapterLocked) {
+        navigate('/go-premium')
+        return
+      }
       setCurrentChapter((old) => old + 1)
       dispatch({ type: TypingStateActionType.NEXT_CHAPTER })
     }
-  }, [dispatch, isLastChapter, isReviewMode, setCurrentChapter, setMissedPractice, setWordDictationConfig])
+  }, [dispatch, isLastChapter, isNextChapterLocked, isReviewMode, navigate, setCurrentChapter, setMissedPractice, setWordDictationConfig])
 
   const exitButtonHandler = useCallback(() => {
     if (practiceQueue) {
@@ -337,14 +353,14 @@ const ResultScreen = () => {
                 </button>
               )}
               {!isLastChapter && !isReviewMode && !practiceQueue && (
-                <Tooltip content="快捷键：enter">
+                <Tooltip content={isNextChapterLocked ? '开通 PRO 解锁全部章节' : '快捷键：enter'}>
                   <button
                     className="my-btn-primary h-10 px-6 text-sm font-semibold"
                     type="button"
                     onClick={nextButtonHandler}
-                    title="下一章节"
+                    title={isNextChapterLocked ? '开通 PRO 解锁下一章' : '下一章节'}
                   >
-                    下一章节
+                    {isNextChapterLocked ? '开通 PRO 解锁下一章' : '下一章节'}
                   </button>
                 </Tooltip>
               )}

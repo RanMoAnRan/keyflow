@@ -1,13 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { PasswordInput } from '@/components/ui/password-input'
 import { businessSessionAtom } from '@/store/businessAtom'
-import {
-  fetchLatestPremiumExpiresAt,
-  formatAuthErrorMessage,
-  getSupabaseClient,
-  isSupabaseConfigured,
-  toBusinessSession,
-} from '@/utils/supabaseAuth'
+import { formatAuthErrorMessage, getSupabaseClient, hydrateBusinessSession, isSupabaseConfigured } from '@/utils/supabaseAuth'
 import { useSetAtom } from 'jotai'
 import { type FormEvent, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -117,14 +111,8 @@ export default function ResetPasswordPage() {
         throw updateError
       }
       if (data.user) {
-        const premiumExpiresAt = await fetchLatestPremiumExpiresAt(data.user.id)
-        setSession((previous) => {
-          const next = toBusinessSession(data.user, previous)
-          return {
-            ...next,
-            premiumExpiresAt: premiumExpiresAt ?? next.premiumExpiresAt,
-          }
-        })
+        const hydrated = await hydrateBusinessSession(data.user)
+        setSession(hydrated)
       }
       setRecoveryState('done')
     } catch (err) {

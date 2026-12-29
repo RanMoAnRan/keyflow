@@ -26,15 +26,14 @@
 
 Set these in Supabase Edge Functions secrets:
 
+- `ALIPAY_ENABLED` (default: `false`; must be explicitly set to `true` to enable real Alipay order creation)
 - `ALIPAY_APP_ID`
 - `ALIPAY_PRIVATE_KEY` (PKCS#8 application private key)
 - `ALIPAY_PUBLIC_KEY` (Alipay public key — required for `alipay-notify` webhook RSA2 verification)
 - `ALIPAY_GATEWAY` (optional, default: `https://openapi.alipay.com/gateway.do`)
 - `ALIPAY_NOTIFY_URL` (optional, default: `${SUPABASE_URL}/functions/v1/alipay-notify`)
 
-Optional for local testing:
-
-- `ALIPAY_MOCK=true` (create/status will simulate successful payment)
+> **Security note:** `ALIPAY_MOCK` has been permanently removed for security reasons and is ignored by the runtime. Online Alipay order creation is disabled unless `ALIPAY_ENABLED=true`.
 
 ### Deploy commands
 

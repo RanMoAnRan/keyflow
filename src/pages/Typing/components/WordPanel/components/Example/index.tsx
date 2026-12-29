@@ -1,5 +1,7 @@
+import { ProBadge, ProInlineNotice } from '@/components/ProGate'
 import { fontSizeConfigAtom, isTextSelectableAtom } from '@/store'
 import type { WordExample, WordNoteKind } from '@/typings'
+import { useHasProAccess } from '@/utils/entitlements'
 import { splitAtWord } from '@/utils/exampleWord'
 import { examplesFetcher, getExampleUrl, getNotesUrl, getWordLookupKey, notesFetcher } from '@/utils/wordListFetcher'
 import { useAtomValue } from 'jotai'
@@ -104,6 +106,7 @@ type ExampleProps = {
 }
 
 export default function Example({ dictId, wordName, notation, showTrans, isWordHidden, isTabHeld }: ExampleProps) {
+  const hasPro = useHasProAccess()
   const { translateFont } = useAtomValue(fontSizeConfigAtom)
   const isTextSelectable = useAtomValue(isTextSelectableAtom)
   const [isNotePinned, setIsNotePinned] = useState(false)
@@ -115,7 +118,7 @@ export default function Example({ dictId, wordName, notation, showTrans, isWordH
   const { exampleUrl, examplesLoaded, example } = useDictExample(dictId, wordName, notation)
   const notesUrl = getNotesUrl(dictId)
   const isNotesOpen = isTabHeld || isNotePinned
-  const { note, isLoading: isNoteLoading, notesLoaded } = useDictNote(dictId, wordName, notation, isNotesOpen)
+  const { note, isLoading: isNoteLoading, notesLoaded } = useDictNote(dictId, wordName, notation, hasPro && isNotesOpen)
 
   const plainExampleText = example && !example.en ? example.ja || example.text : undefined
   const showSentence = Boolean(example && !(isWordHidden && plainExampleText))
@@ -162,40 +165,50 @@ export default function Example({ dictId, wordName, notation, showTrans, isWordH
           >
             <IconSparkles className="h-3.5 w-3.5 text-orange-500" />
             <span>{isNotePinned ? '收起搭配与助记' : '搭配 / 助记'}</span>
+            {!hasPro && <ProBadge />}
             <kbd className="kf-kbd ml-0.5 text-[10px]">Tab</kbd>
           </button>
 
-          {isNotesOpen && (
-            <div className="w-full rounded-xl border border-orange-500/25 bg-white/95 px-4 py-3 text-left shadow-sm dark:border-orange-500/20 dark:bg-zinc-900/90">
-              {isNoteLoading && !notesLoaded ? (
-                <p className="text-center text-xs text-zinc-400">正在加载搭配与助记...</p>
-              ) : hasNoteContent && note ? (
-                <div className="space-y-2.5">
-                  {note.m && (
-                    <div className="flex items-start gap-2">
-                      <NoteKindBadge kind={note.k} />
-                      <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">{note.m}</p>
-                    </div>
-                  )}
-                  {note.c && note.c.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 border-t border-zinc-100 pt-2 dark:border-zinc-800">
-                      {note.c.map(([phrase, meaning], idx) => (
-                        <div
-                          key={`${phrase}-${idx}`}
-                          className="inline-flex items-baseline gap-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-1 text-xs dark:border-zinc-700/70 dark:bg-zinc-800/60"
-                        >
-                          <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">{phrase}</span>
-                          <span className="text-zinc-500 dark:text-zinc-400">{meaning}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">该词条暂无额外搭配或助记</p>
-              )}
-            </div>
-          )}
+          {isNotesOpen &&
+            (!hasPro ? (
+              <div className="w-full">
+                <ProInlineNotice
+                  compact
+                  title="AI 搭配与词根助记为 PRO 专享"
+                  description="开通后长按 Tab 即可查看词根拆解、近义辨析与高频短语搭配。"
+                />
+              </div>
+            ) : (
+              <div className="w-full rounded-xl border border-orange-500/25 bg-white/95 px-4 py-3 text-left shadow-sm dark:border-orange-500/20 dark:bg-zinc-900/90">
+                {isNoteLoading && !notesLoaded ? (
+                  <p className="text-center text-xs text-zinc-400">正在加载搭配与助记...</p>
+                ) : hasNoteContent && note ? (
+                  <div className="space-y-2.5">
+                    {note.m && (
+                      <div className="flex items-start gap-2">
+                        <NoteKindBadge kind={note.k} />
+                        <p className="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">{note.m}</p>
+                      </div>
+                    )}
+                    {note.c && note.c.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 border-t border-zinc-100 pt-2 dark:border-zinc-800">
+                        {note.c.map(([phrase, meaning], idx) => (
+                          <div
+                            key={`${phrase}-${idx}`}
+                            className="inline-flex items-baseline gap-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-1 text-xs dark:border-zinc-700/70 dark:bg-zinc-800/60"
+                          >
+                            <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">{phrase}</span>
+                            <span className="text-zinc-500 dark:text-zinc-400">{meaning}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">该词条暂无额外搭配或助记</p>
+                )}
+              </div>
+            ))}
         </div>
       )}
     </div>

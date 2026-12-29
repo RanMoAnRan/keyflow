@@ -3,10 +3,12 @@ import { toCheckRows } from './checkRows'
 import { parseWordList } from './parseWordList'
 import type { FileProblem } from './readFile'
 import { readFile } from './readFile'
+import { ProGateCard } from '@/components/ProGate'
 import { CHAPTER_LENGTH } from '@/constants'
 import { currentChapterAtom, currentDictIdAtom, customDictsVersionAtom, practiceQueueAtom } from '@/store'
 import type { LanguageType } from '@/typings'
 import { createCustomDict } from '@/utils/db/custom-dicts'
+import { useHasProAccess } from '@/utils/entitlements'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
 import { useSetAtom } from 'jotai'
 import { useRef, useState } from 'react'
@@ -36,6 +38,7 @@ const LANGUAGE_OPTIONS: Array<{ value: LanguageType; label: string }> = [
 ]
 
 export default function ImportDictPage() {
+  const hasPro = useHasProAccess()
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const setCurrentDictId = useSetAtom(currentDictIdAtom)
@@ -131,6 +134,33 @@ export default function ImportDictPage() {
     } finally {
       setIsSaving(false)
     }
+  }
+
+  if (!hasPro) {
+    return (
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center gap-3 border-b border-[var(--kf-border)] px-6 py-4">
+          <NavLink
+            to="/gallery"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+            title="返回词库"
+          >
+            <IconArrowLeft className="h-4 w-4" />
+          </NavLink>
+          <div>
+            <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">导入自定义词库</h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">支持 Excel / CSV / TSV / TXT / Markdown 词表导入</p>
+          </div>
+        </div>
+        <ProGateCard
+          title="解锁自定义词库导入"
+          description="将你的专业术语、错题清单或自制词表一键导入 KeyFlow，自动分章并支持编辑与导出。"
+          features={['拖拽上传 .xlsx / .csv / .txt / .md 文件', '自动去重与释义合并校对', '无限创建与编辑个人词库']}
+          backTo="/gallery"
+          backLabel="返回内置词库"
+        />
+      </div>
+    )
   }
 
   return (

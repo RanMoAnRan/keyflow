@@ -1,9 +1,11 @@
+import { ProGateCard } from '@/components/ProGate'
 import { idDictionaryMap } from '@/resources/dictionary'
 import { db } from '@/utils/db'
 import { articleDB } from '@/utils/db/articles'
 import { knownWordsDB } from '@/utils/db/known-words'
 import { sentenceDB } from '@/utils/db/sentences'
 import { wordBookDB } from '@/utils/db/word-book'
+import { useHasProAccess } from '@/utils/entitlements'
 import { getReviewSummary } from '@/utils/review'
 import { toDay } from '@/utils/review/schedule'
 import { downloadYearReviewPng } from '@/utils/shareCard'
@@ -52,6 +54,7 @@ function calcLongestStreak(days: Set<number>): number {
 }
 
 export default function YearReviewPage() {
+  const hasPro = useHasProAccess()
   const year = 2026
   const [data, setData] = useState<YearReviewData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -164,6 +167,33 @@ export default function YearReviewPage() {
 
   const maxMonthly = data ? Math.max(1, ...data.monthlyCounts.map((m) => m.count)) : 1
   const isEmpty = Boolean(data && data.totalWords === 0 && data.sentenceCount === 0 && data.articleCount === 0)
+
+  if (!hasPro) {
+    return (
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center gap-3 border-b border-[var(--kf-border)] px-6 py-4">
+          <NavLink
+            to="/analysis"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400"
+            title="返回数据统计"
+          >
+            <IconArrowLeft className="h-4 w-4" />
+          </NavLink>
+          <div>
+            <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{year} 年度学习回顾</h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">生成你的专属年度数据报告与高清分享海报</p>
+          </div>
+        </div>
+        <ProGateCard
+          title="解锁 2026 年度学习回顾与分享海报"
+          description="汇总全年练习天数、最长连胜、词库分布、薄弱按键与高光月份，并一键导出高清 PNG 海报。"
+          features={['完整 12 个月练习热力与趋势总结', '薄弱按键与主力词库深度画像', '一键导出高清年度回顾分享图']}
+          backTo="/analysis"
+          backLabel="返回数据统计"
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">

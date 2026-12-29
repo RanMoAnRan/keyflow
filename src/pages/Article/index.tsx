@@ -1,9 +1,11 @@
 import TypingPracticePanel from './TypingPracticePanel'
+import { ProBadge, ProGateCard, ProInlineNotice } from '@/components/ProGate'
 import { findArticleById, getArticleCategoryLabel, getArticleLevelLabel } from '@/resources/articles'
 import { getByline, libraryArticles } from '@/resources/libraryArticles'
 import { useArticles } from '@/resources/useArticles'
 import { pronunciationConfigAtom } from '@/store'
 import { getCustomArticle, saveArticlePracticeRecord } from '@/utils/db/articles'
+import { FREE_CURATED_ARTICLE_LIMIT, isArticleFree, useHasProAccess } from '@/utils/entitlements'
 import { getSavedSentenceVoiceMode, speakParagraphsSequentially, speakSentence, stopSentenceSpeech } from '@/utils/sentenceVoice'
 import { fetchJson } from '@/utils/wordListFetcher'
 import { useAtomValue } from 'jotai'
@@ -47,6 +49,7 @@ export default function ArticlePage() {
   const rawId = id ? (isLibArticle ? id.slice(4) : isCustomArticle ? id.slice(7) : id) : undefined
 
   const pronunciationConfig = useAtomValue(pronunciationConfigAtom)
+  const hasPro = useHasProAccess()
   const { articles, error: curatedError, isLoading: curatedLoading } = useArticles()
   const [isTypingPracticeOpen, setIsTypingPracticeOpen] = useState(true)
   const [externalArticle, setExternalArticle] = useState<UnifiedArticle | null>(null)
@@ -54,6 +57,7 @@ export default function ArticlePage() {
   const [externalError, setExternalError] = useState(false)
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null)
   const [isReadingAll, setIsReadingAll] = useState(false)
+  const [showSpeechLockedTip, setShowSpeechLockedTip] = useState(false)
 
   useEffect(() => {
     if (!isLibArticle && !isCustomArticle) {
@@ -168,6 +172,10 @@ export default function ArticlePage() {
   }, [])
 
   const handleToggleReadAll = useCallback(() => {
+    if (!hasPro) {
+      setShowSpeechLockedTip(true)
+      return
+    }
     if (!currentArticle || currentArticle.paragraphs.length === 0) return
     if (isReadingAll) {
       stopAllSpeech()
@@ -186,10 +194,14 @@ export default function ArticlePage() {
         setIsReadingAll(false)
       },
     })
-  }, [accent, currentArticle, isReadingAll, pronunciationConfig.rate, pronunciationConfig.volume, stopAllSpeech])
+  }, [accent, currentArticle, hasPro, isReadingAll, pronunciationConfig.rate, pronunciationConfig.volume, stopAllSpeech])
 
   const handleSpeakParagraph = useCallback(
     (index: number) => {
+      if (!hasPro) {
+        setShowSpeechLockedTip(true)
+        return
+      }
       if (!currentArticle) return
       const text = currentArticle.paragraphs[index]
       if (!text) return
@@ -205,7 +217,7 @@ export default function ArticlePage() {
         },
       })
     },
-    [accent, currentArticle, pronunciationConfig.rate, pronunciationConfig.volume],
+    [accent, currentArticle, hasPro, pronunciationConfig.rate, pronunciationConfig.volume],
   )
 
   const handleToggleParagraphSpeech = useCallback(
@@ -254,6 +266,34 @@ export default function ArticlePage() {
     )
   }
 
+  if (!hasPro && !isArticleFree(currentArticle.id, articles)) {
+    return (
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--kf-border)] px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <h1 className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">文章精读</h1>
+            <span className="text-zinc-300 dark:text-zinc-700">/</span>
+            <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">{currentArticle.title}</span>
+          </div>
+          <Link
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            to="/article-gallery"
+          >
+            返回文章库
+            <IconArrowNarrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <ProGateCard
+          title="解锁全部 314 篇双语文章与自定义精读"
+          description={`免费版已开放精选精读前 ${FREE_CURATED_ARTICLE_LIMIT} 篇文章。开通 PRO 即可畅读全部公版双语名篇、粘贴自建英文文章并开启全文语音朗读。`}
+          features={['314 篇双语公版文库无限精读', '自定义粘贴英文文章自动排版练习', '全文连读 / 逐段朗读 / 跟打自动发音']}
+          backTo="/article-gallery"
+          backLabel="浏览免费精选文章"
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">
       <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--kf-border)] px-6">
@@ -274,6 +314,7 @@ export default function ArticlePage() {
           >
             {isReadingAll ? <IconPlayerStop className="h-3.5 w-3.5" /> : <IconVolume className="h-3.5 w-3.5" />}
             {isReadingAll ? '停止朗读' : '朗读全文'}
+            {!hasPro && <ProBadge />}
           </button>
           <button
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors focus:outline-none ${
@@ -327,6 +368,12 @@ export default function ArticlePage() {
             ))}
           </div>
 
+          {!hasPro && showSpeechLockedTip && (
+            <div className="mt-5">
+              <ProInlineNotice title="文章语音朗读为 PRO 会员专享" description="开通 PRO 后支持全文连读、逐段精听与打字自动跟读。" />
+            </div>
+          )}
+
           {isTypingPracticeOpen ? (
             <TypingPracticePanel
               articleId={currentArticle.id}
@@ -336,6 +383,8 @@ export default function ArticlePage() {
               speakingIndex={speakingIndex}
               onToggleParagraphSpeech={handleToggleParagraphSpeech}
               onSpeakParagraph={handleSpeakParagraph}
+              canUseSpeech={hasPro}
+              onSpeechLocked={() => setShowSpeechLockedTip(true)}
             />
           ) : (
             <div className="mt-8 space-y-5 text-[17px] leading-8 text-zinc-800 dark:text-zinc-200">

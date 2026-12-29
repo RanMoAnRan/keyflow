@@ -10,13 +10,16 @@ import {
   fetchUserOrders,
   formatOrderStatusLabel,
   getPlanByCode,
+  redeemMembershipCode,
 } from '@/utils/paymentApi'
-import { fetchLatestPremiumExpiresAt, formatDate, formatDateTime, getPremiumRemainingDays, isPremiumActive } from '@/utils/supabaseAuth'
+import { fetchLatestPremiumStatus, formatDate, formatDateTime, getPremiumRemainingDays, isPremiumActive } from '@/utils/supabaseAuth'
 import { useAtom } from 'jotai'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import IconCheck from '~icons/tabler/check'
+import IconExternalLink from '~icons/tabler/external-link'
 import IconRefresh from '~icons/tabler/refresh'
+import IconTicket from '~icons/tabler/ticket'
 
 function getOrderBadgeClass(status: string) {
   if (status === 'paid') return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
@@ -42,6 +45,10 @@ export default function PremiumPage() {
   const [orders, setOrders] = useState<OrderHistoryItem[]>([])
   const [isLoadingOrders, setIsLoadingOrders] = useState(false)
   const [isRefreshingStatus, setIsRefreshingStatus] = useState(false)
+  const [redeemCodeInput, setRedeemCodeInput] = useState('')
+  const [isRedeeming, setIsRedeeming] = useState(false)
+  const [redeemError, setRedeemError] = useState('')
+  const redeemInputRef = useRef<HTMLInputElement>(null)
 
   const selectedPlan = useMemo(() => getPlanByCode(plans, selectedPlanCode), [plans, selectedPlanCode])
   const premiumActive = isPremiumActive(session?.premiumExpiresAt)
@@ -83,22 +90,60 @@ export default function PremiumPage() {
     }
     setIsRefreshingStatus(true)
     try {
-      const [latestExpire] = await Promise.all([fetchLatestPremiumExpiresAt(session.userId), loadOrders()])
-      if (latestExpire) {
-        setSession((previous) => (previous ? { ...previous, premiumExpiresAt: latestExpire } : previous))
+      const [status] = await Promise.all([fetchLatestPremiumStatus(session.userId), loadOrders()])
+      if (status.ok) {
+        setSession((previous) => (previous ? { ...previous, premiumExpiresAt: status.expiresAt } : previous))
       }
     } finally {
       setIsRefreshingStatus(false)
     }
   }
 
-  const openPayDialog = (planCode: string) => {
+  const focusRedeemInput = () => {
+    redeemInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    window.setTimeout(() => redeemInputRef.current?.focus(), 200)
+  }
+
+  const onSubmitRedeem = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     if (!session) {
       navigate(loginPath)
       return
     }
+    const normalized = redeemCodeInput.trim().toUpperCase()
+    if (!normalized) {
+      setRedeemError('请输入兑换码后再点击兑换。')
+      return
+    }
+    setRedeemError('')
+    setPaySuccessMessage('')
+    setIsRedeeming(true)
+    try {
+      const res = await redeemMembershipCode(normalized)
+      setSession((previous) => (previous ? { ...previous, premiumExpiresAt: res.premiumExpiresAt } : previous))
+      setRedeemCodeInput('')
+      setPaySuccessMessage(
+        `兑换成功！已开通/续期「${res.planName}」（+${res.durationDays} 天），会员到期：${formatDate(res.premiumExpiresAt)}。`,
+      )
+    } catch (err) {
+      setRedeemError(err instanceof Error ? err.message : '兑换失败，请检查兑换码是否正确。')
+    } finally {
+      setIsRedeeming(false)
+    }
+  }
+
+  const openPayDialog = (plan: PlanMeta) => {
+    if (!session) {
+      navigate(loginPath)
+      return
+    }
+    if (!plan.buyUrl) {
+      setRedeemError(`已选择「${plan.name}」，请在此输入兑换码激活；如需购买请联系管理员获取兑换码。`)
+      focusRedeemInput()
+      return
+    }
     setResumeOrder(null)
-    setSelectedPlanCode(planCode)
+    setSelectedPlanCode(plan.code)
     setPaySuccessMessage('')
     setIsPayDialogOpen(true)
   }
@@ -177,6 +222,40 @@ export default function PremiumPage() {
             </div>
           ) : null}
 
+          {/* Redeem Code Activation */}
+          <section className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-600/10 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400">
+                  <IconTicket className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">兑换码激活 PRO</h3>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    在爱发电 / 面包多等平台购买后，将收到的兑换码粘贴到此处秒速开通或续期。
+                  </p>
+                </div>
+              </div>
+            </div>
+            <form onSubmit={onSubmitRedeem} className="mt-3.5 flex flex-col gap-2.5 sm:flex-row">
+              <input
+                ref={redeemInputRef}
+                type="text"
+                value={redeemCodeInput}
+                onChange={(e) => {
+                  setRedeemCodeInput(e.target.value.toUpperCase())
+                  if (redeemError) setRedeemError('')
+                }}
+                placeholder="输入兑换码，如 KF30-XXXX-XXXX-XXXX"
+                className="h-10 flex-1 rounded-lg border border-zinc-200 bg-zinc-50/60 px-3.5 font-mono text-sm uppercase tracking-wider text-zinc-900 outline-none transition-colors placeholder:normal-case placeholder:tracking-normal focus:border-orange-500 focus:bg-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              />
+              <Button type="submit" disabled={isRedeeming} className="h-10 shrink-0 px-6">
+                {session ? (isRedeeming ? '兑换中...' : '立即兑换') : '登录后兑换'}
+              </Button>
+            </form>
+            {redeemError ? <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{redeemError}</p> : null}
+          </section>
+
           <div className="grid gap-5 md:grid-cols-3">
             {plans.map((plan) => {
               const isRecommended = Boolean(plan.badge)
@@ -219,9 +298,21 @@ export default function PremiumPage() {
                     </ul>
                   </div>
 
-                  <Button variant={isRecommended ? 'default' : 'outline'} className="mt-6 w-full" onClick={() => openPayDialog(plan.code)}>
-                    {premiumActive ? '立即续费' : '立即开通'}
-                  </Button>
+                  {plan.buyUrl ? (
+                    <div className="mt-6 space-y-2">
+                      <Button asChild variant={isRecommended ? 'default' : 'outline'} className="w-full">
+                        <a href={plan.buyUrl} target="_blank" rel="noopener noreferrer">
+                          前往购买兑换码
+                          <IconExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                        </a>
+                      </Button>
+                      <p className="text-center text-[11px] text-zinc-400 dark:text-zinc-500">购买后回到本页上方粘贴兑换码激活</p>
+                    </div>
+                  ) : (
+                    <Button variant={isRecommended ? 'default' : 'outline'} className="mt-6 w-full" onClick={() => openPayDialog(plan)}>
+                      {premiumActive ? '使用兑换码续费' : '使用兑换码开通'}
+                    </Button>
+                  )}
                 </section>
               )
             })}

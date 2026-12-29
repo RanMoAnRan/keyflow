@@ -10,6 +10,7 @@ export const loadImportDictPage = () => import('./pages/ImportDict')
 export const loadOwnDictPage = () => import('./pages/OwnDict')
 export const loadSentencePage = () => import('./pages/Sentence')
 export const loadYearReviewPage = () => import('./pages/YearReview')
+export const loadAdminPage = () => import('./pages/Admin')
 
 const routeLoaderEntries: Array<[string, () => Promise<unknown>]> = [
   ['/article-gallery', loadArticleGalleryPage],
@@ -24,6 +25,7 @@ const routeLoaderEntries: Array<[string, () => Promise<unknown>]> = [
   ['/settings', loadSettingsPage],
   ['/import-dict', loadImportDictPage],
   ['/own-dict', loadOwnDictPage],
+  ['/admin', loadAdminPage],
 ]
 
 const preloadedPrefixes = new Set<string>()

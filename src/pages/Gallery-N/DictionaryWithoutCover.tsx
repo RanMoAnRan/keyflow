@@ -1,11 +1,13 @@
 import DictDetail from './DictDetail'
 import { useDictStats } from './hooks/useDictStats'
+import { ProBadge } from '@/components/ProGate'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import useIntersectionObserver from '@/hooks/useIntersectionObserver'
 import { currentDictIdAtom } from '@/store'
 import type { Dictionary } from '@/typings'
 import { calcChapterCount } from '@/utils'
+import { isProDictionary, useDictTieringEnabled, useHasProAccess } from '@/utils/entitlements'
 import * as Progress from '@radix-ui/react-progress'
 import { useAtomValue } from 'jotai'
 import { useMemo, useRef } from 'react'
@@ -15,6 +17,9 @@ interface Props {
 }
 
 export default function DictionaryComponent({ dictionary }: Props) {
+  const hasPro = useHasProAccess()
+  const dictTieringEnabled = useDictTieringEnabled()
+  const isProDict = isProDictionary(dictionary.id)
   const currentDictID = useAtomValue(currentDictIdAtom)
 
   const divRef = useRef<HTMLDivElement>(null)
@@ -54,11 +59,22 @@ export default function DictionaryComponent({ dictionary }: Props) {
               >
                 {dictionary.name}
               </h1>
-              {isSelected && (
-                <span className="shrink-0 rounded-md bg-orange-600/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
-                  当前学习
-                </span>
-              )}
+              <div className="flex shrink-0 items-center gap-1">
+                {dictTieringEnabled &&
+                  !hasPro &&
+                  (isProDict ? (
+                    <ProBadge />
+                  ) : (
+                    <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                      全本免费
+                    </span>
+                  ))}
+                {isSelected && (
+                  <span className="rounded-md bg-orange-600/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
+                    当前学习
+                  </span>
+                )}
+              </div>
             </div>
             <TooltipProvider>
               <Tooltip delayDuration={400}>

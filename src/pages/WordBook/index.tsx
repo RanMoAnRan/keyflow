@@ -1,9 +1,11 @@
+import { ProGateCard } from '@/components/ProGate'
 import { NoteKindBadge, useDictNote } from '@/pages/Typing/components/WordPanel/components/Example'
 import { idDictionaryMap } from '@/resources/dictionary'
 import { practiceQueueAtom } from '@/store'
 import { removeKnownWord, restoreKnownWord, useKnownWords } from '@/utils/db/known-words'
 import type { IWordBookEntry } from '@/utils/db/record'
 import { removeFromWordBook, restoreToWordBook, useWordBook } from '@/utils/db/word-book'
+import { useHasProAccess } from '@/utils/entitlements'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
 import { useSetAtom } from 'jotai'
 import { useMemo, useRef, useState } from 'react'
@@ -49,6 +51,7 @@ function EntryNoteRow({ entry }: { entry: IWordBookEntry }) {
 }
 
 export default function WordBookPage() {
+  const hasPro = useHasProAccess()
   const navigate = useNavigate()
   const setPracticeQueue = useSetAtom(practiceQueueAtom)
   const wordBookEntries = useWordBook()
@@ -131,6 +134,26 @@ export default function WordBookPage() {
     const wb = utils.book_new()
     utils.book_append_sheet(wb, ws, tab === 'wordbook' ? '生词本' : '熟词本')
     writeFileXLSX(wb, `${tab === 'wordbook' ? 'KeyFlow_生词本' : 'KeyFlow_熟词本'}.xlsx`)
+  }
+
+  if (!hasPro) {
+    return (
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center justify-between border-b border-[var(--kf-border)] px-6 py-4">
+          <div className="flex flex-col gap-0.5">
+            <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">生词 / 熟词本</h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">收藏重点难点词汇，或将已掌握词条标熟自动跳过</p>
+          </div>
+        </div>
+        <ProGateCard
+          title="解锁生词本与熟词本管理"
+          description="集中沉淀个人难点词与已掌握词，支持一键展开 AI 助记、发起专项重练及导出 Excel 复习表格。"
+          features={['跨词典生词收藏与专项练习', '标熟单词全局自动跳过', '一键导出生词/熟词本为 Excel']}
+          backTo="/"
+          backLabel="返回打字练习"
+        />
+      </div>
+    )
   }
 
   return (

@@ -1,11 +1,13 @@
+import { ProBadge } from '@/components/ProGate'
 import Tooltip from '@/components/Tooltip'
 import { currentChapterAtom, currentDictInfoAtom, dictPlacesAtom, isReviewModeAtom, missedPracticeAtom, practiceQueueAtom } from '@/store'
 import { getChapterName } from '@/utils'
+import { isChapterLockedForUser, useDictTieringEnabled, useHasProAccess } from '@/utils/entitlements'
 import range from '@/utils/range'
 import { Listbox, Transition } from '@headlessui/react'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { Fragment } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import IconCheck from '~icons/tabler/check'
 import IconX from '~icons/tabler/x'
 
@@ -14,6 +16,9 @@ interface DictChapterButtonProps {
 }
 
 export const DictChapterButton = ({ hideDictSwitch = false }: DictChapterButtonProps) => {
+  const hasPro = useHasProAccess()
+  const dictTieringEnabled = useDictTieringEnabled()
+  const navigate = useNavigate()
   const currentDictInfo = useAtomValue(currentDictInfoAtom)
   const [currentChapter, setCurrentChapter] = useAtom(currentChapterAtom)
   const setDictPlaces = useSetAtom(dictPlacesAtom)
@@ -26,6 +31,10 @@ export const DictChapterButton = ({ hideDictSwitch = false }: DictChapterButtonP
     !practiceQueue && Boolean(missedPractice && missedPractice.dictId === currentDictInfo.id && missedPractice.chapter === currentChapter)
 
   const handleChangeChapter = (chapterIndex: number) => {
+    if (isChapterLockedForUser(currentDictInfo.id, chapterIndex, hasPro, dictTieringEnabled)) {
+      navigate('/go-premium')
+      return
+    }
     setMissedPractice(null)
     setPracticeQueue(null)
     setCurrentChapter(chapterIndex)
@@ -86,20 +95,26 @@ export const DictChapterButton = ({ hideDictSwitch = false }: DictChapterButtonP
               </Listbox.Button>
               <Transition as={Fragment} leave="transition ease-in duration-100" leaveFrom="opacity-100" leaveTo="opacity-0">
                 <Listbox.Options className="listbox-options left-0 z-30 w-auto min-w-[10rem] max-w-[18rem] whitespace-nowrap">
-                  {range(0, chapterCount, 1).map((index) => (
-                    <Listbox.Option key={index} value={index}>
-                      {({ selected }) => (
-                        <div className="group flex cursor-pointer items-center justify-between gap-2 whitespace-nowrap">
-                          {selected ? (
-                            <span className="listbox-options-icon shrink-0">
-                              <IconCheck className="h-3.5 w-3.5 focus:outline-none" />
+                  {range(0, chapterCount, 1).map((index) => {
+                    const locked = isChapterLockedForUser(currentDictInfo.id, index, hasPro, dictTieringEnabled)
+                    return (
+                      <Listbox.Option key={index} value={index}>
+                        {({ selected }) => (
+                          <div className="group flex cursor-pointer items-center justify-between gap-2 whitespace-nowrap">
+                            {selected ? (
+                              <span className="listbox-options-icon shrink-0">
+                                <IconCheck className="h-3.5 w-3.5 focus:outline-none" />
+                              </span>
+                            ) : null}
+                            <span className={`truncate ${locked ? 'text-zinc-400 dark:text-zinc-500' : ''}`}>
+                              {getChapterName(currentDictInfo, index)}
                             </span>
-                          ) : null}
-                          <span className="truncate">{getChapterName(currentDictInfo, index)}</span>
-                        </div>
-                      )}
-                    </Listbox.Option>
-                  ))}
+                            {locked && <ProBadge />}
+                          </div>
+                        )}
+                      </Listbox.Option>
+                    )
+                  })}
                 </Listbox.Options>
               </Transition>
             </div>

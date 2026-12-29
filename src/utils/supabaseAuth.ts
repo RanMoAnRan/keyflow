@@ -1,4 +1,4 @@
-import type { BusinessSession } from '@/store/businessAtom'
+import type { AppFeatureFlags, BusinessSession, UserRole } from '@/store/businessAtom'
 import { createClient } from '@supabase/supabase-js'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 
@@ -178,6 +178,10 @@ export function formatDateTime(iso?: string | null, fallback = '-') {
   return date.toLocaleString('zh-CN', { hour12: false })
 }
 
+export function isSuperAdmin(session?: BusinessSession | null) {
+  return session?.role === 'super_admin'
+}
+
 export function toBusinessSession(user: User, previous?: BusinessSession | null): BusinessSession {
   const email = (user.email || previous?.email || '').trim()
   const metadataDisplayName = user.user_metadata?.display_name
@@ -185,18 +189,43 @@ export function toBusinessSession(user: User, previous?: BusinessSession | null)
     typeof metadataDisplayName === 'string' && metadataDisplayName.trim()
       ? metadataDisplayName.trim()
       : email.split('@')[0] || previous?.displayName || 'keyflow_user'
+  const appMetaRole = user.app_metadata?.role
+  const role: UserRole =
+    appMetaRole === 'super_admin' ? 'super_admin' : previous?.userId === user.id && previous.role ? previous.role : 'user'
 
   return {
     userId: user.id,
     email,
     displayName,
     premiumExpiresAt: previous?.userId === user.id ? previous.premiumExpiresAt : undefined,
+    role,
   }
 }
 
-export async function fetchLatestPremiumExpiresAt(userId: string) {
+export async function fetchUserRoleStatus(userId: string): Promise<{ ok: boolean; role: UserRole }> {
   if (!userId) {
-    return undefined
+    return { ok: true, role: 'user' }
+  }
+  try {
+    const supabase = getSupabaseClient()
+    const { data, error } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle()
+    if (error) {
+      return { ok: false, role: 'user' }
+    }
+    return { ok: true, role: data?.role === 'super_admin' ? 'super_admin' : 'user' }
+  } catch {
+    return { ok: false, role: 'user' }
+  }
+}
+
+export async function fetchUserRole(userId: string): Promise<UserRole> {
+  const result = await fetchUserRoleStatus(userId)
+  return result.role
+}
+
+export async function fetchLatestPremiumStatus(userId: string): Promise<{ ok: boolean; expiresAt?: string }> {
+  if (!userId) {
+    return { ok: true, expiresAt: undefined }
   }
 
   try {
@@ -206,16 +235,54 @@ export async function fetchLatestPremiumExpiresAt(userId: string) {
       .select('end_at')
       .eq('user_id', userId)
       .eq('status', 'active')
+      .gt('end_at', new Date().toISOString())
       .order('end_at', { ascending: false })
       .limit(1)
       .maybeSingle()
 
     if (error) {
-      return undefined
+      return { ok: false }
     }
 
-    return data?.end_at || undefined
+    return { ok: true, expiresAt: data?.end_at || undefined }
   } catch {
-    return undefined
+    return { ok: false }
+  }
+}
+
+export async function fetchLatestPremiumExpiresAt(userId: string) {
+  const result = await fetchLatestPremiumStatus(userId)
+  return result.expiresAt
+}
+
+export async function hydrateBusinessSession(user: User, previous?: BusinessSession | null): Promise<BusinessSession> {
+  const [premiumStatus, roleStatus] = await Promise.all([fetchLatestPremiumStatus(user.id), fetchUserRoleStatus(user.id)])
+  const base = toBusinessSession(user, previous)
+  const sameUserPrev = previous?.userId === user.id ? previous : null
+
+  const premiumExpiresAt = premiumStatus.ok ? premiumStatus.expiresAt : sameUserPrev?.premiumExpiresAt
+  const role: UserRole =
+    user.app_metadata?.role === 'super_admin' ? 'super_admin' : roleStatus.ok ? roleStatus.role : sameUserPrev?.role ?? 'user'
+
+  return {
+    ...base,
+    premiumExpiresAt,
+    role,
+  }
+}
+
+export async function fetchAppFeatureFlags(): Promise<AppFeatureFlags> {
+  if (!isSupabaseConfigured()) {
+    return { dictTieringEnabled: true }
+  }
+  try {
+    const supabase = getSupabaseClient()
+    const { data, error } = await supabase.from('app_settings').select('value').eq('key', 'dict_tiering_enabled').maybeSingle()
+    if (error || !data) {
+      return { dictTieringEnabled: true }
+    }
+    return { dictTieringEnabled: data.value !== false }
+  } catch {
+    return { dictTieringEnabled: true }
   }
 }

@@ -1,3 +1,4 @@
+import { ProGateCard } from '@/components/ProGate'
 import useKeySounds from '@/hooks/useKeySounds'
 import { dictionaries, idDictionaryMap } from '@/resources/dictionary'
 import { currentDictIdAtom, pronunciationConfigAtom } from '@/store'
@@ -5,6 +6,12 @@ import type { WordExample } from '@/typings'
 import { saveSentenceRecord } from '@/utils/db/sentences'
 import type { SentenceMode } from '@/utils/db/sentences'
 import { toggleWordBook, useIsInWordBook } from '@/utils/db/word-book'
+import {
+  FREE_DAILY_SENTENCE_LIMIT,
+  getTodayFreeSentenceCount,
+  incrementTodayFreeSentenceCount,
+  useHasProAccess,
+} from '@/utils/entitlements'
 import { splitAtWord } from '@/utils/exampleWord'
 import { getSavedSentenceVoiceMode, saveSentenceVoiceMode, speakSentence, stopSentenceSpeech } from '@/utils/sentenceVoice'
 import type { SentenceVoiceMode } from '@/utils/sentenceVoice'
@@ -102,6 +109,9 @@ function SourceWordBookmark({ word, dictId }: { word: string; dictId: string }) 
 }
 
 export default function SentencePage() {
+  const hasPro = useHasProAccess()
+  const [freeUsedToday, setFreeUsedToday] = useState(() => getTodayFreeSentenceCount())
+  const isSentenceQuotaReached = !hasPro && freeUsedToday >= FREE_DAILY_SENTENCE_LIMIT
   const currentDictId = useAtomValue(currentDictIdAtom)
   const pronunciationConfig = useAtomValue(pronunciationConfigAtom)
   const [playKeySound, playBeepSound, playHintSound] = useKeySounds()
@@ -219,7 +229,7 @@ export default function SentencePage() {
 
   // Auto-read sentence when entering a new sentence
   useEffect(() => {
-    if (!groupFinished && currentItem && pronunciationConfig.isOpen && typedLength === 0) {
+    if (!isSentenceQuotaReached && !groupFinished && currentItem && pronunciationConfig.isOpen && typedLength === 0) {
       speakCurrent(currentItem.en)
     }
     return () => {
@@ -227,18 +237,18 @@ export default function SentencePage() {
     }
     // Only auto-read on sentence/group/mode change
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentItem?.en, groupFinished, mode, safeGroupIndex, selectedDictId])
+  }, [currentItem?.en, groupFinished, isSentenceQuotaReached, mode, safeGroupIndex, selectedDictId])
 
   // Live elapsed timer
   useEffect(() => {
-    if (groupFinished || !currentItem) return
+    if (isSentenceQuotaReached || groupFinished || !currentItem) return
     const timer = window.setInterval(() => {
       if (sentenceStartedAtRef.current) {
         setElapsedSec((prev) => prev + 1)
       }
     }, 1000)
     return () => window.clearInterval(timer)
-  }, [currentItem, groupFinished])
+  }, [currentItem, groupFinished, isSentenceQuotaReached])
 
   const advanceSentence = useCallback(
     (entry: GroupResult) => {
@@ -260,6 +270,10 @@ export default function SentencePage() {
       sentenceStartedAtRef.current = null
       peekedRef.current = false
 
+      if (!hasPro) {
+        setFreeUsedToday(incrementTodayFreeSentenceCount())
+      }
+
       if (sentenceIndex + 1 < groupSentences.length) {
         setSentenceIndex((prev) => prev + 1)
       } else {
@@ -267,7 +281,7 @@ export default function SentencePage() {
         stopSentenceSpeech()
       }
     },
-    [groupSentences.length, mode, selectedDictId, sentenceIndex],
+    [groupSentences.length, hasPro, mode, selectedDictId, sentenceIndex],
   )
 
   const handleSkip = useCallback(() => {
@@ -284,7 +298,7 @@ export default function SentencePage() {
   }, [advanceSentence, currentItem, groupFinished, typedLength, wrongCount])
 
   useEffect(() => {
-    if (groupFinished || !currentItem) return
+    if (isSentenceQuotaReached || groupFinished || !currentItem) return
 
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
@@ -363,6 +377,7 @@ export default function SentencePage() {
     currentItem,
     groupFinished,
     handleSkip,
+    isSentenceQuotaReached,
     mode,
     playBeepSound,
     playHintSound,
@@ -401,6 +416,11 @@ export default function SentencePage() {
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--kf-border)] px-6 py-3.5">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">句子练习</h1>
+          {!hasPro && (
+            <span className="rounded-md border border-orange-500/20 bg-orange-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-orange-700 dark:text-orange-300">
+              今日免费 {Math.min(freeUsedToday, FREE_DAILY_SENTENCE_LIMIT)}/{FREE_DAILY_SENTENCE_LIMIT} 句
+            </span>
+          )}
 
           {/* Dict Picker */}
           <Listbox
@@ -498,7 +518,13 @@ export default function SentencePage() {
 
       {/* Main Stage */}
       <div className="flex min-h-0 flex-1 flex-col items-center justify-between overflow-y-auto px-6 py-8">
-        {isLoading ? (
+        {isSentenceQuotaReached ? (
+          <ProGateCard
+            title={`今日 ${FREE_DAILY_SENTENCE_LIMIT} 句免费额度已用完`}
+            description="明天会自动重置 5 句免费额度；开通 PRO 会员可立即解锁无限句子练习与完整例句语音。"
+            features={['无限句子练习（看着打 / 挖空打 / 看中文）', '全部词库双语例句无缝切换', '自然整句朗读与逐词发音']}
+          />
+        ) : isLoading ? (
           <div className="grid flex-1 place-content-center text-xs text-zinc-500">正在加载例句...</div>
         ) : groupSentences.length === 0 ? (
           <div className="grid flex-1 place-content-center text-xs text-zinc-500">该词典暂无可用英文例句，请切换其他词典</div>

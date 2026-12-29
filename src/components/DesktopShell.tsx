@@ -1,10 +1,12 @@
 import { LoadingUI } from '@/components/Loading'
+import { ProBadge } from '@/components/ProGate'
 import SettingsDialog from '@/components/SettingsDialog'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { preloadRoute } from '@/routeLoaders'
 import { isOpenDarkModeAtom } from '@/store'
 import { businessSessionAtom } from '@/store/businessAtom'
-import { getSupabaseClient, isPremiumActive, isSupabaseConfigured } from '@/utils/supabaseAuth'
+import { hasProAccess } from '@/utils/entitlements'
+import { getSupabaseClient, isPremiumActive, isSupabaseConfigured, isSuperAdmin } from '@/utils/supabaseAuth'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useAtom } from 'jotai'
 import { type ComponentType, Suspense, useMemo, useState } from 'react'
@@ -22,6 +24,7 @@ import IconMoon from '~icons/tabler/moon'
 import IconQuote from '~icons/tabler/quote'
 import IconRepeat from '~icons/tabler/repeat'
 import IconSettings from '~icons/tabler/settings'
+import IconShieldCheck from '~icons/tabler/shield-check'
 import IconSun from '~icons/tabler/sun'
 import IconUser from '~icons/tabler/user'
 
@@ -71,6 +74,8 @@ export default function DesktopShell() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [isOpenDarkMode, setIsOpenDarkMode] = useAtom(isOpenDarkModeAtom)
   const [session, setSession] = useAtom(businessSessionAtom)
+  const isAdmin = isSuperAdmin(session)
+  const hasPro = hasProAccess(session)
   const avatarText = (session?.displayName?.trim()?.[0] || session?.email?.trim()?.[0] || '?').toUpperCase()
 
   const onLogout = async () => {
@@ -154,6 +159,7 @@ export default function DesktopShell() {
                           }`}
                         />
                         <span className="truncate">{item.label}</span>
+                        {!hasPro && (item.to === '/review' || item.to === '/word-book') && <ProBadge className="ml-auto" />}
                       </>
                     )}
                   </NavLink>
@@ -161,6 +167,43 @@ export default function DesktopShell() {
               })}
             </div>
           ))}
+
+          {isAdmin && (
+            <div className="flex flex-col gap-0.5">
+              <div className="mb-1 px-2.5 text-[11px] font-medium tracking-wider text-zinc-500 dark:text-zinc-400">运营</div>
+              <NavLink
+                to="/admin"
+                onMouseEnter={() => preloadRoute('/admin')}
+                onFocus={() => preloadRoute('/admin')}
+                className={({ isActive }) =>
+                  `group relative flex h-9 items-center gap-2.5 rounded-lg border px-2.5 text-[13px] font-medium transition-all duration-150 ${
+                    isActive
+                      ? 'border-zinc-200/90 bg-white text-zinc-950 shadow-[0_1px_2px_rgba(9,9,11,0.04)] dark:border-zinc-700/80 dark:bg-zinc-800/90 dark:text-zinc-50'
+                      : 'border-transparent text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-100'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span
+                        aria-hidden
+                        className="absolute bottom-2 left-0 top-2 w-[2.5px] rounded-full bg-orange-600 dark:bg-orange-500"
+                      />
+                    )}
+                    <IconShieldCheck
+                      className={`h-4 w-4 shrink-0 transition-colors ${
+                        isActive
+                          ? 'text-orange-600 dark:text-orange-400'
+                          : 'text-zinc-400 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200'
+                      }`}
+                    />
+                    <span className="truncate">管理后台</span>
+                  </>
+                )}
+              </NavLink>
+            </div>
+          )}
 
           <div className="mt-auto pt-2">
             <button
@@ -202,6 +245,11 @@ export default function DesktopShell() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">{session.displayName}</p>
+                      {isAdmin && (
+                        <span className="shrink-0 rounded bg-zinc-900 px-1 py-px font-mono text-[9px] font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+                          ADMIN
+                        </span>
+                      )}
                       {isPremiumActive(session.premiumExpiresAt) && (
                         <span className="shrink-0 rounded bg-orange-600/10 px-1 py-px font-mono text-[9px] font-bold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
                           PRO
@@ -238,6 +286,18 @@ export default function DesktopShell() {
                       会员中心
                     </NavLink>
                   </DropdownMenu.Item>
+                  {isAdmin && (
+                    <DropdownMenu.Item asChild>
+                      <NavLink
+                        to="/admin"
+                        onMouseEnter={() => preloadRoute('/admin')}
+                        onFocus={() => preloadRoute('/admin')}
+                        className="block cursor-pointer rounded-lg px-2.5 py-1.5 text-sm font-medium text-orange-600 outline-none transition-colors hover:bg-orange-50 focus:bg-orange-50 dark:text-orange-400 dark:hover:bg-orange-500/10 dark:focus:bg-orange-500/10"
+                      >
+                        管理后台
+                      </NavLink>
+                    </DropdownMenu.Item>
+                  )}
                   <DropdownMenu.Separator className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
                   <DropdownMenu.Item
                     className="cursor-pointer rounded-lg px-2.5 py-1.5 text-sm font-medium text-rose-600 outline-none transition-colors hover:bg-rose-50 focus:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10 dark:focus:bg-rose-500/10"

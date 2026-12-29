@@ -1,3 +1,4 @@
+import { ProGateCard } from '@/components/ProGate'
 import { currentChapterAtom, currentDictIdAtom, customDictsVersionAtom, practiceQueueAtom } from '@/store'
 import type { ICustomDict, ICustomWord } from '@/utils/db/custom-dict-db'
 import {
@@ -9,6 +10,7 @@ import {
   renameCustomDict,
   updateCustomWord,
 } from '@/utils/db/custom-dicts'
+import { useHasProAccess } from '@/utils/entitlements'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
 import { useSetAtom } from 'jotai'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -22,6 +24,7 @@ import IconSearch from '~icons/tabler/search'
 import IconTrash from '~icons/tabler/trash'
 
 export default function OwnDictPage() {
+  const hasPro = useHasProAccess()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const setCurrentDictId = useSetAtom(currentDictIdAtom)
@@ -129,6 +132,17 @@ export default function OwnDictPage() {
     const wb = utils.book_new()
     utils.book_append_sheet(wb, ws, '词库')
     writeFileXLSX(wb, `${meta.name}.xlsx`)
+  }
+
+  if (!hasPro) {
+    return (
+      <ProGateCard
+        title="解锁自定义词库管理"
+        description="开通 PRO 后可继续编辑、扩充、导出与练习你的个人自定义词库。"
+        backTo="/gallery"
+        backLabel="返回内置词库"
+      />
+    )
   }
 
   if (isLoading) {

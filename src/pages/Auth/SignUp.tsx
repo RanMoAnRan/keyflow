@@ -2,13 +2,12 @@ import { Button } from '@/components/ui/button'
 import { PasswordInput } from '@/components/ui/password-input'
 import { businessSessionAtom } from '@/store/businessAtom'
 import {
-  fetchLatestPremiumExpiresAt,
   formatAuthErrorMessage,
   getSupabaseClient,
+  hydrateBusinessSession,
   isSupabaseConfigured,
   isValidEmail,
   resolveSafeRedirectPath,
-  toBusinessSession,
 } from '@/utils/supabaseAuth'
 import { useAtom } from 'jotai'
 import { type FormEvent, useEffect, useState } from 'react'
@@ -139,14 +138,8 @@ export default function SignUpPage() {
         return
       }
 
-      const premiumExpiresAt = await fetchLatestPremiumExpiresAt(user.id)
-      setSession((previous) => {
-        const next = toBusinessSession(user, previous)
-        return {
-          ...next,
-          premiumExpiresAt: premiumExpiresAt ?? next.premiumExpiresAt,
-        }
-      })
+      const hydrated = await hydrateBusinessSession(user)
+      setSession(hydrated)
       navigate(redirectPath, { replace: true })
     } catch (err) {
       setError(formatAuthErrorMessage(err, '注册失败，请检查邮箱和密码后重试。'))

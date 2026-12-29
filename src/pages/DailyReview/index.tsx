@@ -1,7 +1,9 @@
+import { ProGateCard } from '@/components/ProGate'
 import { idDictionaryMap } from '@/resources/dictionary'
 import { practiceQueueAtom } from '@/store'
 import type { LanguageType } from '@/typings'
 import { useKnownWordsVersion } from '@/utils/db/known-words'
+import { useHasProAccess } from '@/utils/entitlements'
 import type { ReviewSummary } from '@/utils/review'
 import { DAILY_REVIEW_LENGTH, getReviewSummary, loadDueReviewWords } from '@/utils/review'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
@@ -26,6 +28,7 @@ const LANGUAGE_LABELS: Partial<Record<LanguageType, string>> = {
 }
 
 export default function DailyReviewPage() {
+  const hasPro = useHasProAccess()
   const navigate = useNavigate()
   const setPracticeQueue = useSetAtom(practiceQueueAtom)
   const knownVersion = useKnownWordsVersion()
@@ -45,8 +48,9 @@ export default function DailyReviewPage() {
   }, [selectedLang])
 
   useEffect(() => {
+    if (!hasPro) return
     void refreshSummary()
-  }, [refreshSummary, knownVersion])
+  }, [hasPro, refreshSummary, knownVersion])
 
   const handleStartReview = async () => {
     if (!summary || summary.dueCount === 0 || isStarting) return
@@ -63,6 +67,26 @@ export default function DailyReviewPage() {
     } finally {
       setIsStarting(false)
     }
+  }
+
+  if (!hasPro) {
+    return (
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center justify-between border-b border-[var(--kf-border)] px-6 py-4">
+          <div className="flex flex-col gap-0.5">
+            <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">每日复习</h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">按艾宾浩斯遗忘曲线自动安排到期单词复习</p>
+          </div>
+        </div>
+        <ProGateCard
+          title="解锁每日间隔重复复习"
+          description="系统会根据你的每次练习自动按 1 / 2 / 4 / 7 / 15 / 30 天间隔安排到期单词，帮你把短期记忆变成长期肌肉记忆。"
+          features={['自动计算每日到期复习词条', '智能跳过已标熟单词', '连续打卡与记忆分布追踪']}
+          backTo="/"
+          backLabel="返回打字练习"
+        />
+      </div>
+    )
   }
 
   return (

@@ -2,11 +2,13 @@ import HeatmapCharts from './components/HeatmapCharts'
 import KeyboardWithBarCharts from './components/KeyboardWithBarCharts'
 import LineCharts from './components/LineCharts'
 import { useWordStats } from './hooks/useWordStats'
+import { ProBadge } from '@/components/ProGate'
 import { isOpenDarkModeAtom } from '@/store'
 import type { ArticleStats } from '@/utils/db/articles'
 import { getArticleStats } from '@/utils/db/articles'
 import type { SentenceStats } from '@/utils/db/sentences'
 import { getSentenceStats } from '@/utils/db/sentences'
+import { useHasProAccess } from '@/utils/entitlements'
 import type { ReviewSummary } from '@/utils/review'
 import { getReviewSummary } from '@/utils/review'
 import { downloadStatsCardPng } from '@/utils/shareCard'
@@ -15,11 +17,13 @@ import dayjs from 'dayjs'
 import { useAtom } from 'jotai'
 import { useEffect, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import IconCalendarStats from '~icons/tabler/calendar-stats'
 import IconShare from '~icons/tabler/share'
 
 const Analysis = () => {
+  const hasPro = useHasProAccess()
+  const navigate = useNavigate()
   const [, setIsOpenDarkMode] = useAtom(isOpenDarkModeAtom)
   const [reviewSummary, setReviewSummary] = useState<ReviewSummary | null>(null)
   const [sentenceStats, setSentenceStats] = useState<SentenceStats | null>(null)
@@ -66,6 +70,10 @@ const Analysis = () => {
   const pctMastered = totalMemory > 0 && reviewSummary ? (reviewSummary.masteredCount / totalMemory) * 100 : 0
 
   const handleDownloadShare = () => {
+    if (!hasPro) {
+      navigate('/go-premium')
+      return
+    }
     downloadStatsCardPng({
       streakDays: reviewSummary?.streakDays ?? 0,
       totalPracticed: reviewSummary?.totalPracticed ?? 0,
@@ -91,10 +99,12 @@ const Analysis = () => {
           >
             <IconShare className="h-3.5 w-3.5" />
             生成分享图
+            {!hasPro && <ProBadge />}
           </button>
           <NavLink to="/year-review" className="my-btn-primary inline-flex h-8 items-center gap-1.5 px-3 text-xs font-semibold">
             <IconCalendarStats className="h-3.5 w-3.5" />
             2026 年度回顾
+            {!hasPro && <ProBadge className="bg-white/20 text-white dark:bg-zinc-950/20 dark:text-zinc-950" />}
           </NavLink>
         </div>
       </div>

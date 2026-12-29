@@ -10,6 +10,7 @@ import { useConfetti } from './hooks/useConfetti'
 import { useWordList } from './hooks/useWordList'
 import { TypingContext, TypingStateActionType, initialState, typingReducer } from './store'
 import Header from '@/components/Header'
+import { ProGateCard } from '@/components/ProGate'
 import Tooltip from '@/components/Tooltip'
 import { idDictionaryMap } from '@/resources/dictionary'
 import {
@@ -25,6 +26,7 @@ import {
 } from '@/store'
 import { IsDesktop, isLegal } from '@/utils'
 import { useSaveChapterRecord } from '@/utils/db'
+import { FREE_DICT_TRIAL_CHAPTERS, isChapterLockedForUser, useDictTieringEnabled, useHasProAccess } from '@/utils/entitlements'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import type React from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -32,6 +34,8 @@ import { NavLink } from 'react-router-dom'
 import { useImmerReducer } from 'use-immer'
 
 const App: React.FC = () => {
+  const hasPro = useHasProAccess()
+  const dictTieringEnabled = useDictTieringEnabled()
   const [state, dispatch] = useImmerReducer(typingReducer, structuredClone(initialState))
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const { words, isLoading: isWordListLoading, skippedKnownCount } = useWordList()
@@ -40,7 +44,7 @@ const App: React.FC = () => {
   const currentDictInfo = useAtomValue(currentDictInfoAtom)
   const [currentChapter, setCurrentChapter] = useAtom(currentChapterAtom)
   const setDictPlaces = useSetAtom(dictPlacesAtom)
-  const missedPractice = useAtomValue(missedPracticeAtom)
+  const [missedPractice, setMissedPractice] = useAtom(missedPracticeAtom)
   const practiceQueue = useAtomValue(practiceQueueAtom)
   const randomConfig = useAtomValue(randomConfigAtom)
   const saveChapterRecord = useSaveChapterRecord()
@@ -96,8 +100,11 @@ const App: React.FC = () => {
     }
   }, [state.chapterData.words, isWordListLoading, words.length, skippedKnownCount])
 
+  const isCurrentChapterLocked =
+    !practiceQueue && !isReviewMode && isChapterLockedForUser(currentDictInfo.id, currentChapter, hasPro, dictTieringEnabled)
+
   useEffect(() => {
-    if (!state.isTyping) {
+    if (!state.isTyping && !isCurrentChapterLocked) {
       const onKeyDown = (e: KeyboardEvent) => {
         if (!isLoading && e.key !== 'Enter' && (isLegal(e.key) || e.key === ' ') && !e.altKey && !e.ctrlKey && !e.metaKey) {
           e.preventDefault()
@@ -108,7 +115,7 @@ const App: React.FC = () => {
 
       return () => window.removeEventListener('keydown', onKeyDown)
     }
-  }, [state.isTyping, isLoading, dispatch])
+  }, [state.isTyping, isLoading, isCurrentChapterLocked, dispatch])
 
   useEffect(() => {
     if (words !== undefined && words.length > 0) {
@@ -184,7 +191,30 @@ const App: React.FC = () => {
           <WordList />
 
           <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center">
-            {isLoading ? (
+            {isCurrentChapterLocked ? (
+              <div className="flex flex-col items-center gap-3">
+                <ProGateCard
+                  title={`解锁「${currentDictInfo.name}」全部 ${currentDictInfo.chapterCount} 章`}
+                  description={`PRO 词库免费开放前 ${FREE_DICT_TRIAL_CHAPTERS} 章试练。开通 PRO 即可畅练全部 650+ 考试、留学与专业编程词库。`}
+                  features={[
+                    '解锁雅思 / 托福 / GRE / 考研等 650+ 词库',
+                    '全章节进度同步与错词专项重练',
+                    '含 AI 搭配助记、314 篇双语文章与每日复习',
+                  ]}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMissedPractice(null)
+                    setCurrentChapter(0)
+                    setDictPlaces((prev) => ({ ...prev, [currentDictInfo.id]: 0 }))
+                  }}
+                  className="-mt-4 text-xs font-medium text-zinc-500 underline underline-offset-4 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                >
+                  回到第 1 章免费试练
+                </button>
+              </div>
+            ) : isLoading ? (
               <div className="flex flex-col items-center justify-center gap-3">
                 <div
                   className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-zinc-300 border-t-orange-600 dark:border-zinc-700 dark:border-t-orange-500"

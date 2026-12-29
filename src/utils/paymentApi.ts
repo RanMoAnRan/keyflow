@@ -10,6 +10,16 @@ export type PlanMeta = {
   badge?: string
   description: string
   features: string[]
+  buyUrl?: string | null
+}
+
+export type RedeemCodeResponse = {
+  ok: boolean
+  code: string
+  planName: string
+  durationDays: number
+  premiumExpiresAt: string
+  error?: string
 }
 
 export const FALLBACK_PLANS: PlanMeta[] = [
@@ -20,8 +30,8 @@ export const FALLBACK_PLANS: PlanMeta[] = [
     days: 30,
     price: 19,
     originalPrice: 29,
-    description: '轻量解锁全部会员功能，适合短期冲刺练习。',
-    features: ['完整词库与文章练习', '打字进度统计', '跨端同步学习记录'],
+    description: '轻量解锁全部 PRO 深度学习功能，适合短期冲刺练习。',
+    features: ['650+ 考试/专业词库全章节解锁', '314 篇双语文章 + 全文语音朗读', '无限句子三阶段听写训练'],
   },
   {
     code: 'quarterly',
@@ -31,8 +41,8 @@ export const FALLBACK_PLANS: PlanMeta[] = [
     price: 49,
     originalPrice: 87,
     badge: '推荐',
-    description: '学习节奏更稳定，适合持续提升打字和词汇效率。',
-    features: ['全部会员功能', '优先体验新功能', '阶段学习数据复盘'],
+    description: '学习节奏更稳定，适合持续提升打字、精读与词汇记忆效率。',
+    features: ['650+ 词库 + AI 词根搭配助记', '全部 314 篇双语文章 + 粘贴自建文章', '每日间隔复习 & 自定义词库导入'],
   },
   {
     code: 'yearly',
@@ -41,8 +51,8 @@ export const FALLBACK_PLANS: PlanMeta[] = [
     days: 365,
     price: 159,
     originalPrice: 348,
-    description: '长期使用成本最低，适合把日常训练变成稳定习惯。',
-    features: ['全部会员功能', '年度成长轨迹', '专属会员活动权益'],
+    description: '长期使用成本最低，适合把日常英语与打字训练变成稳定习惯。',
+    features: ['全部 PRO 权益全年畅享', '年度学习回顾 & 精美分享海报', '本地文件夹静默自动备份'],
   },
 ]
 
@@ -154,17 +164,34 @@ export async function fetchActivePlans(): Promise<PlanMeta[]> {
   }
   try {
     const supabase = getSupabaseClient()
-    const { data, error } = await supabase
+    let rows: Array<{ code: string; name: string; price_cny: number; duration_days: number; buy_url?: string | null }> | null = null
+
+    const fullRes = await supabase
       .from('plans')
-      .select('code, name, price_cny, duration_days')
+      .select('code, name, price_cny, duration_days, buy_url')
       .eq('is_active', true)
       .order('price_cny', { ascending: true })
 
-    if (error || !data || data.length === 0) {
+    if (!fullRes.error) {
+      rows = fullRes.data as Array<{ code: string; name: string; price_cny: number; duration_days: number; buy_url?: string | null }>
+    } else {
+      // Fallback when migration 007 (buy_url) has not been executed yet
+      const legacyRes = await supabase
+        .from('plans')
+        .select('code, name, price_cny, duration_days')
+        .eq('is_active', true)
+        .order('price_cny', { ascending: true })
+      if (legacyRes.error) {
+        return FALLBACK_PLANS
+      }
+      rows = legacyRes.data as Array<{ code: string; name: string; price_cny: number; duration_days: number }>
+    }
+
+    if (!rows || rows.length === 0) {
       return FALLBACK_PLANS
     }
 
-    return data.map((row) => {
+    return rows.map((row) => {
       const displayMeta = planDisplayMetaMap[row.code]
       const price = Number(row.price_cny)
       const days = Number(row.duration_days)
@@ -178,11 +205,29 @@ export async function fetchActivePlans(): Promise<PlanMeta[]> {
         badge: displayMeta?.badge,
         description: displayMeta?.description ?? '解锁全部会员功能与数据同步。',
         features: displayMeta?.features ?? ['完整词库与文章练习', '打字进度统计', '跨端同步学习记录'],
+        buyUrl: row.buy_url ?? null,
       }
     })
   } catch {
     return FALLBACK_PLANS
   }
+}
+
+export async function redeemMembershipCode(code: string): Promise<RedeemCodeResponse> {
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase 环境变量未配置，无法兑换会员。')
+  }
+  const supabase = getSupabaseClient()
+  const { data, error } = await supabase.functions.invoke<RedeemCodeResponse>('redeem-code', {
+    body: { code: code.trim().toUpperCase() },
+  })
+  if (error) {
+    throw new Error(await extractFunctionError(error, '兑换失败，请检查兑换码是否正确。'))
+  }
+  if (!data || !data.ok) {
+    throw new Error(data?.error || '兑换失败，请稍后重试。')
+  }
+  return data
 }
 
 type RawOrderRow = {

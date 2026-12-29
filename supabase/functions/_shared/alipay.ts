@@ -99,7 +99,7 @@ export function parseAmountToCents(value: unknown): number {
 
 export function getAlipayEnv() {
   const supabaseUrl = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/+$/, '')
-  const mockMode = (Deno.env.get('ALIPAY_MOCK') ?? '').toLowerCase() === 'true'
+  const enabled = (Deno.env.get('ALIPAY_ENABLED') ?? '').toLowerCase() === 'true'
   const appId = Deno.env.get('ALIPAY_APP_ID') ?? ''
   const privateKey = Deno.env.get('ALIPAY_PRIVATE_KEY') ?? ''
   const publicKey = Deno.env.get('ALIPAY_PUBLIC_KEY') ?? ''
@@ -107,7 +107,7 @@ export function getAlipayEnv() {
   const notifyUrl = Deno.env.get('ALIPAY_NOTIFY_URL') || (supabaseUrl ? `${supabaseUrl}/functions/v1/alipay-notify` : '')
 
   return {
-    mockMode,
+    enabled,
     appId,
     privateKey,
     publicKey,

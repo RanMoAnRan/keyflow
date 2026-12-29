@@ -1,4 +1,5 @@
 import styles from './index.module.css'
+import { ProBadge, ProInlineNotice } from '@/components/ProGate'
 import type { ImportSummary } from '@/utils/db/backup'
 import {
   canUndoLastImport,
@@ -11,10 +12,12 @@ import {
   syncBackupToFolder,
   undoLastImport,
 } from '@/utils/db/backup'
+import { useHasProAccess } from '@/utils/entitlements'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
 import { useEffect, useRef, useState } from 'react'
 
 export default function DataSetting() {
+  const hasPro = useHasProAccess()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const importModeRef = useRef<'merge' | 'replace'>('merge')
 
@@ -125,12 +128,21 @@ export default function DataSetting() {
 
           {/* Local Folder Auto-Backup */}
           <div className={styles.section}>
-            <span className={styles.sectionLabel}>本地文件夹自动备份</span>
+            <span className="inline-flex items-center gap-2">
+              <span className={styles.sectionLabel}>本地文件夹自动备份</span>
+              {!hasPro && <ProBadge />}
+            </span>
             <span className={styles.sectionDescription}>
               绑定电脑上的任意文件夹（如 iCloud / OneDrive
               同步目录）后，每次完成章节、句子或文章练习都会静默更新备份，清空浏览器也能找回进度。
             </span>
-            {!folderSupported ? (
+            {!hasPro ? (
+              <ProInlineNotice
+                compact
+                title="本地文件夹静默自动备份为 PRO 专享"
+                description="你仍可免费使用下方「导出 / 导入全量备份」手动保存数据。"
+              />
+            ) : !folderSupported ? (
               <p className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-400">
                 当前浏览器不支持直接写入本地文件夹，推荐使用新版 Chrome / Edge，或使用下方「导出全量备份」手动保存。
               </p>

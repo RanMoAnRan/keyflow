@@ -2,12 +2,14 @@ import DictDetail from './DictDetail'
 import DictionaryComponent from './DictionaryWithoutCover'
 import { findKnownNames, hasSearchText, prepareSearch, searchDictionaries } from './searchDictionaries'
 import { arrangedTabs, getShelfPosition } from './shelves'
+import { ProBadge } from '@/components/ProGate'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { dictionaries, idDictionaryMap } from '@/resources/dictionary'
 import type { DictionarySet } from '@/resources/dictionaryShelves'
 import { currentDictIdAtom, currentDictInfoAtom, customDictsVersionAtom, dictPlacesAtom } from '@/store'
 import type { Dictionary } from '@/typings'
 import { listCustomDictEntries } from '@/utils/db/custom-dicts'
+import { isProDictionary, useDictTieringEnabled, useHasProAccess } from '@/utils/entitlements'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
 import { useAtomValue } from 'jotai'
 import { useEffect, useMemo, useState } from 'react'
@@ -19,6 +21,8 @@ import IconUpload from '~icons/tabler/upload'
 import IconX from '~icons/tabler/x'
 
 function DictionarySetRow({ set }: { set: DictionarySet }) {
+  const hasPro = useHasProAccess()
+  const dictTieringEnabled = useDictTieringEnabled()
   const currentDictId = useAtomValue(currentDictIdAtom)
   const dictPlaces = useAtomValue(dictPlacesAtom)
   const validVolumes = useMemo(
@@ -61,6 +65,7 @@ function DictionarySetRow({ set }: { set: DictionarySet }) {
                 >
                   <span>{label}</span>
                   <span className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500">{dict.length}</span>
+                  {dictTieringEnabled && !hasPro && isProDictionary(dict.id) && <ProBadge />}
                   {hasProgress && !isSelected && (
                     <span className="h-1.5 w-1.5 rounded-full bg-orange-500" title={`已学至第 ${savedChapter + 1} 章`} />
                   )}

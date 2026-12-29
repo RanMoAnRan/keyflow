@@ -1,4 +1,5 @@
 import PasteArticleDialog from './PasteArticleDialog'
+import { ProBadge, ProInlineNotice } from '@/components/ProGate'
 import {
   getArticleCategoryLabel,
   getArticleCategoryList,
@@ -11,9 +12,10 @@ import { getByline, libraryArticles } from '@/resources/libraryArticles'
 import { useArticles } from '@/resources/useArticles'
 import { useArticleRecommendations } from '@/utils/articleWords'
 import { deleteCustomArticle, useArticlePracticeRecords, useCustomArticles } from '@/utils/db/articles'
+import { FREE_CURATED_ARTICLE_LIMIT, useHasProAccess } from '@/utils/entitlements'
 import { Listbox, Transition } from '@headlessui/react'
 import { Fragment, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import IconCheck from '~icons/tabler/check'
 import IconChevronDown from '~icons/tabler/chevron-down'
 import IconPlus from '~icons/tabler/plus'
@@ -92,6 +94,8 @@ function FilterListbox({
 }
 
 export default function ArticleGalleryPage() {
+  const navigate = useNavigate()
+  const hasPro = useHasProAccess()
   const { articles, error, isLoading } = useArticles()
   const customArticlesRaw = useCustomArticles()
   const practiceRecordsRaw = useArticlePracticeRecords()
@@ -99,7 +103,7 @@ export default function ArticleGalleryPage() {
   const practiceRecords = useMemo(() => practiceRecordsRaw ?? [], [practiceRecordsRaw])
   const { recommendations } = useArticleRecommendations(4)
 
-  const [sourceTab, setSourceTab] = useState<SourceTab>('library')
+  const [sourceTab, setSourceTab] = useState<SourceTab>(() => (hasPro ? 'library' : 'curated'))
   const [pasteOpen, setPasteOpen] = useState(false)
   const [searchText, setSearchText] = useState('')
   const [libKind, setLibKind] = useState<string>('All')
@@ -201,13 +205,14 @@ export default function ArticleGalleryPage() {
             <button
               type="button"
               onClick={() => setSourceTab('library')}
-              className={`h-8 rounded-md px-3 text-xs font-medium transition-colors ${
+              className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
                 sourceTab === 'library'
                   ? 'bg-white text-zinc-950 shadow-sm dark:bg-zinc-800 dark:text-zinc-50'
                   : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400'
               }`}
             >
-              公版文库 ({libraryArticles.length})
+              <span>公版文库 ({libraryArticles.length})</span>
+              {!hasPro && <ProBadge />}
             </button>
             <button
               type="button"
@@ -223,22 +228,30 @@ export default function ArticleGalleryPage() {
             <button
               type="button"
               onClick={() => setSourceTab('custom')}
-              className={`h-8 rounded-md px-3 text-xs font-medium transition-colors ${
+              className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
                 sourceTab === 'custom'
                   ? 'bg-white text-zinc-950 shadow-sm dark:bg-zinc-800 dark:text-zinc-50'
                   : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400'
               }`}
             >
-              我的文章 ({customArticles.length})
+              <span>我的文章 ({customArticles.length})</span>
+              {!hasPro && <ProBadge />}
             </button>
           </div>
           <button
             type="button"
-            onClick={() => setPasteOpen(true)}
+            onClick={() => {
+              if (!hasPro) {
+                navigate('/go-premium')
+                return
+              }
+              setPasteOpen(true)
+            }}
             className="my-btn-primary inline-flex h-9 items-center gap-1.5 px-3.5 text-xs font-semibold"
           >
             <IconPlus className="h-3.5 w-3.5" />
             粘贴英文文章
+            {!hasPro && <ProBadge className="bg-white/20 text-white dark:bg-zinc-950/20 dark:text-zinc-950" />}
           </button>
         </div>
       </div>
@@ -300,6 +313,12 @@ export default function ArticleGalleryPage() {
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
         {sourceTab === 'library' && (
           <div className="space-y-6 pb-8">
+            {!hasPro && (
+              <ProInlineNotice
+                title="公版文库为 PRO 会员专享"
+                description={`当前可免费浏览并精读「精选精读」前 ${FREE_CURATED_ARTICLE_LIMIT} 篇文章，开通 PRO 解锁全部 ${libraryArticles.length} 篇双语文章与语音朗读。`}
+              />
+            )}
             {/* Smart recommendations */}
             {!searchText.trim() && libKind === 'All' && libLevel === 'All' && recommendations.length > 0 && (
               <section className="dark:border-orange-500/15 space-y-3 rounded-xl border border-orange-500/20 bg-orange-50/30 p-4 dark:bg-orange-500/5">
@@ -366,6 +385,7 @@ export default function ArticleGalleryPage() {
                                 已练
                               </span>
                             )}
+                            {!hasPro && <ProBadge />}
                             <span className="ml-auto font-mono text-[11px] tabular-nums text-zinc-400">{item.wordCount} 词</span>
                           </div>
                           <h2 className="text-base font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-orange-600 dark:text-zinc-100 dark:group-hover:text-orange-400">
@@ -413,52 +433,68 @@ export default function ArticleGalleryPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 pb-8 md:grid-cols-2 xl:grid-cols-3">
-              {curatedList.map((item) => (
-                <Link
-                  className="group flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-150 hover:border-zinc-300 hover:bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-zinc-700 dark:hover:bg-zinc-900/80"
-                  key={item.id}
-                  to={`/article/${item.id}`}
-                >
-                  <div>
-                    <div className="mb-3 flex items-center gap-1.5">
-                      <span className="rounded-md bg-orange-500/10 px-2 py-0.5 text-[11px] font-medium text-orange-700 dark:text-orange-300">
-                        {getArticleLevelLabel(item.level)}
-                      </span>
-                      <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {getArticleCategoryLabel(item.category)}
-                      </span>
-                      <span className="ml-auto font-mono text-[11px] tabular-nums text-zinc-400 dark:text-zinc-500">
-                        {item.minutes} min
-                      </span>
+              {curatedList.map((item) => {
+                const rawIndex = articles.findIndex((a) => a.id === item.id)
+                const isLocked = !hasPro && rawIndex >= FREE_CURATED_ARTICLE_LIMIT
+                return (
+                  <Link
+                    className="group flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 transition-all duration-150 hover:border-zinc-300 hover:bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/40 dark:hover:border-zinc-700 dark:hover:bg-zinc-900/80"
+                    key={item.id}
+                    to={`/article/${item.id}`}
+                  >
+                    <div>
+                      <div className="mb-3 flex items-center gap-1.5">
+                        <span className="rounded-md bg-orange-500/10 px-2 py-0.5 text-[11px] font-medium text-orange-700 dark:text-orange-300">
+                          {getArticleLevelLabel(item.level)}
+                        </span>
+                        <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                          {getArticleCategoryLabel(item.category)}
+                        </span>
+                        {isLocked ? (
+                          <ProBadge />
+                        ) : !hasPro ? (
+                          <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+                            免费
+                          </span>
+                        ) : null}
+                        <span className="ml-auto font-mono text-[11px] tabular-nums text-zinc-400 dark:text-zinc-500">
+                          {item.minutes} min
+                        </span>
+                      </div>
+                      <h2 className="text-base font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-orange-600 dark:text-zinc-100 dark:group-hover:text-orange-400">
+                        {item.title}
+                      </h2>
+                      {item.titleZh && <p className="mt-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">{item.titleZh}</p>}
+                      <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                        {getFirstSentence(item.paragraphs?.[0] || item.summary)}
+                      </p>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400 dark:text-zinc-500">
+                        {getFirstSentence(item.paragraphsZh?.[0] || item.summaryZh)}
+                      </p>
                     </div>
-                    <h2 className="text-base font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-orange-600 dark:text-zinc-100 dark:group-hover:text-orange-400">
-                      {item.title}
-                    </h2>
-                    {item.titleZh && <p className="mt-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">{item.titleZh}</p>}
-                    <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                      {getFirstSentence(item.paragraphs?.[0] || item.summary)}
-                    </p>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400 dark:text-zinc-500">
-                      {getFirstSentence(item.paragraphsZh?.[0] || item.summaryZh)}
-                    </p>
-                  </div>
-                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-zinc-100 pt-3 dark:border-zinc-800/80">
-                    {item.tags.map((tag) => (
-                      <span
-                        className="rounded-md bg-zinc-100/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:bg-zinc-800/70 dark:text-zinc-400"
-                        key={tag}
-                      >
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-                </Link>
-              ))}
+                    <div className="mt-4 flex flex-wrap gap-1.5 border-t border-zinc-100 pt-3 dark:border-zinc-800/80">
+                      {item.tags.map((tag) => (
+                        <span
+                          className="rounded-md bg-zinc-100/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 dark:bg-zinc-800/70 dark:text-zinc-400"
+                          key={tag}
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  </Link>
+                )
+              })}
             </div>
           ))}
 
         {sourceTab === 'custom' &&
-          (filteredCustom.length === 0 ? (
+          (!hasPro ? (
+            <ProInlineNotice
+              title="自定义粘贴英文文章为 PRO 会员专享"
+              description="开通 PRO 后可粘贴任意英文博客、新闻或文档，自动清洗并生成打字段落与朗读语音。"
+            />
+          ) : filteredCustom.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-zinc-50/50 px-6 py-16 text-center dark:border-zinc-800 dark:bg-zinc-900/30">
               <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">还没有粘贴过自定义文章</p>
               <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">粘贴任意英文文章，系统会自动清洗杂音并生成打字段落</p>
