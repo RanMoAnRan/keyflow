@@ -18,7 +18,7 @@ export default defineConfig(async ({ mode }) => {
   const isPagesDeploy = process.env.REACT_APP_DEPLOY_ENV === 'pages'
 
   return {
-    base: isPagesDeploy ? '/qwerty-learner/' : '/',
+    base: isPagesDeploy ? '/keyflow/' : '/',
     plugins: [
       react({ babel: { plugins: [jotaiDebugLabel, jotaiReactRefresh] } }),
       visualizer() as PluginOption,

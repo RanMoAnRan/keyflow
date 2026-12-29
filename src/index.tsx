@@ -5,6 +5,20 @@ import { ErrorBook } from './pages/ErrorBook'
 import GalleryPage from './pages/Gallery-N'
 import MobilePage from './pages/Mobile'
 import TypingPage from './pages/Typing'
+import {
+  loadAnalysisPage,
+  loadArticleGalleryPage,
+  loadArticlePage,
+  loadDailyReviewPage,
+  loadImportDictPage,
+  loadOwnDictPage,
+  loadPremiumPage,
+  loadProfilePage,
+  loadSentencePage,
+  loadSettingsPage,
+  loadWordBookPage,
+  loadYearReviewPage,
+} from './routeLoaders'
 import { isOpenDarkModeAtom } from '@/store'
 import { businessSessionAtom } from '@/store/businessAtom'
 import { fetchLatestPremiumExpiresAt, getSupabaseClient, isSupabaseConfigured, toBusinessSession } from '@/utils/supabaseAuth'
@@ -15,25 +29,25 @@ import 'react-app-polyfill/stable'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
-const AnalysisPage = lazy(() => import('./pages/Analysis'))
+const AnalysisPage = lazy(loadAnalysisPage)
 const LoginPage = lazy(() => import('./pages/Auth/Login'))
 const SignUpPage = lazy(() => import('./pages/Auth/SignUp'))
 const ForgotPasswordPage = lazy(() => import('./pages/Auth/ForgotPassword'))
 const ResetPasswordPage = lazy(() => import('./pages/Auth/ResetPassword'))
-const PremiumPage = lazy(() => import('./pages/Premium'))
+const PremiumPage = lazy(loadPremiumPage)
 const PaymentPage = lazy(() => import('./pages/Payment'))
 const PaymentResultPage = lazy(() => import('./pages/Payment/Result'))
 const ShareLandingPage = lazy(() => import('./pages/Share/Landing'))
-const SettingsPage = lazy(() => import('./pages/Settings'))
-const ProfilePage = lazy(() => import('./pages/Profile'))
-const ArticlePage = lazy(() => import('./pages/Article'))
-const ArticleGalleryPage = lazy(() => import('./pages/ArticleGallery'))
-const DailyReviewPage = lazy(() => import('./pages/DailyReview'))
-const WordBookPage = lazy(() => import('./pages/WordBook'))
-const ImportDictPage = lazy(() => import('./pages/ImportDict'))
-const OwnDictPage = lazy(() => import('./pages/OwnDict'))
-const SentencePage = lazy(() => import('./pages/Sentence'))
-const YearReviewPage = lazy(() => import('./pages/YearReview'))
+const SettingsPage = lazy(loadSettingsPage)
+const ProfilePage = lazy(loadProfilePage)
+const ArticlePage = lazy(loadArticlePage)
+const ArticleGalleryPage = lazy(loadArticleGalleryPage)
+const DailyReviewPage = lazy(loadDailyReviewPage)
+const WordBookPage = lazy(loadWordBookPage)
+const ImportDictPage = lazy(loadImportDictPage)
+const OwnDictPage = lazy(loadOwnDictPage)
+const SentencePage = lazy(loadSentencePage)
+const YearReviewPage = lazy(loadYearReviewPage)
 
 function Root() {
   const darkMode = useAtomValue(isOpenDarkModeAtom)
@@ -91,7 +105,7 @@ function Root() {
 
   return (
     <React.StrictMode>
-      <BrowserRouter basename={REACT_APP_DEPLOY_ENV === 'pages' ? '/qwerty-learner' : ''}>
+      <BrowserRouter basename={REACT_APP_DEPLOY_ENV === 'pages' ? '/keyflow' : ''}>
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />

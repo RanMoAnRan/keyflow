@@ -16,7 +16,7 @@ export function toTransList(trans: unknown): string[] {
 }
 
 export async function fetchJson<T>(url: string): Promise<T> {
-  const URL_PREFIX: string = REACT_APP_DEPLOY_ENV === 'pages' ? '/qwerty-learner' : ''
+  const URL_PREFIX: string = REACT_APP_DEPLOY_ENV === 'pages' ? '/keyflow' : ''
 
   const response = await fetch(URL_PREFIX + url)
   if (!response.ok) throw new Error(`Failed to load ${url}: ${response.status}`)

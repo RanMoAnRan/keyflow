@@ -24,7 +24,7 @@ const categoryOrder: ArticleCategory[] = ['商业', '技术', '文化', '日常�
 const levelOrder: ArticleLevel[] = ['入门', '进阶', '高级']
 
 export async function fetchArticles(): Promise<Article[]> {
-  const URL_PREFIX = REACT_APP_DEPLOY_ENV === 'pages' ? '/qwerty-learner' : ''
+  const URL_PREFIX = REACT_APP_DEPLOY_ENV === 'pages' ? '/keyflow' : ''
   const response = await fetch(`${URL_PREFIX}/articles/articles.json`)
   if (!response.ok) {
     throw new Error(`加载文章库失败: ${response.status}`)

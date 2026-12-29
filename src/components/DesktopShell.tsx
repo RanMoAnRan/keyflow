@@ -1,11 +1,13 @@
+import { LoadingUI } from '@/components/Loading'
 import SettingsDialog from '@/components/SettingsDialog'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { preloadRoute } from '@/routeLoaders'
 import { isOpenDarkModeAtom } from '@/store'
 import { businessSessionAtom } from '@/store/businessAtom'
 import { getSupabaseClient, isPremiumActive, isSupabaseConfigured } from '@/utils/supabaseAuth'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useAtom } from 'jotai'
-import { type ComponentType, useMemo, useState } from 'react'
+import { type ComponentType, Suspense, useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import IconBook from '~icons/tabler/book'
 import IconBook2 from '~icons/tabler/book-2'
@@ -64,7 +66,7 @@ const navGroups: NavGroup[] = [
 ]
 
 export default function DesktopShell() {
-  const LAST_ARTICLE_ID_KEY = 'qwerty-learner:last-article-id'
+  const LAST_ARTICLE_ID_KEY = 'keyflow:last-article-id'
   const { pathname } = useLocation()
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [isOpenDarkMode, setIsOpenDarkMode] = useAtom(isOpenDarkModeAtom)
@@ -126,6 +128,8 @@ export default function DesktopShell() {
                     key={item.to}
                     to={to}
                     end={to === '/'}
+                    onMouseEnter={() => preloadRoute(item.to)}
+                    onFocus={() => preloadRoute(item.to)}
                     className={({ isActive }) =>
                       `group relative flex h-9 items-center gap-2.5 rounded-lg border px-2.5 text-[13px] font-medium transition-all duration-150 ${
                         isActive
@@ -217,6 +221,8 @@ export default function DesktopShell() {
                   <DropdownMenu.Item asChild>
                     <NavLink
                       to="/profile"
+                      onMouseEnter={() => preloadRoute('/profile')}
+                      onFocus={() => preloadRoute('/profile')}
                       className="block cursor-pointer rounded-lg px-2.5 py-1.5 text-sm text-zinc-700 outline-none transition-colors hover:bg-zinc-100 focus:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:bg-zinc-800"
                     >
                       个人资料
@@ -225,6 +231,8 @@ export default function DesktopShell() {
                   <DropdownMenu.Item asChild>
                     <NavLink
                       to="/go-premium"
+                      onMouseEnter={() => preloadRoute('/go-premium')}
+                      onFocus={() => preloadRoute('/go-premium')}
                       className="block cursor-pointer rounded-lg px-2.5 py-1.5 text-sm text-zinc-700 outline-none transition-colors hover:bg-zinc-100 focus:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:bg-zinc-800"
                     >
                       会员中心
@@ -258,7 +266,15 @@ export default function DesktopShell() {
       </aside>
 
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--kf-surface)] transition-colors duration-200">
-        <Outlet />
+        <Suspense
+          fallback={
+            <div className="flex flex-1 items-center justify-center">
+              <LoadingUI />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
 
       <SettingsDialog isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />

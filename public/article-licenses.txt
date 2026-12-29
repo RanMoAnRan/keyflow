@@ -1,11 +1,11 @@
-Qwerty Learner: licenses of the texts in the article library
+KeyFlow: licenses of the texts in the article library
 
 Most texts of the library are in the public domain. The texts below are used
 under a license that asks to name the author and the license. Links and marks
 of emphasis were removed from the English ones, and some are abridged; the page
-of each article says which. The Chinese translations were made by AI for Qwerty
-Learner and are not by the authors. The texts of the Chinese classics are the
-originals; their English translations were made by AI for Qwerty Learner.
+of each article says which. The Chinese translations were made by AI for KeyFlow
+and are not by the authors. The texts of the Chinese classics are the
+originals; their English translations were made by AI for KeyFlow.
 
 
 The Twelve-Factor App

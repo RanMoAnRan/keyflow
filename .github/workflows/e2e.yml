@@ -1,4 +1,4 @@
-name: Qwerty E2E Workflows
+name: KeyFlow E2E Workflows
 on:
   push:
     branches:

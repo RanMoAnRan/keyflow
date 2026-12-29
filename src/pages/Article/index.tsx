@@ -40,7 +40,7 @@ const LIB_KIND_LABELS: Record<string, string> = {
 }
 
 export default function ArticlePage() {
-  const LAST_ARTICLE_ID_KEY = 'qwerty-learner:last-article-id'
+  const LAST_ARTICLE_ID_KEY = 'keyflow:last-article-id'
   const { id } = useParams()
   const isLibArticle = Boolean(id?.startsWith('lib-'))
   const isCustomArticle = Boolean(id?.startsWith('custom-'))
