@@ -102,20 +102,28 @@ const DropdownExport: FC<DropdownProps> = ({ renderRecords }) => {
     <div className="z-10">
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
-          <button className="my-btn-primary h-8 shadow transition hover:bg-indigo-600 disabled:opacity-50" disabled={isExporting}>
+          <button
+            type="button"
+            className="inline-flex h-8 items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            disabled={isExporting}
+          >
             {isExporting ? '导出中...' : '导出'}
           </button>
         </DropdownMenu.Trigger>
-        <DropdownMenu.Content className="mt-1 rounded bg-indigo-500 text-white shadow-lg">
+        <DropdownMenu.Content
+          align="end"
+          sideOffset={6}
+          className="z-50 min-w-[110px] rounded-xl border border-zinc-200 bg-white p-1 text-xs shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+        >
           <DropdownMenu.Item
-            className="cursor-pointer rounded px-4 py-2 hover:bg-indigo-400 focus:bg-indigo-600 focus:outline-none"
+            className="cursor-pointer rounded-lg px-3 py-1.5 font-mono text-zinc-700 outline-none transition-colors hover:bg-zinc-100 focus:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:bg-zinc-800"
             onClick={() => handleExport('xlsx')}
             disabled={isExporting}
           >
             .xlsx
           </DropdownMenu.Item>
           <DropdownMenu.Item
-            className="cursor-pointer rounded px-4 py-2 hover:bg-indigo-600 focus:bg-indigo-600 focus:outline-none"
+            className="cursor-pointer rounded-lg px-3 py-1.5 font-mono text-zinc-700 outline-none transition-colors hover:bg-zinc-100 focus:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:bg-zinc-800"
             onClick={() => handleExport('csv')}
             disabled={isExporting}
           >

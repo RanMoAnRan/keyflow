@@ -65,16 +65,27 @@ const RowPagination: FC<IRowPaginationProps> = ({ className, allRecords }) => {
   )
 
   return (
-    <div className={`-gap-1 flex select-none items-center ${className}`}>
+    <div className={`flex select-none items-center gap-2 ${className ?? ''}`}>
       <button
-        className="d cursor-pointer rounded-full  p-1  text-indigo-500 focus:outline-none dark:text-indigo-300"
+        type="button"
+        disabled={currentIndex <= 0}
+        aria-label="上一个单词"
+        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-100 focus:outline-none disabled:pointer-events-none disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
         onClick={prevRowDetail}
       >
-        <PrevIcon />
+        <PrevIcon className="h-3.5 w-3.5" />
       </button>
-      <span className="text-sm text-black dark:text-white">{`${currentIndex + 1} / ${allRecords.length}`}</span>
-      <button className="cursor-pointer rounded-full p-1 text-indigo-500  focus:outline-none dark:text-indigo-300" onClick={nextRowDetail}>
-        <NextIcon />
+      <span className="min-w-[3.5rem] text-center font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400">{`${
+        currentIndex + 1
+      } / ${allRecords.length}`}</span>
+      <button
+        type="button"
+        disabled={currentIndex >= allRecords.length - 1}
+        aria-label="下一个单词"
+        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-100 focus:outline-none disabled:pointer-events-none disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        onClick={nextRowDetail}
+      >
+        <NextIcon className="h-3.5 w-3.5" />
       </button>
     </div>
   )

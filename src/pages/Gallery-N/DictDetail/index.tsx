@@ -7,10 +7,11 @@ import useErrorWordData from '../hooks/useErrorWords'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { currentChapterAtom, currentDictIdAtom, reviewModeInfoAtom } from '@/store'
+import { currentChapterAtom, currentDictIdAtom, dictPlacesAtom, missedPracticeAtom, reviewModeInfoAtom } from '@/store'
 import type { Dictionary } from '@/typings'
+import { getChapterName } from '@/utils'
 import range from '@/utils/range'
-import { useAtom, useSetAtom } from 'jotai'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import IcOutlineCollectionsBookmark from '~icons/ic/outline-collections-bookmark'
@@ -26,13 +27,19 @@ enum Tab {
 export default function DictDetail({ dictionary: dict }: { dictionary: Dictionary }) {
   const [currentChapter, setCurrentChapter] = useAtom(currentChapterAtom)
   const [currentDictId, setCurrentDictId] = useAtom(currentDictIdAtom)
+  const dictPlaces = useAtomValue(dictPlacesAtom)
+  const setDictPlaces = useSetAtom(dictPlacesAtom)
+  const setMissedPractice = useSetAtom(missedPracticeAtom)
   const [curTab, setCurTab] = useState<Tab>(Tab.Chapters)
   const setReviewModeInfo = useSetAtom(reviewModeInfoAtom)
   const navigate = useNavigate()
   const { deleteWordRecord } = useDeleteWordRecord()
   const [reload, setReload] = useState(false)
 
-  const chapter = useMemo(() => (dict.id === currentDictId ? currentChapter : 0), [currentChapter, currentDictId, dict.id])
+  const chapter = useMemo(() => {
+    const raw = dict.id === currentDictId ? currentChapter : dictPlaces[dict.id] ?? 0
+    return Math.max(0, Math.min(raw, Math.max(0, dict.chapterCount - 1)))
+  }, [currentChapter, currentDictId, dict.chapterCount, dict.id, dictPlaces])
   const { errorWordData, isLoading, error } = useErrorWordData(dict, reload)
 
   const tableData = useMemo(() => {
@@ -49,12 +56,14 @@ export default function DictDetail({ dictionary: dict }: { dictionary: Dictionar
 
   const onChangeChapter = useCallback(
     (index: number) => {
+      setMissedPractice(null)
       setCurrentDictId(dict.id)
       setCurrentChapter(index)
+      setDictPlaces((prev) => ({ ...prev, [dict.id]: index }))
       setReviewModeInfo((old) => ({ ...old, isReviewMode: false }))
       navigate('/')
     },
-    [dict.id, navigate, setCurrentChapter, setCurrentDictId, setReviewModeInfo],
+    [dict.id, navigate, setCurrentChapter, setCurrentDictId, setDictPlaces, setMissedPractice, setReviewModeInfo],
   )
 
   const handleTabChange = useCallback(
@@ -67,54 +76,65 @@ export default function DictDetail({ dictionary: dict }: { dictionary: Dictionar
   )
 
   return (
-    <div className="flex flex-col rounded-[4rem] px-4 py-3 pl-5 text-gray-800 dark:text-gray-300">
-      <div className="text relative flex h-40 flex-col gap-2">
-        <h3 className="text-2xl font-semibold">{dict.name}</h3>
-        <p className="mt-1">{dict.chapterCount} 章节</p>
-        <p>共 {dict.length} 词</p>
-        <p>{dict.description}</p>
-        <div className="absolute bottom-5 right-4">
-          <ToggleGroup type="single" value={curTab} onValueChange={handleTabChange}>
-            <ToggleGroupItem
-              value={Tab.Chapters}
-              disabled={curTab === Tab.Chapters}
-              className={`${curTab === Tab.Chapters ? 'text-primary-foreground bg-primary' : ''} disabled:opacity-100`}
-            >
-              <MajesticonsPaperFoldTextLine className="mr-1.5 text-gray-500" />
-              章节选择
-            </ToggleGroupItem>
-            {errorWordData.length > 0 && (
-              <>
-                <ToggleGroupItem
-                  value={Tab.Errors}
-                  disabled={curTab === Tab.Errors}
-                  className={`${curTab === Tab.Errors ? 'text-primary-foreground bg-primary' : ''} disabled:opacity-100`}
-                >
-                  <IcOutlineCollectionsBookmark className="mr-1.5 text-gray-500" />
-                  查看错题
-                </ToggleGroupItem>
-                <ToggleGroupItem
-                  value={Tab.Review}
-                  disabled={curTab === Tab.Review}
-                  className={`${curTab === Tab.Review ? 'text-primary-foreground bg-primary' : ''} disabled:opacity-100`}
-                >
-                  <PajamasReviewList className="mr-1.5 text-gray-500" />
-                  错题回顾
-                </ToggleGroupItem>
-              </>
-            )}
-          </ToggleGroup>
+    <div className="flex flex-col overflow-hidden text-zinc-900 dark:text-zinc-100">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 bg-zinc-50/60 px-6 py-5 pr-12 dark:border-zinc-800 dark:bg-zinc-900/50">
+        <div className="min-w-0 space-y-1">
+          <h3 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">{dict.name}</h3>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">{dict.description}</p>
+          <div className="flex items-center gap-3 pt-1 font-mono text-xs text-zinc-600 dark:text-zinc-300">
+            <span>{dict.chapterCount} 章节</span>
+            <span className="text-zinc-300 dark:text-zinc-700">·</span>
+            <span>共 {dict.length} 词</span>
+          </div>
         </div>
+
+        <ToggleGroup
+          type="single"
+          value={curTab}
+          onValueChange={handleTabChange}
+          className="rounded-lg border border-zinc-200 bg-zinc-100/80 p-1 dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <ToggleGroupItem
+            value={Tab.Chapters}
+            disabled={curTab === Tab.Chapters}
+            className="h-8 rounded-md px-3 text-xs font-medium disabled:opacity-100 data-[state=on]:bg-white data-[state=on]:text-zinc-950 data-[state=on]:shadow-sm dark:data-[state=on]:bg-zinc-800 dark:data-[state=on]:text-zinc-50"
+          >
+            <MajesticonsPaperFoldTextLine className="mr-1.5 h-3.5 w-3.5" />
+            章节选择
+          </ToggleGroupItem>
+          {errorWordData.length > 0 && (
+            <>
+              <ToggleGroupItem
+                value={Tab.Errors}
+                disabled={curTab === Tab.Errors}
+                className="h-8 rounded-md px-3 text-xs font-medium disabled:opacity-100 data-[state=on]:bg-white data-[state=on]:text-zinc-950 data-[state=on]:shadow-sm dark:data-[state=on]:bg-zinc-800 dark:data-[state=on]:text-zinc-50"
+              >
+                <IcOutlineCollectionsBookmark className="mr-1.5 h-3.5 w-3.5" />
+                查看错题
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value={Tab.Review}
+                disabled={curTab === Tab.Review}
+                className="h-8 rounded-md px-3 text-xs font-medium disabled:opacity-100 data-[state=on]:bg-white data-[state=on]:text-zinc-950 data-[state=on]:shadow-sm dark:data-[state=on]:bg-zinc-800 dark:data-[state=on]:text-zinc-50"
+              >
+                <PajamasReviewList className="mr-1.5 h-3.5 w-3.5" />
+                错题回顾
+              </ToggleGroupItem>
+            </>
+          )}
+        </ToggleGroup>
       </div>
-      <div className="flex pl-0">
-        <Tabs value={curTab} className="h-[30rem] w-full ">
-          <TabsContent value={Tab.Chapters} className="h-full ">
-            <ScrollArea className="h-[30rem] ">
-              <div className="flex w-full flex-wrap gap-3">
+
+      <div className="p-6">
+        <Tabs value={curTab} className="h-[28rem] w-full">
+          <TabsContent value={Tab.Chapters} className="mt-0 h-full">
+            <ScrollArea className="h-[28rem] pr-2">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {range(0, dict.chapterCount, 1).map((index) => (
                   <Chapter
                     key={`${dict.id}-${index}`}
                     index={index}
+                    label={getChapterName(dict, index)}
                     checked={chapter === index}
                     dictID={dict.id}
                     onChange={onChangeChapter}
@@ -123,10 +143,10 @@ export default function DictDetail({ dictionary: dict }: { dictionary: Dictionar
               </div>
             </ScrollArea>
           </TabsContent>
-          <TabsContent value={Tab.Errors} className="h-full">
+          <TabsContent value={Tab.Errors} className="mt-0 h-full">
             <ErrorTable data={tableData} isLoading={isLoading} error={error} onDelete={onDelete} />
           </TabsContent>
-          <TabsContent value={Tab.Review} className="h-full">
+          <TabsContent value={Tab.Review} className="mt-0 h-full">
             <ReviewDetail errorData={errorWordData} dict={dict} />
           </TabsContent>
         </Tabs>

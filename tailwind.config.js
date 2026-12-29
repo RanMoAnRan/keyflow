@@ -4,8 +4,12 @@ module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}', './index.html'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Plus Jakarta Sans', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+      },
       colors: {
-        primary: '#6366f1',
+        primary: '#ea580c',
       },
       keyframes: {
         'accordion-down': {
@@ -29,6 +33,7 @@ module.exports = {
       },
       width: {
         3.5: '0.875rem',
+        4.5: '1.125rem',
         5.5: '1.375rem',
         15: '3.75rem',
         18: '4.5rem',
@@ -44,6 +49,7 @@ module.exports = {
       },
       height: {
         3.5: '0.875rem',
+        4.5: '1.125rem',
         5.5: '1.375rem',
         15: '3.75rem',
         18: '4.5rem',

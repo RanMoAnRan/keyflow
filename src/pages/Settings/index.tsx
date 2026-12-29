@@ -9,80 +9,72 @@ import IconDatabaseCog from '~icons/tabler/database-cog'
 import IconEar from '~icons/tabler/ear'
 import IconEye from '~icons/tabler/eye'
 
+const tabs = [
+  { label: '音效设置', icon: IconEar },
+  { label: '高级设置', icon: IconAdjustmentsHorizontal },
+  { label: '显示设置', icon: IconEye },
+  { label: '数据设置', icon: IconDatabaseCog },
+]
+
 export default function SettingsPage() {
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden px-8 pb-6 pt-7">
-      <div className="mb-6">
-        <h1 className="font-['Noto_Sans_SC'] text-3xl font-black tracking-tight text-slate-800 dark:text-slate-100">设置</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">在这里统一管理声音、练习行为、显示和数据备份</p>
+    <div className="flex h-full w-full flex-col overflow-hidden">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--kf-border)] px-6">
+        <div className="flex items-baseline gap-3">
+          <h1 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">偏好设置</h1>
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">声音、练习行为、显示与本地数据备份</span>
+        </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 shadow-sm dark:border-slate-700/70 dark:bg-slate-900/70">
-        <Tab.Group vertical>
-          <div className="flex h-full min-h-0">
-            <Tab.List className="flex w-56 shrink-0 flex-col gap-2 border-r border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-700/70 dark:bg-slate-900/70">
-              <Tab
-                className={({ selected }) =>
-                  classNames(
-                    'flex h-12 items-center gap-2 rounded-lg px-3 text-left text-sm text-slate-600 focus:outline-none dark:text-slate-300',
-                    selected && 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200',
+      <div className="min-h-0 flex-1 overflow-hidden p-6">
+        <div className="mx-auto flex h-full max-w-4xl overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+          <Tab.Group vertical>
+            <div className="flex h-full min-h-0 w-full">
+              <Tab.List className="flex w-52 shrink-0 flex-col gap-1 border-r border-zinc-200 bg-zinc-50/60 p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
+                {tabs.map((tab) => {
+                  const Icon = tab.icon
+                  return (
+                    <Tab
+                      key={tab.label}
+                      className={({ selected }) =>
+                        classNames(
+                          'flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[13px] font-medium transition-colors focus:outline-none',
+                          selected
+                            ? 'bg-white text-zinc-950 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-50 dark:ring-zinc-700'
+                            : 'text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100',
+                        )
+                      }
+                    >
+                      {({ selected }) => (
+                        <>
+                          <Icon
+                            className={classNames('h-4 w-4 shrink-0', selected ? 'text-orange-600 dark:text-orange-400' : 'text-zinc-400')}
+                          />
+                          <span>{tab.label}</span>
+                        </>
+                      )}
+                    </Tab>
                   )
-                }
-              >
-                <IconEar className="h-4 w-4" />
-                <span>音效设置</span>
-              </Tab>
-              <Tab
-                className={({ selected }) =>
-                  classNames(
-                    'flex h-12 items-center gap-2 rounded-lg px-3 text-left text-sm text-slate-600 focus:outline-none dark:text-slate-300',
-                    selected && 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200',
-                  )
-                }
-              >
-                <IconAdjustmentsHorizontal className="h-4 w-4" />
-                <span>高级设置</span>
-              </Tab>
-              <Tab
-                className={({ selected }) =>
-                  classNames(
-                    'flex h-12 items-center gap-2 rounded-lg px-3 text-left text-sm text-slate-600 focus:outline-none dark:text-slate-300',
-                    selected && 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200',
-                  )
-                }
-              >
-                <IconEye className="h-4 w-4" />
-                <span>显示设置</span>
-              </Tab>
-              <Tab
-                className={({ selected }) =>
-                  classNames(
-                    'flex h-12 items-center gap-2 rounded-lg px-3 text-left text-sm text-slate-600 focus:outline-none dark:text-slate-300',
-                    selected && 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200',
-                  )
-                }
-              >
-                <IconDatabaseCog className="h-4 w-4" />
-                <span>数据设置</span>
-              </Tab>
-            </Tab.List>
+                })}
+              </Tab.List>
 
-            <Tab.Panels className="min-h-0 flex-1">
-              <Tab.Panel className="flex h-full min-h-0 focus:outline-none">
-                <SoundSetting />
-              </Tab.Panel>
-              <Tab.Panel className="flex h-full min-h-0 focus:outline-none">
-                <AdvancedSetting />
-              </Tab.Panel>
-              <Tab.Panel className="flex h-full min-h-0 focus:outline-none">
-                <ViewSetting />
-              </Tab.Panel>
-              <Tab.Panel className="flex h-full min-h-0 focus:outline-none">
-                <DataSetting />
-              </Tab.Panel>
-            </Tab.Panels>
-          </div>
-        </Tab.Group>
+              <Tab.Panels className="min-h-0 flex-1 overflow-hidden">
+                <Tab.Panel className="flex h-full min-h-0 focus:outline-none">
+                  <SoundSetting />
+                </Tab.Panel>
+                <Tab.Panel className="flex h-full min-h-0 focus:outline-none">
+                  <AdvancedSetting />
+                </Tab.Panel>
+                <Tab.Panel className="flex h-full min-h-0 focus:outline-none">
+                  <ViewSetting />
+                </Tab.Panel>
+                <Tab.Panel className="flex h-full min-h-0 focus:outline-none">
+                  <DataSetting />
+                </Tab.Panel>
+              </Tab.Panels>
+            </div>
+          </Tab.Group>
+        </div>
       </div>
     </div>
   )

@@ -27,8 +27,12 @@ export default function SoundSwitcher() {
       {({ open }) => (
         <>
           <Popover.Button
-            className={`flex items-center justify-center rounded p-[2px] text-lg text-indigo-500 outline-none transition-colors duration-300 ease-in-out hover:bg-indigo-400 hover:text-white  ${
-              open ? 'bg-indigo-500 text-white' : ''
+            className={`flex h-8 w-8 items-center justify-center rounded-lg outline-none transition-colors ${
+              open
+                ? 'bg-zinc-200/80 text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50'
+                : keySoundsConfig.isOpen || hintSoundsConfig.isOpen
+                ? 'bg-orange-500/10 text-orange-600 hover:bg-orange-500/20 dark:text-orange-400'
+                : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
             }`}
             onFocus={(e) => {
               e.target.blur()
@@ -36,7 +40,7 @@ export default function SoundSwitcher() {
             aria-label="音效设置"
             title="音效设置"
           >
-            <IconSpeakerWave className="icon" />
+            <IconSpeakerWave className="h-4 w-4" />
           </Popover.Button>
 
           <Transition
@@ -48,26 +52,26 @@ export default function SoundSwitcher() {
             leaveFrom="opacity-100 translate-y-0"
             leaveTo="opacity-0 translate-y-1"
           >
-            <Popover.Panel className="absolute left-1/2 z-10 mt-2 flex max-w-max -translate-x-1/2 px-4 ">
-              <div className="shadow-upper box-border flex w-60 select-none flex-col items-center justify-center gap-4 rounded-xl bg-white p-4 drop-shadow dark:bg-gray-800">
-                <div className="flex w-full  flex-col  items-start gap-2 py-0">
-                  <span className="text-sm font-normal leading-5 text-gray-900 dark:text-white dark:text-opacity-60">开关按键音</span>
+            <Popover.Panel className="absolute right-0 z-30 mt-2 flex max-w-max">
+              <div className="box-border flex w-56 select-none flex-col items-center justify-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="flex w-full flex-col items-start gap-2 py-0">
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">开关按键音</span>
                   <div className="flex w-full flex-row items-center justify-between">
                     <Switch checked={keySoundsConfig.isOpen} onChange={onChangeKeySound} className="switch-root">
                       <span aria-hidden="true" className="switch-thumb" />
                     </Switch>
-                    <span className="text-right text-xs font-normal leading-tight text-gray-600">{`发音已${
+                    <span className="text-right text-xs text-zinc-500 dark:text-zinc-400">{`按键音已${
                       keySoundsConfig.isOpen ? '开启' : '关闭'
                     }`}</span>
                   </div>
                 </div>
-                <div className="flex w-full flex-col items-start  gap-2 py-0">
-                  <span className="text-sm font-normal leading-5 text-gray-900 dark:text-white dark:text-opacity-60">开关效果音</span>
+                <div className="flex w-full flex-col items-start gap-2 py-0">
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">开关效果音</span>
                   <div className="flex w-full flex-row items-center justify-between">
                     <Switch checked={hintSoundsConfig.isOpen} onChange={onChangeHintSound} className="switch-root">
                       <span aria-hidden="true" className="switch-thumb" />
                     </Switch>
-                    <span className="text-right text-xs font-normal leading-tight text-gray-600">{`发音已${
+                    <span className="text-right text-xs text-zinc-500 dark:text-zinc-400">{`效果音已${
                       hintSoundsConfig.isOpen ? '开启' : '关闭'
                     }`}</span>
                   </div>

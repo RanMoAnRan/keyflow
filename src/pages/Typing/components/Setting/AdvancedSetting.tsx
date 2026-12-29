@@ -60,7 +60,7 @@ export default function AdvancedSetting() {
               <Switch checked={randomConfig.isOpen} onChange={onToggleRandom} className="switch-root">
                 <span aria-hidden="true" className="switch-thumb" />
               </Switch>
-              <span className="text-right text-xs font-normal leading-tight text-gray-600">{`随机已${
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`随机已${
                 randomConfig.isOpen ? '开启' : '关闭'
               }`}</span>
             </div>
@@ -72,7 +72,7 @@ export default function AdvancedSetting() {
               <Switch checked={isShowPrevAndNextWord} onChange={onToggleLastAndNextWord} className="switch-root">
                 <span aria-hidden="true" className="switch-thumb" />
               </Switch>
-              <span className="text-right text-xs font-normal leading-tight text-gray-600">{`展示单词已${
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`展示单词已${
                 isShowPrevAndNextWord ? '开启' : '关闭'
               }`}</span>
             </div>
@@ -84,7 +84,7 @@ export default function AdvancedSetting() {
               <Switch checked={isIgnoreCase} onChange={onToggleIgnoreCase} className="switch-root">
                 <span aria-hidden="true" className="switch-thumb" />
               </Switch>
-              <span className="text-right text-xs font-normal leading-tight text-gray-600">{`忽略大小写已${
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`忽略大小写已${
                 isIgnoreCase ? '开启' : '关闭'
               }`}</span>
             </div>
@@ -96,7 +96,7 @@ export default function AdvancedSetting() {
               <Switch checked={isTextSelectable} onChange={onToggleTextSelectable} className="switch-root">
                 <span aria-hidden="true" className="switch-thumb" />
               </Switch>
-              <span className="text-right text-xs font-normal leading-tight text-gray-600">{`选择文本已${
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`选择文本已${
                 isTextSelectable ? '开启' : '关闭'
               }`}</span>
             </div>
@@ -108,7 +108,7 @@ export default function AdvancedSetting() {
               <Switch checked={isShowAnswerOnHover} onChange={onToggleShowAnswerOnHover} className="switch-root">
                 <span aria-hidden="true" className="switch-thumb" />
               </Switch>
-              <span className="text-right text-xs font-normal leading-tight text-gray-600">{`显示提示已${
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`显示提示已${
                 isShowAnswerOnHover ? '开启' : '关闭'
               }`}</span>
             </div>

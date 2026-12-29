@@ -12,7 +12,7 @@ export default function Speed() {
   const inputNumber = state.chapterData.correctCount + state.chapterData.wrongCount
 
   return (
-    <div className="my-card flex w-3/5 rounded-xl bg-white p-4 py-10 opacity-50 transition-colors duration-300 dark:bg-gray-800">
+    <div className="inline-flex w-full max-w-2xl items-center divide-x divide-zinc-200 rounded-xl border border-zinc-200 bg-zinc-50/80 py-3 transition-colors duration-200 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900/60">
       <InfoBox info={`${minutesString}:${secondsString}`} description="时间" />
       <InfoBox info={inputNumber + ''} description="输入数" />
       <InfoBox info={state.timerData.wpm + ''} description="WPM" />

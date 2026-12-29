@@ -1,5 +1,17 @@
 import { getUTCUnixTimestamp } from '../index'
-import type { Word } from '@/typings'
+import type { LanguageCategoryType, LanguageType, Word } from '@/typings'
+
+export interface IWordBookEntry {
+  name: string
+  notation: string
+  trans: string[]
+  usphone: string
+  ukphone: string
+  language: LanguageType
+  languageCategory: LanguageCategoryType
+  dict: string
+  addedAt: number
+}
 
 export interface IWordRecord {
   word: string
@@ -14,6 +26,8 @@ export interface IWordRecord {
   wrongCount: number
   // 每个字母被错误输入成什么, index 为字母的索引, 数组内为错误的 e.key
   mistakes: LetterMistakes
+  // 是否在输入中偷看过答案
+  isPeeked?: boolean
 }
 
 export interface LetterMistakes {

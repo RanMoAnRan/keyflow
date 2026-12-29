@@ -34,16 +34,23 @@ const LineCharts: FC<LineChartsProps> = ({ data, title, suffix, name }) => {
 
     chart = echarts.init(chartRef.current, isOpenDarkMode ? 'purple' : 'light')
 
+    const accentColor = isOpenDarkMode ? '#f97316' : '#ea580c'
+    const textColor = isOpenDarkMode ? '#a1a1aa' : '#52525b'
+    const splitLineColor = isOpenDarkMode ? '#27272a' : '#e4e4e7'
+
     const option = {
+      backgroundColor: 'transparent',
       tooltip: { trigger: 'axis' },
       grid: {
-        left: '10%',
-        right: '10%',
-        top: '20%',
-        bottom: '10%',
+        left: '8%',
+        right: '6%',
+        top: '16%',
+        bottom: '12%',
       },
       xAxis: {
         type: 'time',
+        axisLine: { lineStyle: { color: splitLineColor } },
+        axisLabel: { color: textColor, fontFamily: 'JetBrains Mono, monospace' },
         axisPointer: {
           label: {
             formatter: function (params: { seriesData: [{ data: [string, number] }] }) {
@@ -54,7 +61,8 @@ const LineCharts: FC<LineChartsProps> = ({ data, title, suffix, name }) => {
       },
       yAxis: {
         type: 'value',
-        axisLabel: { formatter: (value: number) => value + (suffix || '') },
+        splitLine: { lineStyle: { color: splitLineColor, type: 'dashed' } },
+        axisLabel: { color: textColor, fontFamily: 'JetBrains Mono, monospace', formatter: (value: number) => value + (suffix || '') },
       },
       series: [
         {
@@ -62,6 +70,8 @@ const LineCharts: FC<LineChartsProps> = ({ data, title, suffix, name }) => {
           type: 'line',
           smooth: true,
           data: data,
+          itemStyle: { color: accentColor },
+          lineStyle: { color: accentColor, width: 2 },
           emphasis: { focus: 'series' },
         },
       ],
@@ -78,7 +88,7 @@ const LineCharts: FC<LineChartsProps> = ({ data, title, suffix, name }) => {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="text-center text-xl font-bold text-gray-600	dark:text-white">{title}</div>
+      <div className="mb-2 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</div>
       <div style={{ width: '100%', height: '100%' }} ref={chartRef} className="line-chart flex-grow"></div>
     </div>
   )

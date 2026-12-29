@@ -1,6 +1,7 @@
 import styles from './index.module.css'
 import { defaultFontSizeConfig } from '@/constants'
-import { fontSizeConfigAtom } from '@/store'
+import { fontSizeConfigAtom, isShowExampleAtom } from '@/store'
+import { Switch } from '@headlessui/react'
 import * as ScrollArea from '@radix-ui/react-scroll-area'
 import * as Slider from '@radix-ui/react-slider'
 import { useAtom } from 'jotai'
@@ -8,6 +9,7 @@ import { useCallback } from 'react'
 
 export default function ViewSetting() {
   const [fontSizeConfig, setFontsizeConfig] = useAtom(fontSizeConfigAtom)
+  const [isShowExample, setIsShowExample] = useAtom(isShowExampleAtom)
 
   const onChangeForeignFontSize = useCallback(
     (value: [number]) => {
@@ -55,7 +57,9 @@ export default function ViewSetting() {
                   </Slider.Track>
                   <Slider.Thumb />
                 </Slider.Root>
-                <span className="ml-4 w-10 text-xs font-normal text-gray-600">{fontSizeConfig.foreignFont}px</span>
+                <span className="ml-4 w-12 text-right font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                  {fontSizeConfig.foreignFont}px
+                </span>
               </div>
             </div>
 
@@ -75,13 +79,28 @@ export default function ViewSetting() {
                   </Slider.Track>
                   <Slider.Thumb />
                 </Slider.Root>
-                <span className="ml-4 w-10 text-xs font-normal text-gray-600">{fontSizeConfig.translateFont}px</span>
+                <span className="ml-4 w-12 text-right font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+                  {fontSizeConfig.translateFont}px
+                </span>
               </div>
             </div>
           </div>
-          <button className="my-btn-primary ml-4 disabled:bg-gray-300" type="button" onClick={onResetFontSize} title="重置字体设置">
-            重置字体设置
-          </button>
+          <div className={styles.section}>
+            <span className={styles.sectionLabel}>例句与提示</span>
+            <div className={styles.switchBlock}>
+              <Switch checked={isShowExample} onChange={setIsShowExample} className="switch-root">
+                <span aria-hidden="true" className="switch-thumb" />
+              </Switch>
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`显示双语例句（${
+                isShowExample ? '开启' : '关闭'
+              }）`}</span>
+            </div>
+          </div>
+          <div className="pt-5">
+            <button className="my-btn-primary disabled:opacity-40" type="button" onClick={onResetFontSize} title="重置字体设置">
+              重置字体设置
+            </button>
+          </div>
         </div>
       </ScrollArea.Viewport>
       <ScrollArea.Scrollbar className="flex touch-none select-none bg-transparent " orientation="vertical"></ScrollArea.Scrollbar>

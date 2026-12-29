@@ -1,6 +1,5 @@
 import DictDetail from './DictDetail'
 import { useDictStats } from './hooks/useDictStats'
-import bookCover from '@/assets/book-cover.png'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import useIntersectionObserver from '@/hooks/useIntersectionObserver'
@@ -22,7 +21,10 @@ export default function DictionaryComponent({ dictionary }: Props) {
   const entry = useIntersectionObserver(divRef, {})
   const isVisible = !!entry?.isIntersecting
   const dictStats = useDictStats(dictionary.id, isVisible)
-  const chapterCount = useMemo(() => calcChapterCount(dictionary.length), [dictionary.length])
+  const chapterCount = useMemo(
+    () => Math.max(1, dictionary.chapterCount || calcChapterCount(dictionary.length)),
+    [dictionary.chapterCount, dictionary.length],
+  )
   const isSelected = currentDictID === dictionary.id
   const progress = useMemo(
     () => (dictStats ? Math.ceil((dictStats.exercisedChapterCount / chapterCount) * 100) : 0),
@@ -34,57 +36,57 @@ export default function DictionaryComponent({ dictionary }: Props) {
       <DialogTrigger asChild>
         <div
           ref={divRef}
-          className={`group flex  h-36 w-80 cursor-pointer items-center justify-center overflow-hidden rounded-lg p-4 text-left shadow-lg focus:outline-none ${
-            isSelected ? 'bg-indigo-400' : 'bg-zinc-50 hover:bg-white dark:bg-gray-800 dark:hover:bg-gray-700'
+          className={`group flex min-h-[136px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border p-4 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 active:scale-[0.99] ${
+            isSelected
+              ? 'border-orange-500/70 bg-orange-50/40 dark:border-orange-500/60 dark:bg-orange-500/10'
+              : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-900'
           }`}
           role="button"
-          // onClick={onClick}
         >
-          <div className="relative ml-1 mt-2 flex h-full w-full flex-col items-start justify-start">
-            <h1
-              className={`mb-1.5 text-xl font-normal  ${
-                isSelected ? 'text-white' : 'text-gray-800 group-hover:text-indigo-400 dark:text-gray-200'
-              }`}
-            >
-              {dictionary.name}
-            </h1>
+          <div className="min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <h1
+                className={`truncate text-[15px] font-semibold transition-colors ${
+                  isSelected
+                    ? 'text-zinc-950 dark:text-zinc-50'
+                    : 'text-zinc-900 group-hover:text-orange-600 dark:text-zinc-100 dark:group-hover:text-orange-400'
+                }`}
+              >
+                {dictionary.name}
+              </h1>
+              {isSelected && (
+                <span className="shrink-0 rounded-md bg-orange-600/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
+                  当前学习
+                </span>
+              )}
+            </div>
             <TooltipProvider>
               <Tooltip delayDuration={400}>
                 <TooltipTrigger asChild>
-                  <p
-                    className={`mb-1 max-w-full truncate ${
-                      isSelected ? 'text-white' : 'textdelayDuration-gray-600 dark:text-gray-200'
-                    } whitespace-nowrap`}
-                  >
-                    {dictionary.description}
-                  </p>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">{dictionary.description}</p>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{`${dictionary.description}`}</p>
+                  <p>{dictionary.description}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
+          </div>
 
-            <p className={`mb-0.5 font-bold  ${isSelected ? 'text-white' : 'text-gray-600 dark:text-gray-200'}`}>{dictionary.length} 词</p>
-            <div className=" flex w-full items-center pt-2">
-              {progress > 0 && (
-                <Progress.Root
-                  value={progress}
-                  max={100}
-                  className={`mr-4 h-2 w-full rounded-full border  bg-white ${isSelected ? 'border-indigo-600' : 'border-indigo-400'}`}
-                >
-                  <Progress.Indicator
-                    className={`h-full rounded-full pl-0 ${isSelected ? 'bg-indigo-600' : 'bg-indigo-400'}`}
-                    style={{ width: `calc(${progress}% )` }}
-                  />
-                </Progress.Root>
-              )}
-              <img src={bookCover} className={`absolute right-3 top-3 w-16 ${isSelected ? 'opacity-50' : 'opacity-20'}`} />
+          <div className="mt-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-mono font-medium tabular-nums text-zinc-600 dark:text-zinc-300">{dictionary.length} 词</span>
+              {progress > 0 && <span className="font-mono text-[11px] tabular-nums text-orange-600 dark:text-orange-400">{progress}%</span>}
             </div>
+            <Progress.Root value={progress} max={100} className="h-1 w-full overflow-hidden rounded-full bg-zinc-200/80 dark:bg-zinc-800">
+              <Progress.Indicator
+                className="h-full rounded-full bg-orange-600 transition-all duration-300 dark:bg-orange-500"
+                style={{ width: `${Math.min(100, progress)}%` }}
+              />
+            </Progress.Root>
           </div>
         </div>
       </DialogTrigger>
-      <DialogContent className="w-[60rem] max-w-none !rounded-[20px]">
+      <DialogContent className="w-[60rem] max-w-[92vw] rounded-xl p-0">
         <DictDetail dictionary={dictionary} />
       </DialogContent>
     </Dialog>

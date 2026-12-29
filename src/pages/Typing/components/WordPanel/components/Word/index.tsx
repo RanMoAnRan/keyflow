@@ -12,26 +12,42 @@ import { WordPronunciationIcon } from '@/components/WordPronunciationIcon'
 import { EXPLICIT_SPACE } from '@/constants'
 import useKeySounds from '@/hooks/useKeySounds'
 import { TypingContext, TypingStateActionType } from '@/pages/Typing/store'
+import { idDictionaryMap } from '@/resources/dictionary'
 import {
   currentChapterAtom,
   currentDictInfoAtom,
+  isDictationPronounceAtom,
   isIgnoreCaseAtom,
+  isPronounceOnErrorAtom,
   isShowAnswerOnHoverAtom,
   isTextSelectableAtom,
   pronunciationIsOpenAtom,
   wordDictationConfigAtom,
 } from '@/store'
-import type { Word } from '@/typings'
-import { CTRL, getUtcStringForMixpanel } from '@/utils'
+import type { Word, WordWithIndex } from '@/typings'
+import { CTRL } from '@/utils'
 import { useSaveWordRecord } from '@/utils/db'
+import { addKnownWord } from '@/utils/db/known-words'
+import { toggleWordBook, useIsInWordBook } from '@/utils/db/word-book'
 import { useAtomValue } from 'jotai'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useImmer } from 'use-immer'
+import IconBookmark from '~icons/tabler/bookmark'
+import IconBookmarkFilled from '~icons/tabler/bookmark-filled'
+import IconCheck from '~icons/tabler/check'
 
 const vowelLetters = ['A', 'E', 'I', 'O', 'U']
 
-export default function WordComponent({ word, onFinish }: { word: Word; onFinish: () => void }) {
+export default function WordComponent({
+  word,
+  onFinish,
+  onMarkKnown,
+}: {
+  word: WordWithIndex
+  onFinish: () => void
+  onMarkKnown?: (word: Word, sourceDictId: string) => void
+}) {
   // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
   const { state, dispatch } = useContext(TypingContext)!
   const [wordState, setWordState] = useImmer<WordState>(structuredClone(initialWordState))
@@ -41,16 +57,30 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
   const isIgnoreCase = useAtomValue(isIgnoreCaseAtom)
   const isShowAnswerOnHover = useAtomValue(isShowAnswerOnHoverAtom)
   const saveWordRecord = useSaveWordRecord()
-  // const wordLogUploader = useMixPanelWordLogUploader(state)
   const [playKeySound, playBeepSound, playHintSound] = useKeySounds()
   const pronunciationIsOpen = useAtomValue(pronunciationIsOpenAtom)
+  const isPronounceOnError = useAtomValue(isPronounceOnErrorAtom)
+  const isDictationPronounce = useAtomValue(isDictationPronounceAtom)
   const [isHoveringWord, setIsHoveringWord] = useState(false)
-  const currentLanguage = useAtomValue(currentDictInfoAtom).language
-  const currentLanguageCategory = useAtomValue(currentDictInfoAtom).languageCategory
+  const currentDictInfo = useAtomValue(currentDictInfoAtom)
+  const sourceDict = (word.dict && idDictionaryMap[word.dict]) || currentDictInfo
+  const currentLanguage = sourceDict.language
+  const currentLanguageCategory = sourceDict.languageCategory
   const currentChapter = useAtomValue(currentChapterAtom)
+  const isInWordBook = useIsInWordBook(word, currentLanguage)
+  const hasPeekedRef = useRef(false)
 
   const [showTipAlert, setShowTipAlert] = useState(false)
   const wordPronunciationIconRef = useRef<WordPronunciationIconRef>(null)
+
+  const handleToggleWordBook = useCallback(async () => {
+    await toggleWordBook(word, sourceDict)
+  }, [sourceDict, word])
+
+  const handleMarkKnown = useCallback(async () => {
+    await addKnownWord(word, sourceDict)
+    onMarkKnown?.(word, sourceDict.id)
+  }, [onMarkKnown, sourceDict, word])
 
   useEffect(() => {
     // run only when word changes
@@ -66,8 +96,8 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
     const newWordState = structuredClone(initialWordState)
     newWordState.displayWord = headword
     newWordState.letterStates = new Array(headword.length).fill('normal')
-    newWordState.startTime = getUtcStringForMixpanel()
     newWordState.randomLetterVisible = headword.split('').map(() => Math.random() > 0.4)
+    hasPeekedRef.current = false
     setWordState(newWordState)
   }, [word, setWordState])
 
@@ -96,9 +126,15 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
     [wordState.hasWrong, setWordState],
   )
 
-  const handleHoverWord = useCallback((checked: boolean) => {
-    setIsHoveringWord(checked)
-  }, [])
+  const handleHoverWord = useCallback(
+    (checked: boolean) => {
+      if (checked && wordDictationConfig.isOpen) {
+        hasPeekedRef.current = true
+      }
+      setIsHoveringWord(checked)
+    },
+    [wordDictationConfig.isOpen],
+  )
 
   useHotkeys(
     'tab',
@@ -128,11 +164,21 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
     { enableOnFormTags: true, preventDefault: true },
   )
 
+  const prevHasWrongRef = useRef(false)
+
   useEffect(() => {
-    if (wordState.inputWord.length === 0 && state.isTyping) {
+    const shouldAutoPronounce = !(wordDictationConfig.isOpen && !isDictationPronounce)
+    if (wordState.inputWord.length === 0 && state.isTyping && shouldAutoPronounce) {
       wordPronunciationIconRef.current?.play && wordPronunciationIconRef.current?.play()
     }
-  }, [state.isTyping, wordState.inputWord.length, wordPronunciationIconRef.current?.play])
+  }, [state.isTyping, wordState.inputWord.length, wordDictationConfig.isOpen, isDictationPronounce])
+
+  useEffect(() => {
+    if (wordState.hasWrong && !prevHasWrongRef.current && pronunciationIsOpen && isPronounceOnError) {
+      wordPronunciationIconRef.current?.play && wordPronunciationIconRef.current?.play()
+    }
+    prevHasWrongRef.current = wordState.hasWrong
+  }, [wordState.hasWrong, pronunciationIsOpen, isPronounceOnError])
 
   const getLetterVisible = useCallback(
     (index: number) => {
@@ -196,7 +242,6 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
         setWordState((state) => {
           state.letterStates[inputLength - 1] = 'correct'
           state.isFinished = true
-          state.endTime = getUtcStringForMixpanel()
         })
         playHintSound()
       } else {
@@ -254,19 +299,13 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
     if (wordState.isFinished) {
       dispatch({ type: TypingStateActionType.SET_IS_SAVING_RECORD, payload: true })
 
-      // wordLogUploader({
-      //   headword: word.name,
-      //   timeStart: wordState.startTime,
-      //   timeEnd: wordState.endTime,
-      //   countInput: wordState.correctCount + wordState.wrongCount,
-      //   countCorrect: wordState.correctCount,
-      //   countTypo: wordState.wrongCount,
-      // })
       saveWordRecord({
         word: word.name,
         wrongCount: wordState.wrongCount,
         letterTimeArray: wordState.letterTimeArray,
         letterMistake: wordState.letterMistake,
+        dict: sourceDict.id,
+        isPeeked: hasPeekedRef.current,
       })
 
       onFinish()
@@ -288,19 +327,22 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
         className="flex flex-col items-center justify-center pb-1 pt-4"
       >
         {['romaji', 'hapin'].includes(currentLanguage) && word.notation && <Notation notation={word.notation} />}
-        <div
-          className={`tooltip-info relative w-fit bg-transparent p-0 leading-normal shadow-none dark:bg-transparent ${
-            wordDictationConfig.isOpen ? 'tooltip' : ''
-          }`}
-          data-tip="按 Tab 快捷键显示完整单词"
-        >
+        <div className="relative w-fit bg-transparent p-0 leading-normal shadow-none dark:bg-transparent">
           <div
             onMouseEnter={() => handleHoverWord(true)}
             onMouseLeave={() => handleHoverWord(false)}
             className={`flex items-center ${isTextSelectable && 'select-all'} justify-center ${wordState.hasWrong ? style.wrong : ''}`}
           >
             {wordState.displayWord.split('').map((t, index) => {
-              return <Letter key={`${index}-${t}`} letter={t} visible={getLetterVisible(index)} state={wordState.letterStates[index]} />
+              return (
+                <Letter
+                  key={`${index}-${t}`}
+                  letter={t}
+                  visible={getLetterVisible(index)}
+                  state={wordState.letterStates[index]}
+                  isActive={state.isTyping && !wordState.hasWrong && index === wordState.inputWord.length}
+                />
+              )
             })}
           </div>
           {pronunciationIsOpen && (
@@ -310,6 +352,32 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
               </Tooltip>
             </div>
           )}
+        </div>
+        <div className="mt-2 flex items-center gap-1.5 opacity-60 transition-opacity focus-within:opacity-100 hover:opacity-100">
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={handleToggleWordBook}
+            title={isInWordBook ? '移出生词本' : '加入生词本'}
+            className={`inline-flex h-6 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors ${
+              isInWordBook
+                ? 'border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-300'
+                : 'border-zinc-200/80 bg-white/80 text-zinc-500 hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:text-zinc-100'
+            }`}
+          >
+            {isInWordBook ? <IconBookmarkFilled className="h-3 w-3 text-orange-500" /> : <IconBookmark className="h-3 w-3" />}
+            <span>{isInWordBook ? '已收藏' : '生词'}</span>
+          </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={handleMarkKnown}
+            title="标为熟词，后续词典与复习将自动跳过"
+            className="inline-flex h-6 items-center gap-1 rounded-md border border-zinc-200/80 bg-white/80 px-2 text-[11px] font-medium text-zinc-500 transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:text-emerald-300"
+          >
+            <IconCheck className="h-3 w-3" />
+            <span>标熟</span>
+          </button>
         </div>
       </div>
       <TipAlert className="fixed bottom-10 right-3" show={showTipAlert} setShow={setShowTipAlert} />

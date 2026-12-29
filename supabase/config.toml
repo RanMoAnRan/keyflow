@@ -1,3 +1,5 @@
 [functions.alipay-payment]
 verify_jwt = false
 
+[functions.alipay-notify]
+verify_jwt = false

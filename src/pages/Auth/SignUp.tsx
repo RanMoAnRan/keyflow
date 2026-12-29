@@ -1,62 +1,28 @@
 import { Button } from '@/components/ui/button'
+import { PasswordInput } from '@/components/ui/password-input'
 import { businessSessionAtom } from '@/store/businessAtom'
-import { getSupabaseClient, isSupabaseConfigured, toBusinessSession } from '@/utils/supabaseAuth'
+import {
+  fetchLatestPremiumExpiresAt,
+  formatAuthErrorMessage,
+  getSupabaseClient,
+  isSupabaseConfigured,
+  isValidEmail,
+  resolveSafeRedirectPath,
+  toBusinessSession,
+} from '@/utils/supabaseAuth'
 import { useAtom } from 'jotai'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-
-function resolveSafeRedirectPath(value: string | null | undefined, fallback = '/go-premium') {
-  const normalized = (value || '').trim()
-  if (!normalized) {
-    return fallback
-  }
-  if (!normalized.startsWith('/') || normalized.startsWith('//')) {
-    return fallback
-  }
-  return normalized
-}
-
-function getErrorMessage(error: unknown) {
-  if (error instanceof Error) {
-    return error.message
-  }
-  if (typeof error === 'object' && error !== null && 'message' in error) {
-    const message = (error as { message?: unknown }).message
-    return typeof message === 'string' ? message : ''
-  }
-  return ''
-}
-
-function isRateLimitError(error: unknown) {
-  const message = getErrorMessage(error).toLowerCase()
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error ? String((error as { code?: unknown }).code ?? '').toLowerCase() : ''
-  const errorCode =
-    typeof error === 'object' && error !== null && 'error_code' in error
-      ? String((error as { error_code?: unknown }).error_code ?? '').toLowerCase()
-      : ''
-  const status = typeof error === 'object' && error !== null && 'status' in error ? Number((error as { status?: unknown }).status) : NaN
-
-  return (
-    message.includes('rate limit') ||
-    message.includes('ratelimit') ||
-    message.includes('too many requests') ||
-    code.includes('rate_limit') ||
-    errorCode.includes('rate_limit') ||
-    status === 429
-  )
-}
-
-function isEmailExistsError(message: string) {
-  const normalized = message.toLowerCase()
-  return normalized.includes('email_exists') || normalized.includes('already registered') || normalized.includes('duplicate')
-}
+import IconMailCheck from '~icons/tabler/mail-check'
 
 export default function SignUpPage() {
-  const [, setSession] = useAtom(businessSessionAtom)
+  const [session, setSession] = useAtom(businessSessionAtom)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [isSubmittedAwaitingConfirm, setIsSubmittedAwaitingConfirm] = useState(false)
+  const [isResending, setIsResending] = useState(false)
+  const [resendCooldown, setResendCooldown] = useState(0)
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -64,6 +30,56 @@ export default function SignUpPage() {
   const [searchParams] = useSearchParams()
   const redirectPath = resolveSafeRedirectPath(searchParams.get('redirect'), '/go-premium')
   const loginPath = `/login?redirect=${encodeURIComponent(redirectPath)}`
+
+  useEffect(() => {
+    if (session?.userId) {
+      navigate(redirectPath, { replace: true })
+    }
+  }, [navigate, redirectPath, session?.userId])
+
+  useEffect(() => {
+    if (resendCooldown <= 0) {
+      return
+    }
+    const timer = window.setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [resendCooldown])
+
+  const onResendEmail = async () => {
+    const normalizedEmail = email.trim()
+    if (!isValidEmail(normalizedEmail) || resendCooldown > 0 || isResending) {
+      return
+    }
+    if (!isSupabaseConfigured()) {
+      setError('Supabase 环境变量未配置，无法发送验证邮件。')
+      return
+    }
+
+    try {
+      setIsResending(true)
+      setError('')
+      setMessage('')
+      const supabase = getSupabaseClient()
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email: normalizedEmail,
+        options: {
+          emailRedirectTo: `${window.location.origin}/login?redirect=${encodeURIComponent(redirectPath)}`,
+        },
+      })
+      if (resendError) {
+        throw resendError
+      }
+      setMessage('验证邮件已重新发送，请查收收件箱或垃圾邮件文件夹。')
+      setResendCooldown(60)
+    } catch (err) {
+      setError(formatAuthErrorMessage(err, '重新发送失败，请稍后重试。'))
+    } finally {
+      setIsResending(false)
+    }
+  }
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -73,6 +89,10 @@ export default function SignUpPage() {
 
     if (!normalizedEmail || !normalizedPassword || !normalizedConfirmPassword) {
       setError('请完整填写邮箱和密码。')
+      return
+    }
+    if (!isValidEmail(normalizedEmail)) {
+      setError('请输入有效的邮箱地址。')
       return
     }
     if (normalizedPassword.length < 6) {
@@ -96,6 +116,9 @@ export default function SignUpPage() {
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: normalizedEmail,
         password: normalizedPassword,
+        options: {
+          emailRedirectTo: `${window.location.origin}/login?redirect=${encodeURIComponent(redirectPath)}`,
+        },
       })
       if (signUpError) {
         throw signUpError
@@ -105,97 +128,143 @@ export default function SignUpPage() {
         throw new Error('注册成功但未获取到用户信息，请稍后重试。')
       }
 
-      // 若项目开启了“邮箱确认后才能登录”，signUp 可能不会返回 session，此处尝试主动登录一次。
       if (!data.session) {
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email: normalizedEmail,
-          password: normalizedPassword,
-        })
-        if (signInError || !signInData.user) {
-          throw signInError || new Error('注册成功，但自动登录失败。请前往登录页手动登录。')
+        // Supabase 开启邮箱枚举防护时，已注册邮箱会返回空 identities 数组
+        if (Array.isArray(user.identities) && user.identities.length === 0) {
+          setError('该邮箱可能已注册，请直接登录或通过忘记密码找回。')
+          return
         }
-        setSession((previous) => toBusinessSession(signInData.user, previous))
-        navigate(redirectPath)
+        setIsSubmittedAwaitingConfirm(true)
+        setResendCooldown(60)
         return
       }
 
-      setSession((previous) => toBusinessSession(user, previous))
-      navigate(redirectPath)
-    } catch (err) {
-      const signUpMessage = getErrorMessage(err) || '注册失败，请检查邮箱和密码后重试。'
-      if (isRateLimitError(err)) {
-        try {
-          const supabase = getSupabaseClient()
-          const { error: registerFallbackError } = await supabase.rpc('register_user_with_password', {
-            p_email: normalizedEmail,
-            p_password: normalizedPassword,
-          })
-
-          if (registerFallbackError && !isEmailExistsError(registerFallbackError.message)) {
-            throw registerFallbackError
-          }
-
-          const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-            email: normalizedEmail,
-            password: normalizedPassword,
-          })
-          if (signInError || !signInData.user) {
-            throw signInError || new Error('注册成功，但自动登录失败。请前往登录页登录。')
-          }
-          setSession((previous) => toBusinessSession(signInData.user, previous))
-          setMessage('已通过备用通道完成注册并自动登录。')
-          navigate(redirectPath)
-          return
-        } catch {
-          setError('注册请求过于频繁，且备用注册失败。请稍后重试或联系管理员。')
-          return
+      const premiumExpiresAt = await fetchLatestPremiumExpiresAt(user.id)
+      setSession((previous) => {
+        const next = toBusinessSession(user, previous)
+        return {
+          ...next,
+          premiumExpiresAt: premiumExpiresAt ?? next.premiumExpiresAt,
         }
-      } else {
-        setError(signUpMessage)
-      }
+      })
+      navigate(redirectPath, { replace: true })
+    } catch (err) {
+      setError(formatAuthErrorMessage(err, '注册失败，请检查邮箱和密码后重试。'))
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4">
-      <h1 className="text-2xl font-bold">邮箱注册</h1>
-      <p className="mt-2 text-sm text-slate-500">使用邮箱和密码直接注册。</p>
-      <form className="mt-6 flex flex-col gap-3" onSubmit={onSubmit}>
-        <input
-          className="rounded-md border border-slate-300 px-3 py-2"
-          placeholder="邮箱"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <input
-          className="rounded-md border border-slate-300 px-3 py-2"
-          placeholder="设置密码（至少 6 位）"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <input
-          className="rounded-md border border-slate-300 px-3 py-2"
-          placeholder="确认密码"
-          type="password"
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-        />
-        {error ? <p className="text-sm text-red-500">{error}</p> : null}
-        {message ? <p className="text-sm text-emerald-600">{message}</p> : null}
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? '注册中...' : '完成注册并设置密码'}
-        </Button>
-      </form>
-      <p className="mt-4 text-sm text-slate-600">
-        已有账号？
-        <Link className="text-indigo-600" to={loginPath}>
-          去登录
+    <main className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[var(--kf-canvas)] px-4 py-12 text-[var(--kf-text)]">
+      <div className="w-full max-w-[400px] rounded-xl border border-zinc-200 bg-white p-7 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+        <Link to="/" className="mb-6 inline-flex items-center gap-2.5 focus:outline-none">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-900 font-mono text-xs font-bold text-white dark:bg-zinc-50 dark:text-zinc-950">
+            K
+          </span>
+          <span className="text-[15px] font-bold tracking-tight text-zinc-950 dark:text-zinc-50">KeyFlow</span>
         </Link>
-      </p>
+
+        {isSubmittedAwaitingConfirm ? (
+          <div className="space-y-4">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <IconMailCheck className="h-5 w-5" />
+            </span>
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">验证邮件已发送</h1>
+              <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                我们已向 <strong className="font-medium text-zinc-900 dark:text-zinc-100">{email.trim()}</strong>{' '}
+                发送了验证链接。请点击邮件中的链接激活账号后登录。
+              </p>
+            </div>
+
+            {error ? (
+              <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                {error}
+              </p>
+            ) : null}
+            {message ? (
+              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                {message}
+              </p>
+            ) : null}
+
+            <div className="flex flex-col gap-2.5 pt-2">
+              <Button asChild className="w-full">
+                <Link to={loginPath}>前往登录</Link>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={onResendEmail}
+                disabled={resendCooldown > 0 || isResending}
+              >
+                {isResending ? '发送中...' : resendCooldown > 0 ? `重新发送（${resendCooldown}s）` : '重新发送验证邮件'}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">注册账号</h1>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">使用邮箱与密码创建 KeyFlow 账户</p>
+
+            <form className="mt-6 flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">邮箱</span>
+                <input
+                  className="kf-input"
+                  placeholder="name@example.com"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">设置密码</span>
+                <PasswordInput
+                  placeholder="至少 6 位字符"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">确认密码</span>
+                <PasswordInput
+                  placeholder="再次输入密码"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                />
+              </label>
+
+              {error ? (
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                  {error}
+                </p>
+              ) : null}
+
+              <Button type="submit" className="mt-1 w-full" disabled={isSubmitting}>
+                {isSubmitting ? '注册中...' : '完成注册'}
+              </Button>
+            </form>
+
+            <div className="mt-6 flex items-center justify-between border-t border-zinc-200 pt-4 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+              <span>
+                已有账号？
+                <Link className="ml-1 font-medium text-orange-600 hover:underline dark:text-orange-400" to={loginPath}>
+                  去登录
+                </Link>
+              </span>
+              <Link className="hover:text-zinc-900 dark:hover:text-zinc-100" to="/">
+                返回首页
+              </Link>
+            </div>
+          </>
+        )}
+      </div>
     </main>
   )
 }

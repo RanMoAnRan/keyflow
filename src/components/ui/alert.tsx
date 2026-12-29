@@ -4,13 +4,13 @@ import { type VariantProps, cva } from 'class-variance-authority'
 import * as React from 'react'
 
 const alertVariants = cva(
-  'relative w-full rounded-lg border border-slate-200 p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-slate-950 dark:border-slate-800 dark:[&>svg]:text-slate-50',
+  'relative w-full rounded-xl border border-zinc-200 p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-zinc-900 dark:border-zinc-800 dark:[&>svg]:text-zinc-100',
   {
     variants: {
       variant: {
-        default: 'bg-white text-slate-950 dark:bg-slate-950 dark:text-slate-50',
+        default: 'bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100',
         destructive:
-          'bg-white shadow-xl  border-none text-red-500 dark:border-red-500 [&>svg]:text-red-500 dark:border-red-900/50 dark:text-red-900 dark:dark:border-red-900 dark:[&>svg]:text-red-900',
+          'border-rose-200 bg-rose-50 text-rose-700 [&>svg]:text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:[&>svg]:text-rose-400',
       },
     },
     defaultVariants: {

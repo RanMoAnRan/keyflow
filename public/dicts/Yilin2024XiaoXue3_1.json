@@ -1,0 +1,1018 @@
+[
+  {
+    "name": "hello",
+    "trans": [
+      "int. 你好；喂"
+    ],
+    "usphone": "həˈloʊ",
+    "ukphone": "həˈləʊ"
+  },
+  {
+    "name": "hi",
+    "trans": [
+      "int. 嗨；你好"
+    ],
+    "usphone": "haɪ",
+    "ukphone": "haɪ"
+  },
+  {
+    "name": "Good morning",
+    "trans": [
+      "早上好；上午好"
+    ],
+    "usphone": "ɡʊd ˈmɔːrnɪŋ",
+    "ukphone": "ɡʊd ˈmɔːnɪŋ"
+  },
+  {
+    "name": "I",
+    "trans": [
+      "pron. 我"
+    ],
+    "usphone": "aɪ",
+    "ukphone": "aɪ"
+  },
+  {
+    "name": "am",
+    "trans": [
+      "v. 是（与 I 连用）"
+    ],
+    "usphone": "æm",
+    "ukphone": "æm"
+  },
+  {
+    "name": "ah",
+    "trans": [
+      "int. 啊（表示惊喜等）"
+    ],
+    "usphone": "ɑː",
+    "ukphone": "ɑː"
+  },
+  {
+    "name": "a",
+    "trans": [
+      "art. 一（个、件等）"
+    ],
+    "usphone": "ə",
+    "ukphone": "ə"
+  },
+  {
+    "name": "cat",
+    "trans": [
+      "n. 猫"
+    ],
+    "usphone": "kæt",
+    "ukphone": "kæt"
+  },
+  {
+    "name": "Miss",
+    "trans": [
+      "n. 小姐；老师（学生对女教师的称呼）"
+    ],
+    "usphone": "mɪs",
+    "ukphone": "mɪs"
+  },
+  {
+    "name": "Good afternoon",
+    "trans": [
+      "下午好"
+    ],
+    "usphone": "ɡʊd ˌæftərˈnuːn",
+    "ukphone": "ɡʊd ˌɑːftəˈnuːn"
+  },
+  {
+    "name": "class",
+    "trans": [
+      "n. 班级；同学们；课"
+    ],
+    "usphone": "klæs",
+    "ukphone": "klɑːs"
+  },
+  {
+    "name": "goodbye",
+    "trans": [
+      "int. 再见"
+    ],
+    "usphone": "ˌɡʊdˈbaɪ",
+    "ukphone": "ˌɡʊdˈbaɪ"
+  },
+  {
+    "name": "bye",
+    "trans": [
+      "int. 再见；再会"
+    ],
+    "usphone": "baɪ",
+    "ukphone": "baɪ"
+  },
+  {
+    "name": "what",
+    "trans": [
+      "pron. 什么；adv. 多么"
+    ],
+    "usphone": "wʌt",
+    "ukphone": "wɒt"
+  },
+  {
+    "name": "is",
+    "trans": [
+      "v. 是（用于第三人称单数）"
+    ],
+    "usphone": "ɪz",
+    "ukphone": "ɪz"
+  },
+  {
+    "name": "your",
+    "trans": [
+      "pron. 你的；你们的"
+    ],
+    "usphone": "jʊr",
+    "ukphone": "jɔː(r)"
+  },
+  {
+    "name": "name",
+    "trans": [
+      "n. 名字；名声"
+    ],
+    "usphone": "neɪm",
+    "ukphone": "neɪm"
+  },
+  {
+    "name": "my",
+    "trans": [
+      "adj. 我的"
+    ],
+    "usphone": "maɪ",
+    "ukphone": "maɪ"
+  },
+  {
+    "name": "Nice to meet you",
+    "trans": [
+      "很高兴认识你"
+    ],
+    "usphone": "naɪs tuː miːt juː",
+    "ukphone": "naɪs tuː miːt juː"
+  },
+  {
+    "name": "too",
+    "trans": [
+      "adv. 也；太；过于"
+    ],
+    "usphone": "tuː",
+    "ukphone": "tuː"
+  },
+  {
+    "name": "boy",
+    "trans": [
+      "n. 男孩；儿子"
+    ],
+    "usphone": "bɔɪ",
+    "ukphone": "bɔɪ"
+  },
+  {
+    "name": "and",
+    "trans": [
+      "conj. 和；与；然后"
+    ],
+    "usphone": "ænd",
+    "ukphone": "ænd"
+  },
+  {
+    "name": "girl",
+    "trans": [
+      "n. 女孩；女儿"
+    ],
+    "usphone": "ɡɜːrl",
+    "ukphone": "ɡɜːl"
+  },
+  {
+    "name": "Mr",
+    "trans": [
+      "n. 先生"
+    ],
+    "usphone": "ˈmɪstər",
+    "ukphone": "ˈmɪstə(r)"
+  },
+  {
+    "name": "are",
+    "trans": [
+      "v. 是（与 you、we、they 连用）"
+    ],
+    "usphone": "ɑːr",
+    "ukphone": "ɑː(r)"
+  },
+  {
+    "name": "you",
+    "trans": [
+      "pron. 你；你们"
+    ],
+    "usphone": "juː",
+    "ukphone": "juː"
+  },
+  {
+    "name": "no",
+    "trans": [
+      "adv. 不；adj. 没有"
+    ],
+    "usphone": "noʊ",
+    "ukphone": "nəʊ"
+  },
+  {
+    "name": "not",
+    "trans": [
+      "adv. 不；没有"
+    ],
+    "usphone": "nɑːt",
+    "ukphone": "nɒt"
+  },
+  {
+    "name": "yes",
+    "trans": [
+      "int. 是；对"
+    ],
+    "usphone": "jes",
+    "ukphone": "jes"
+  },
+  {
+    "name": "ha",
+    "trans": [
+      "int. 哈（笑声）"
+    ],
+    "usphone": "hɑː",
+    "ukphone": "hɑː"
+  },
+  {
+    "name": "Here I am",
+    "trans": [
+      "我在这儿；我来了"
+    ],
+    "usphone": "hɪr aɪ æm",
+    "ukphone": "hɪə aɪ æm"
+  },
+  {
+    "name": "but",
+    "trans": [
+      "conj. 但是；然而"
+    ],
+    "usphone": "bʌt",
+    "ukphone": "bʌt"
+  },
+  {
+    "name": "oh",
+    "trans": [
+      "int. 哦；啊"
+    ],
+    "usphone": "oʊ",
+    "ukphone": "əʊ"
+  },
+  {
+    "name": "sorry",
+    "trans": [
+      "int. 对不起；adj. 抱歉的"
+    ],
+    "usphone": "ˈsɑːri",
+    "ukphone": "ˈsɒri"
+  },
+  {
+    "name": "twin",
+    "trans": [
+      "n. 双胞胎中的一个"
+    ],
+    "usphone": "twɪn",
+    "ukphone": "twɪn"
+  },
+  {
+    "name": "we",
+    "trans": [
+      "pron. 我们"
+    ],
+    "usphone": "wiː",
+    "ukphone": "wiː"
+  },
+  {
+    "name": "excuse me",
+    "trans": [
+      "劳驾；打扰一下；对不起"
+    ],
+    "usphone": "ɪkˈskjuːz miː",
+    "ukphone": "ɪkˈskjuːz miː"
+  },
+  {
+    "name": "in",
+    "trans": [
+      "prep. 在……里面；在（某段时间）内；穿着"
+    ],
+    "usphone": "ɪn",
+    "ukphone": "ɪn"
+  },
+  {
+    "name": "with",
+    "trans": [
+      "prep. 和……一起；带有"
+    ],
+    "usphone": "wɪð",
+    "ukphone": "wɪð"
+  },
+  {
+    "name": "right",
+    "trans": [
+      "adj. 正确的；n. 右边；adj. 右边的；adv. 向右"
+    ],
+    "usphone": "raɪt",
+    "ukphone": "raɪt"
+  },
+  {
+    "name": "this",
+    "trans": [
+      "pron. 这；这个"
+    ],
+    "usphone": "ðɪs",
+    "ukphone": "ðɪs"
+  },
+  {
+    "name": "friend",
+    "trans": [
+      "n. 朋友"
+    ],
+    "usphone": "frend",
+    "ukphone": "frend"
+  },
+  {
+    "name": "she",
+    "trans": [
+      "pron. 她"
+    ],
+    "usphone": "ʃiː",
+    "ukphone": "ʃiː"
+  },
+  {
+    "name": "he",
+    "trans": [
+      "pron. 他"
+    ],
+    "usphone": "hiː",
+    "ukphone": "hiː"
+  },
+  {
+    "name": "it",
+    "trans": [
+      "pron. 它"
+    ],
+    "usphone": "ɪt",
+    "ukphone": "ɪt"
+  },
+  {
+    "name": "good",
+    "trans": [
+      "adj. 好的"
+    ],
+    "usphone": "ɡʊd",
+    "ukphone": "ɡʊd"
+  },
+  {
+    "name": "Thank you",
+    "trans": [
+      "谢谢你"
+    ],
+    "usphone": "θæŋk juː",
+    "ukphone": "θæŋk juː"
+  },
+  {
+    "name": "have",
+    "trans": [
+      "v. 有；吃，喝；举办"
+    ],
+    "usphone": "hæv",
+    "ukphone": "hæv"
+  },
+  {
+    "name": "many",
+    "trans": [
+      "adj. 许多"
+    ],
+    "usphone": "ˈmeni",
+    "ukphone": "ˈmeni"
+  },
+  {
+    "name": "mother",
+    "trans": [
+      "n. 妈妈；母亲"
+    ],
+    "usphone": "ˈmʌðər",
+    "ukphone": "ˈmʌðə(r)"
+  },
+  {
+    "name": "father",
+    "trans": [
+      "n. 爸爸；父亲"
+    ],
+    "usphone": "ˈfɑːðər",
+    "ukphone": "ˈfɑːðə(r)"
+  },
+  {
+    "name": "dad",
+    "trans": [
+      "n. 爸爸"
+    ],
+    "usphone": "dæd",
+    "ukphone": "dæd"
+  },
+  {
+    "name": "mum",
+    "trans": [
+      "n. 妈妈"
+    ],
+    "usphone": "mʌm",
+    "ukphone": "mʌm"
+  },
+  {
+    "name": "brother",
+    "trans": [
+      "n. 哥哥；弟弟"
+    ],
+    "usphone": "ˈbrʌðər",
+    "ukphone": "ˈbrʌðə(r)"
+  },
+  {
+    "name": "baby",
+    "trans": [
+      "n. 婴儿；动物幼崽"
+    ],
+    "usphone": "ˈbeɪbi",
+    "ukphone": "ˈbeɪbi"
+  },
+  {
+    "name": "sister",
+    "trans": [
+      "n. 姐姐；妹妹"
+    ],
+    "usphone": "ˈsɪstər",
+    "ukphone": "ˈsɪstə(r)"
+  },
+  {
+    "name": "Good evening",
+    "trans": [
+      "晚上好"
+    ],
+    "usphone": "ɡʊd ˈiːvnɪŋ",
+    "ukphone": "ɡʊd ˈiːvnɪŋ"
+  },
+  {
+    "name": "quick",
+    "trans": [
+      "adj. 快的；adv. 赶快"
+    ],
+    "usphone": "kwɪk",
+    "ukphone": "kwɪk"
+  },
+  {
+    "name": "look",
+    "trans": [
+      "v. 看；看起来"
+    ],
+    "usphone": "lʊk",
+    "ukphone": "lʊk"
+  },
+  {
+    "name": "the",
+    "trans": [
+      "art. 这（个、些）；那（个、些）"
+    ],
+    "usphone": "ðə",
+    "ukphone": "ðə"
+  },
+  {
+    "name": "pond",
+    "trans": [
+      "n. 池塘"
+    ],
+    "usphone": "pɑːnd",
+    "ukphone": "pɒnd"
+  },
+  {
+    "name": "who",
+    "trans": [
+      "pron. 谁；什么人"
+    ],
+    "usphone": "huː",
+    "ukphone": "huː"
+  },
+  {
+    "name": "great",
+    "trans": [
+      "adj. 极好的；很棒的；非常的"
+    ],
+    "usphone": "ɡreɪt",
+    "ukphone": "ɡreɪt"
+  },
+  {
+    "name": "come",
+    "trans": [
+      "vi. 来"
+    ],
+    "usphone": "kʌm",
+    "ukphone": "kʌm"
+  },
+  {
+    "name": "meet",
+    "trans": [
+      "v. 遇见；见面；认识"
+    ],
+    "usphone": "miːt",
+    "ukphone": "miːt"
+  },
+  {
+    "name": "family",
+    "trans": [
+      "n. 家；家庭"
+    ],
+    "usphone": "ˈfæməli",
+    "ukphone": "ˈfæməli"
+  },
+  {
+    "name": "say",
+    "trans": [
+      "v. 说；讲"
+    ],
+    "usphone": "seɪ",
+    "ukphone": "seɪ"
+  },
+  {
+    "name": "grandfather",
+    "trans": [
+      "n. 祖父；外祖父"
+    ],
+    "usphone": "ˈɡrænfɑːðər",
+    "ukphone": "ˈɡrænfɑːðə(r)"
+  },
+  {
+    "name": "grandpa",
+    "trans": [
+      "n. 爷爷；外公"
+    ],
+    "usphone": "ˈɡrænpɑː",
+    "ukphone": "ˈɡrænpɑː"
+  },
+  {
+    "name": "uncle",
+    "trans": [
+      "n. 叔叔；伯伯；舅舅；姑父；姨父"
+    ],
+    "usphone": "ˈʌŋkl",
+    "ukphone": "ˈʌŋkl"
+  },
+  {
+    "name": "aunt",
+    "trans": [
+      "n. 姑姑；姨妈；伯母；舅妈"
+    ],
+    "usphone": "ænt",
+    "ukphone": "ɑːnt"
+  },
+  {
+    "name": "grandmother",
+    "trans": [
+      "n. 祖母；外祖母"
+    ],
+    "usphone": "ˈɡrænmʌðər",
+    "ukphone": "ˈɡrænmʌðə(r)"
+  },
+  {
+    "name": "grandma",
+    "trans": [
+      "n. 奶奶；外婆"
+    ],
+    "usphone": "ˈɡrænmɑː",
+    "ukphone": "ˈɡrænmɑː"
+  },
+  {
+    "name": "cousin",
+    "trans": [
+      "n. 堂（表）兄弟；堂（表）姐妹"
+    ],
+    "usphone": "ˈkʌzn",
+    "ukphone": "ˈkʌzn"
+  },
+  {
+    "name": "cool",
+    "trans": [
+      "adj. 凉爽的；很酷的"
+    ],
+    "usphone": "kuːl",
+    "ukphone": "kuːl"
+  },
+  {
+    "name": "me",
+    "trans": [
+      "pron. 我（宾格）"
+    ],
+    "usphone": "miː",
+    "ukphone": "miː"
+  },
+  {
+    "name": "wow",
+    "trans": [
+      "int. 哇（表示惊讶、赞叹）"
+    ],
+    "usphone": "waʊ",
+    "ukphone": "waʊ"
+  },
+  {
+    "name": "big",
+    "trans": [
+      "adj. 大的"
+    ],
+    "usphone": "bɪɡ",
+    "ukphone": "bɪɡ"
+  },
+  {
+    "name": "happy",
+    "trans": [
+      "adj. 高兴的；快乐的；幸福的"
+    ],
+    "usphone": "ˈhæpi",
+    "ukphone": "ˈhæpi"
+  },
+  {
+    "name": "love",
+    "trans": [
+      "v. 喜爱；爱"
+    ],
+    "usphone": "lʌv",
+    "ukphone": "lʌv"
+  },
+  {
+    "name": "Happy birthday",
+    "trans": [
+      "生日快乐"
+    ],
+    "usphone": "ˈhæpi ˈbɜːrθdeɪ",
+    "ukphone": "ˈhæpi ˈbɜːθdeɪ"
+  },
+  {
+    "name": "one",
+    "trans": [
+      "num. 一；（同类中的）一个"
+    ],
+    "usphone": "wʌn",
+    "ukphone": "wʌn"
+  },
+  {
+    "name": "two",
+    "trans": [
+      "num. 二"
+    ],
+    "usphone": "tuː",
+    "ukphone": "tuː"
+  },
+  {
+    "name": "three",
+    "trans": [
+      "num. 三"
+    ],
+    "usphone": "θriː",
+    "ukphone": "θriː"
+  },
+  {
+    "name": "four",
+    "trans": [
+      "num. 四"
+    ],
+    "usphone": "fɔːr",
+    "ukphone": "fɔː(r)"
+  },
+  {
+    "name": "five",
+    "trans": [
+      "num. 五"
+    ],
+    "usphone": "faɪv",
+    "ukphone": "faɪv"
+  },
+  {
+    "name": "six",
+    "trans": [
+      "num. 六"
+    ],
+    "usphone": "sɪks",
+    "ukphone": "sɪks"
+  },
+  {
+    "name": "seven",
+    "trans": [
+      "num. 七"
+    ],
+    "usphone": "ˈsevn",
+    "ukphone": "ˈsevn"
+  },
+  {
+    "name": "eight",
+    "trans": [
+      "num. 八"
+    ],
+    "usphone": "eɪt",
+    "ukphone": "eɪt"
+  },
+  {
+    "name": "nine",
+    "trans": [
+      "num. 九"
+    ],
+    "usphone": "naɪn",
+    "ukphone": "naɪn"
+  },
+  {
+    "name": "ten",
+    "trans": [
+      "num. 十"
+    ],
+    "usphone": "ten",
+    "ukphone": "ten"
+  },
+  {
+    "name": "now",
+    "trans": [
+      "adv. 现在"
+    ],
+    "usphone": "naʊ",
+    "ukphone": "naʊ"
+  },
+  {
+    "name": "want",
+    "trans": [
+      "v. 想要"
+    ],
+    "usphone": "wɑːnt",
+    "ukphone": "wɒnt"
+  },
+  {
+    "name": "car",
+    "trans": [
+      "n. 小汽车；轿车"
+    ],
+    "usphone": "kɑːr",
+    "ukphone": "kɑː(r)"
+  },
+  {
+    "name": "book",
+    "trans": [
+      "n. 书；书籍"
+    ],
+    "usphone": "bʊk",
+    "ukphone": "bʊk"
+  },
+  {
+    "name": "ball",
+    "trans": [
+      "n. 球"
+    ],
+    "usphone": "bɔːl",
+    "ukphone": "bɔːl"
+  },
+  {
+    "name": "cake",
+    "trans": [
+      "n. 蛋糕"
+    ],
+    "usphone": "keɪk",
+    "ukphone": "keɪk"
+  },
+  {
+    "name": "How lovely",
+    "trans": [
+      "真可爱；真好看"
+    ],
+    "usphone": "haʊ ˈlʌvli",
+    "ukphone": "haʊ ˈlʌvli"
+  },
+  {
+    "name": "Can I help you",
+    "trans": [
+      "需要帮忙吗？"
+    ],
+    "usphone": "kæn aɪ help juː",
+    "ukphone": "kæn aɪ help juː"
+  },
+  {
+    "name": "Yes, please",
+    "trans": [
+      "好的，谢谢"
+    ],
+    "usphone": "jes pliːz",
+    "ukphone": "jes pliːz"
+  },
+  {
+    "name": "some",
+    "trans": [
+      "adj. & pron. 一些"
+    ],
+    "usphone": "sʌm",
+    "ukphone": "sʌm"
+  },
+  {
+    "name": "toy",
+    "trans": [
+      "n. 玩具"
+    ],
+    "usphone": "tɔɪ",
+    "ukphone": "tɔɪ"
+  },
+  {
+    "name": "for",
+    "trans": [
+      "prep. 给；为了"
+    ],
+    "usphone": "fɔːr",
+    "ukphone": "fɔː(r)"
+  },
+  {
+    "name": "OK",
+    "trans": [
+      "adj. 好；可以；行"
+    ],
+    "usphone": "ˌoʊˈkeɪ",
+    "ukphone": "əʊˈkeɪ"
+  },
+  {
+    "name": "How old are you",
+    "trans": [
+      "你几岁了？"
+    ],
+    "usphone": "haʊ oʊld ɑːr juː",
+    "ukphone": "haʊ əʊld ɑː(r) juː"
+  },
+  {
+    "name": "please",
+    "trans": [
+      "int. 请；求求你"
+    ],
+    "usphone": "pliːz",
+    "ukphone": "pliːz"
+  },
+  {
+    "name": "here",
+    "trans": [
+      "adv. 这里；到这里"
+    ],
+    "usphone": "hɪr",
+    "ukphone": "hɪə(r)"
+  },
+  {
+    "name": "here you are",
+    "trans": [
+      "给你"
+    ],
+    "usphone": "hɪr juː ɑːr",
+    "ukphone": "hɪə juː ɑː(r)"
+  },
+  {
+    "name": "You're welcome",
+    "trans": [
+      "不客气；不用谢"
+    ],
+    "usphone": "jʊr ˈwelkəm",
+    "ukphone": "jɔː(r) ˈwelkəm"
+  },
+  {
+    "name": "thanks",
+    "trans": [
+      "int. 谢谢"
+    ],
+    "usphone": "θæŋks",
+    "ukphone": "θæŋks"
+  },
+  {
+    "name": "can",
+    "trans": [
+      "v. 能；会；可以"
+    ],
+    "usphone": "kæn",
+    "ukphone": "kæn"
+  },
+  {
+    "name": "do",
+    "trans": [
+      "v. 做；干（也用来构成疑问句和否定句）"
+    ],
+    "usphone": "duː",
+    "ukphone": "duː"
+  },
+  {
+    "name": "clean",
+    "trans": [
+      "adj. 干净的；v. 打扫"
+    ],
+    "usphone": "kliːn",
+    "ukphone": "kliːn"
+  },
+  {
+    "name": "table",
+    "trans": [
+      "n. 桌子"
+    ],
+    "usphone": "ˈteɪbl",
+    "ukphone": "ˈteɪbl"
+  },
+  {
+    "name": "draw",
+    "trans": [
+      "vt. 画"
+    ],
+    "usphone": "drɔː",
+    "ukphone": "drɔː"
+  },
+  {
+    "name": "sing",
+    "trans": [
+      "v. 唱（歌）；演唱"
+    ],
+    "usphone": "sɪŋ",
+    "ukphone": "sɪŋ"
+  },
+  {
+    "name": "take pictures",
+    "trans": [
+      "拍照"
+    ],
+    "usphone": "teɪk ˈpɪktʃərz",
+    "ukphone": "teɪk ˈpɪktʃəz"
+  },
+  {
+    "name": "dance",
+    "trans": [
+      "v. 跳舞；n. 舞蹈"
+    ],
+    "usphone": "dæns",
+    "ukphone": "dɑːns"
+  },
+  {
+    "name": "Are you OK",
+    "trans": [
+      "你还好吗？"
+    ],
+    "usphone": "ɑːr juː ˌoʊˈkeɪ",
+    "ukphone": "ɑː(r) juː əʊˈkeɪ"
+  },
+  {
+    "name": "dizzy",
+    "trans": [
+      "adj. 头晕的"
+    ],
+    "usphone": "ˈdɪzi",
+    "ukphone": "ˈdɪzi"
+  },
+  {
+    "name": "picture",
+    "trans": [
+      "n. 图画；照片"
+    ],
+    "usphone": "ˈpɪktʃər",
+    "ukphone": "ˈpɪktʃə(r)"
+  },
+  {
+    "name": "er",
+    "trans": [
+      "int. 嗯；呃（说话停顿时发出的声音）"
+    ],
+    "usphone": "ɜːr",
+    "ukphone": "ɜː(r)"
+  },
+  {
+    "name": "fox",
+    "trans": [
+      "n. 狐狸"
+    ],
+    "usphone": "fɑːks",
+    "ukphone": "fɒks"
+  },
+  {
+    "name": "get together",
+    "trans": [
+      "聚会；相聚"
+    ],
+    "usphone": "ɡet təˈɡeðər",
+    "ukphone": "ɡet təˈɡeðə(r)"
+  },
+  {
+    "name": "on",
+    "trans": [
+      "prep. 在……上面；在（某一天）"
+    ],
+    "usphone": "ɑːn",
+    "ukphone": "ɒn"
+  },
+  {
+    "name": "child",
+    "trans": [
+      "n. 小孩；儿童（复数 children）"
+    ],
+    "usphone": "tʃaɪld",
+    "ukphone": "tʃaɪld"
+  },
+  {
+    "name": "thing",
+    "trans": [
+      "n. 东西；事情"
+    ],
+    "usphone": "θɪŋ",
+    "ukphone": "θɪŋ"
+  }
+]

@@ -44,7 +44,9 @@ export const WordPronunciationIcon = React.forwardRef<
     <SoundIcon
       animated={isPlaying}
       onClick={playSound}
-      className={`cursor-pointer text-gray-600 ${className}`}
+      className={`cursor-pointer text-zinc-400 transition-colors hover:text-orange-600 dark:text-zinc-500 dark:hover:text-orange-400 ${
+        className ?? ''
+      }`}
       iconClassName={iconClassName}
     />
   )

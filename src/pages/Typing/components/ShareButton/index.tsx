@@ -1,5 +1,4 @@
 import SharePicDialog from './SharePicDialog'
-import { recordShareAction } from '@/utils'
 import { useCallback, useMemo, useState } from 'react'
 import IconShare2 from '~icons/tabler/share-2'
 
@@ -15,7 +14,6 @@ export default function ShareButton() {
   )
 
   const onClickShare = useCallback(() => {
-    recordShareAction('open')
     setIsShowSharePanel(true)
   }, [])
 
@@ -25,11 +23,11 @@ export default function ShareButton() {
 
       <button
         type="button"
-        className="cursor-pointer text-xl text-gray-500 hover:text-indigo-400"
+        className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         onClick={onClickShare}
         title="分享你的成绩给朋友"
       >
-        <IconShare2 />
+        <IconShare2 className="h-4.5 w-4.5" />
       </button>
     </>
   )

@@ -1,6 +1,15 @@
 import { Button } from '@/components/ui/button'
+import { PasswordInput } from '@/components/ui/password-input'
 import { businessSessionAtom } from '@/store/businessAtom'
-import { getSupabaseClient, isSupabaseConfigured, toBusinessSession } from '@/utils/supabaseAuth'
+import {
+  formatAuthErrorMessage,
+  formatDate,
+  getPremiumRemainingDays,
+  getSupabaseClient,
+  isPremiumActive,
+  isSupabaseConfigured,
+  toBusinessSession,
+} from '@/utils/supabaseAuth'
 import { useAtom } from 'jotai'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -183,8 +192,7 @@ export default function ProfilePage() {
       setSession((previous) => toBusinessSession(latestUser, previous))
       setProfileMessage('个人信息已更新。')
     } catch (error) {
-      const message = error instanceof Error ? error.message : '保存失败，请稍后重试。'
-      setProfileError(message)
+      setProfileError(formatAuthErrorMessage(error, '保存失败，请稍后重试。'))
     } finally {
       setIsSavingProfile(false)
     }
@@ -232,8 +240,7 @@ export default function ProfilePage() {
       setConfirmPassword('')
       setPasswordMessage('密码修改成功。')
     } catch (error) {
-      const message = error instanceof Error ? error.message : '密码修改失败，请稍后重试。'
-      setPasswordError(message)
+      setPasswordError(formatAuthErrorMessage(error, '密码修改失败，请稍后重试。'))
     } finally {
       setIsChangingPassword(false)
     }
@@ -241,29 +248,29 @@ export default function ProfilePage() {
 
   if (!isLogin) {
     return (
-      <main className="h-full overflow-auto px-6 py-7">
-        <section className="relative mx-auto mt-10 w-full max-w-3xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-8 shadow-[0_22px_60px_-36px_rgba(30,64,175,0.55)] dark:border-slate-700/70 dark:bg-slate-900/75 dark:shadow-[0_24px_64px_-42px_rgba(15,23,42,0.95)]">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-cyan-200/70 blur-3xl dark:bg-cyan-400/20" />
-          <div className="pointer-events-none absolute -bottom-28 -left-12 h-56 w-56 rounded-full bg-indigo-200/70 blur-3xl dark:bg-indigo-500/20" />
-
-          <div className="relative">
-            <span className="dark:bg-indigo-500/15 inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-500/40 dark:text-indigo-200">
-              Profile Center
-            </span>
-            <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100">登录后解锁完整个人资料</h1>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-              你可以在这里修改显示名称、昵称、头像地址，并随时更新登录密码，保证账号信息与练习身份保持一致。
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-[var(--kf-border)] px-6 py-4">
+          <div className="flex flex-col gap-0.5">
+            <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">个人资料</h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">管理账号身份信息与登录安全</p>
+          </div>
+        </div>
+        <main className="flex flex-1 items-center justify-center overflow-auto p-6">
+          <section className="w-full max-w-xl rounded-xl border border-zinc-200 bg-white p-8 dark:border-zinc-800 dark:bg-zinc-950">
+            <h2 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">登录后管理你的个人资料</h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+              登录后可修改显示名称、昵称、头像地址，并随时更新登录密码。
             </p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
-                修改显示名称
+              <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
+                自定义显示名称
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
-                自定义头像地址
+              <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
+                设置头像地址
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
-                安全修改密码
+              <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
+                更新登录密码
               </div>
             </div>
 
@@ -275,110 +282,146 @@ export default function ProfilePage() {
                 <Link to={signUpPath}>去注册</Link>
               </Button>
             </div>
-          </div>
-        </section>
-        <div className="mx-auto mt-5 w-full max-w-3xl text-center text-xs text-slate-500 dark:text-slate-400">
-          登录后会自动回到当前页面，继续编辑资料。
-        </div>
-      </main>
+          </section>
+        </main>
+      </div>
     )
   }
 
   return (
-    <main className="h-full overflow-auto px-6 py-7">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">个人资料</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">在这里管理你的个人信息与登录密码。</p>
+    <div className="flex h-full w-full flex-col overflow-hidden">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-[var(--kf-border)] px-6 py-4">
+        <div className="flex flex-col gap-0.5">
+          <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">个人资料</h1>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">管理你的个人信息与登录密码</p>
         </div>
-
-        <section className="bg-white/85 rounded-2xl border border-slate-200/80 p-5 shadow-sm dark:border-slate-700/70 dark:bg-slate-900/70">
-          <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">个人信息</h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">显示名称会同步到账号资料。</p>
-          {loadError ? <p className="mt-3 text-sm text-red-500">{loadError}</p> : null}
-          <form className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2" onSubmit={onSaveProfile}>
-            <label className="flex flex-col gap-1 md:col-span-2">
-              <span className="text-xs text-slate-500 dark:text-slate-400">邮箱（只读）</span>
-              <input
-                className="rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
-                value={email}
-                disabled
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs text-slate-500 dark:text-slate-400">显示名称</span>
-              <input
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                placeholder={profileDefaultName || '请输入显示名称'}
-                value={displayName}
-                onChange={(event) => setDisplayName(event.target.value)}
-                disabled={isLoading}
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs text-slate-500 dark:text-slate-400">昵称</span>
-              <input
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                placeholder="请输入昵称"
-                value={nickname}
-                onChange={(event) => setNickname(event.target.value)}
-                disabled={isLoading}
-              />
-            </label>
-            <label className="flex flex-col gap-1 md:col-span-2">
-              <span className="text-xs text-slate-500 dark:text-slate-400">头像 URL（可选）</span>
-              <input
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                placeholder="https://example.com/avatar.png"
-                value={avatarUrl}
-                onChange={(event) => setAvatarUrl(event.target.value)}
-                disabled={isLoading}
-              />
-            </label>
-            {profileError ? <p className="text-sm text-red-500 md:col-span-2">{profileError}</p> : null}
-            {profileMessage ? <p className="text-sm text-emerald-600 md:col-span-2">{profileMessage}</p> : null}
-            <div className="md:col-span-2">
-              <Button type="submit" disabled={isLoading || isSavingProfile}>
-                {isSavingProfile ? '保存中...' : '保存个人信息'}
-              </Button>
-            </div>
-          </form>
-        </section>
-
-        <section className="bg-white/85 rounded-2xl border border-slate-200/80 p-5 shadow-sm dark:border-slate-700/70 dark:bg-slate-900/70">
-          <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">修改密码</h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">密码至少 6 位，修改后下次登录使用新密码。</p>
-          <form className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2" onSubmit={onChangePassword}>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs text-slate-500 dark:text-slate-400">新密码</span>
-              <input
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                type="password"
-                placeholder="至少 6 位"
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs text-slate-500 dark:text-slate-400">确认新密码</span>
-              <input
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-                type="password"
-                placeholder="再次输入新密码"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-              />
-            </label>
-            {passwordError ? <p className="text-sm text-red-500 md:col-span-2">{passwordError}</p> : null}
-            {passwordMessage ? <p className="text-sm text-emerald-600 md:col-span-2">{passwordMessage}</p> : null}
-            <div className="md:col-span-2">
-              <Button type="submit" disabled={isChangingPassword}>
-                {isChangingPassword ? '修改中...' : '修改密码'}
-              </Button>
-            </div>
-          </form>
-        </section>
       </div>
-    </main>
+
+      <main className="flex-1 overflow-auto p-6">
+        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950/60">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">会员状态</h2>
+                {isPremiumActive(session?.premiumExpiresAt) ? (
+                  <span className="rounded-md bg-orange-600/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
+                    PRO 生效中 · 剩余 {getPremiumRemainingDays(session?.premiumExpiresAt)} 天
+                  </span>
+                ) : (
+                  <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                    {session?.premiumExpiresAt ? '已过期' : '未开通'}
+                  </span>
+                )}
+              </div>
+              <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">到期时间：{formatDate(session?.premiumExpiresAt)}</p>
+            </div>
+            <Button asChild size="sm" variant={isPremiumActive(session?.premiumExpiresAt) ? 'outline' : 'default'}>
+              <Link to="/go-premium">{isPremiumActive(session?.premiumExpiresAt) ? '续费 / 查看订单' : '开通会员'}</Link>
+            </Button>
+          </section>
+
+          <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950/60">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">基本信息</h2>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">显示名称会同步到账号资料。</p>
+            {loadError ? (
+              <p className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                {loadError}
+              </p>
+            ) : null}
+            <form className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={onSaveProfile}>
+              <label className="flex flex-col gap-1.5 md:col-span-2">
+                <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">邮箱（只读）</span>
+                <input className="kf-input bg-zinc-50 text-zinc-500 dark:bg-zinc-900/80 dark:text-zinc-400" value={email} disabled />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">显示名称</span>
+                <input
+                  className="kf-input"
+                  placeholder={profileDefaultName || '请输入显示名称'}
+                  value={displayName}
+                  onChange={(event) => setDisplayName(event.target.value)}
+                  disabled={isLoading}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">昵称</span>
+                <input
+                  className="kf-input"
+                  placeholder="请输入昵称"
+                  value={nickname}
+                  onChange={(event) => setNickname(event.target.value)}
+                  disabled={isLoading}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5 md:col-span-2">
+                <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">头像 URL（可选）</span>
+                <input
+                  className="kf-input"
+                  placeholder="https://example.com/avatar.png"
+                  value={avatarUrl}
+                  onChange={(event) => setAvatarUrl(event.target.value)}
+                  disabled={isLoading}
+                />
+              </label>
+              {profileError ? (
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 md:col-span-2">
+                  {profileError}
+                </p>
+              ) : null}
+              {profileMessage ? (
+                <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 md:col-span-2">
+                  {profileMessage}
+                </p>
+              ) : null}
+              <div className="pt-1 md:col-span-2">
+                <Button type="submit" disabled={isLoading || isSavingProfile}>
+                  {isSavingProfile ? '保存中...' : '保存个人信息'}
+                </Button>
+              </div>
+            </form>
+          </section>
+
+          <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-950/60">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">修改密码</h2>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">密码至少 6 位，修改后下次登录使用新密码。</p>
+            <form className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2" onSubmit={onChangePassword}>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">新密码</span>
+                <PasswordInput
+                  placeholder="至少 6 位"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">确认新密码</span>
+                <PasswordInput
+                  placeholder="再次输入新密码"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                />
+              </label>
+              {passwordError ? (
+                <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 md:col-span-2">
+                  {passwordError}
+                </p>
+              ) : null}
+              {passwordMessage ? (
+                <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 md:col-span-2">
+                  {passwordMessage}
+                </p>
+              ) : null}
+              <div className="pt-1 md:col-span-2">
+                <Button type="submit" disabled={isChangingPassword}>
+                  {isChangingPassword ? '修改中...' : '修改密码'}
+                </Button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
   )
 }

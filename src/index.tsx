@@ -2,7 +2,6 @@ import DesktopShell from './components/DesktopShell'
 import Loading from './components/Loading'
 import './index.css'
 import { ErrorBook } from './pages/ErrorBook'
-import { FriendLinks } from './pages/FriendLinks'
 import GalleryPage from './pages/Gallery-N'
 import MobilePage from './pages/Mobile'
 import TypingPage from './pages/Typing'
@@ -11,8 +10,6 @@ import { businessSessionAtom } from '@/store/businessAtom'
 import { fetchLatestPremiumExpiresAt, getSupabaseClient, isSupabaseConfigured, toBusinessSession } from '@/utils/supabaseAuth'
 import 'animate.css'
 import { useAtomValue, useSetAtom } from 'jotai'
-import mixpanel from 'mixpanel-browser'
-import process from 'process'
 import React, { Suspense, lazy, useEffect, useState } from 'react'
 import 'react-app-polyfill/stable'
 import { createRoot } from 'react-dom/client'
@@ -21,6 +18,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 const AnalysisPage = lazy(() => import('./pages/Analysis'))
 const LoginPage = lazy(() => import('./pages/Auth/Login'))
 const SignUpPage = lazy(() => import('./pages/Auth/SignUp'))
+const ForgotPasswordPage = lazy(() => import('./pages/Auth/ForgotPassword'))
+const ResetPasswordPage = lazy(() => import('./pages/Auth/ResetPassword'))
 const PremiumPage = lazy(() => import('./pages/Premium'))
 const PaymentPage = lazy(() => import('./pages/Payment'))
 const PaymentResultPage = lazy(() => import('./pages/Payment/Result'))
@@ -29,14 +28,12 @@ const SettingsPage = lazy(() => import('./pages/Settings'))
 const ProfilePage = lazy(() => import('./pages/Profile'))
 const ArticlePage = lazy(() => import('./pages/Article'))
 const ArticleGalleryPage = lazy(() => import('./pages/ArticleGallery'))
-
-if (process.env.NODE_ENV === 'production') {
-  // for prod
-  mixpanel.init('bdc492847e9340eeebd53cc35f321691')
-} else {
-  // for dev
-  mixpanel.init('5474177127e4767124c123b2d7846e2a', { debug: true })
-}
+const DailyReviewPage = lazy(() => import('./pages/DailyReview'))
+const WordBookPage = lazy(() => import('./pages/WordBook'))
+const ImportDictPage = lazy(() => import('./pages/ImportDict'))
+const OwnDictPage = lazy(() => import('./pages/OwnDict'))
+const SentencePage = lazy(() => import('./pages/Sentence'))
+const YearReviewPage = lazy(() => import('./pages/YearReview'))
 
 function Root() {
   const darkMode = useAtomValue(isOpenDarkModeAtom)
@@ -81,15 +78,11 @@ function Root() {
     }
   }, [setSession])
 
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 600)
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 640)
 
   useEffect(() => {
     const handleResize = () => {
-      const nextIsMobile = window.innerWidth <= 600
-      if (!nextIsMobile) {
-        window.location.href = '/'
-      }
-      setIsMobile(nextIsMobile)
+      setIsMobile(window.innerWidth <= 640)
     }
 
     window.addEventListener('resize', handleResize)
@@ -103,28 +96,39 @@ function Root() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/sign-up" element={<SignUpPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/payment" element={<PaymentPage />} />
             <Route path="/payment/result" element={<PaymentResultPage />} />
             <Route path="/share/:resourceType/:token" element={<ShareLandingPage />} />
+            <Route path="/mobile" element={<MobilePage />} />
             {isMobile ? (
-              <Route path="/*" element={<Navigate to="/mobile" />} />
+              <>
+                <Route path="/go-premium" element={<PremiumPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/*" element={<Navigate to="/mobile" />} />
+              </>
             ) : (
               <Route element={<DesktopShell />}>
                 <Route index element={<TypingPage />} />
                 <Route path="/go-premium" element={<PremiumPage />} />
                 <Route path="/gallery" element={<GalleryPage />} />
+                <Route path="/sentence" element={<SentencePage />} />
                 <Route path="/analysis" element={<AnalysisPage />} />
+                <Route path="/year-review" element={<YearReviewPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/article" element={<ArticlePage />} />
                 <Route path="/article/:id" element={<ArticlePage />} />
                 <Route path="/article-gallery" element={<ArticleGalleryPage />} />
+                <Route path="/review" element={<DailyReviewPage />} />
+                <Route path="/word-book" element={<WordBookPage />} />
+                <Route path="/import-dict" element={<ImportDictPage />} />
+                <Route path="/own-dict/:id" element={<OwnDictPage />} />
                 <Route path="/error-book" element={<ErrorBook />} />
-                <Route path="/friend-links" element={<FriendLinks />} />
                 <Route path="/*" element={<Navigate to="/" />} />
               </Route>
             )}
-            <Route path="/mobile" element={<MobilePage />} />
           </Routes>
         </Suspense>
       </BrowserRouter>

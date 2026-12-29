@@ -18,7 +18,7 @@ const Tooltip = ({ children, content, className, placement = 'top' }: TooltipPro
       <div
         className={`${
           visible ? 'opacity-100' : 'opacity-0'
-        } ${placementClasses} pointer-events-none absolute left-1/2 flex -translate-x-1/2 transform items-center justify-center transition-opacity`}
+        } ${placementClasses} pointer-events-none absolute left-1/2 z-40 flex -translate-x-1/2 transform items-center justify-center transition-opacity duration-150`}
       >
         <span className="tooltip">{content}</span>
       </div>

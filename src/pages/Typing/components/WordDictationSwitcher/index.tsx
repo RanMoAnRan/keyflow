@@ -1,4 +1,4 @@
-import { wordDictationConfigAtom } from '@/store'
+import { isDictationPronounceAtom, wordDictationConfigAtom } from '@/store'
 import type { WordDictationType } from '@/typings'
 import { Listbox, Popover, Switch, Transition } from '@headlessui/react'
 import { useAtom } from 'jotai'
@@ -30,6 +30,7 @@ const wordDictationTypeList: { name: string; type: WordDictationType }[] = [
 
 export default function WordDictationSwitcher() {
   const [wordDictationConfig, setWordDictationConfig] = useAtom(wordDictationConfigAtom)
+  const [isDictationPronounce, setIsDictationPronounce] = useAtom(isDictationPronounceAtom)
   const [currentType, setCurrentType] = useState(wordDictationTypeList[0])
 
   const onToggleWordDictation = () => {
@@ -66,15 +67,17 @@ export default function WordDictationSwitcher() {
       {({ open }) => (
         <>
           <Popover.Button
-            className={`flex items-center justify-center rounded p-[2px] text-lg ${
-              wordDictationConfig.isOpen ? 'text-indigo-500' : 'text-gray-500'
-            } outline-none transition-colors duration-300 ease-in-out hover:bg-indigo-400 hover:text-white  ${
-              open ? 'bg-indigo-500 text-white' : ''
+            className={`flex h-8 w-8 items-center justify-center rounded-lg outline-none transition-colors ${
+              open
+                ? 'bg-zinc-200/80 text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50'
+                : wordDictationConfig.isOpen
+                ? 'bg-orange-500/10 text-orange-600 hover:bg-orange-500/20 dark:text-orange-400'
+                : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
             }`}
             type="button"
             aria-label="开关默写模式"
           >
-            {wordDictationConfig.isOpen ? <IconEye className="icon" /> : <IconEyeSlash className="icon" />}
+            {wordDictationConfig.isOpen ? <IconEye className="h-4 w-4" /> : <IconEyeSlash className="h-4 w-4" />}
           </Popover.Button>
           <Transition
             as={Fragment}
@@ -85,15 +88,15 @@ export default function WordDictationSwitcher() {
             leaveFrom="opacity-100 translate-y-0"
             leaveTo="opacity-0 translate-y-1"
           >
-            <Popover.Panel className="absolute left-1/2 z-10 mt-2 flex max-w-max -translate-x-1/2 px-4 ">
-              <div className="shadow-upper box-border flex w-60 select-none flex-col items-center justify-center gap-4 rounded-xl bg-white p-4 drop-shadow dark:bg-gray-800">
-                <div className="flex w-full  flex-col  items-start gap-2 py-0">
-                  <span className="text-sm font-normal leading-5 text-gray-900 dark:text-white dark:text-opacity-60">开关默写模式</span>
+            <Popover.Panel className="absolute right-0 z-30 mt-2 flex max-w-max">
+              <div className="box-border flex w-56 select-none flex-col items-center justify-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="flex w-full flex-col items-start gap-2 py-0">
+                  <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">开关默写模式</span>
                   <div className="flex w-full flex-row items-center justify-between">
                     <Switch checked={wordDictationConfig.isOpen} onChange={onToggleWordDictation} className="switch-root">
                       <span aria-hidden="true" className="switch-thumb" />
                     </Switch>
-                    <span className="text-right text-xs font-normal leading-tight text-gray-600">{`默写已${
+                    <span className="text-right text-xs text-zinc-500 dark:text-zinc-400">{`默写已${
                       wordDictationConfig.isOpen ? '开启' : '关闭'
                     }`}</span>
                   </div>
@@ -109,19 +112,19 @@ export default function WordDictationSwitcher() {
                   leaveFrom="max-h-[300px] opacity-100"
                   leaveTo="max-h-0 opacity-0"
                 >
-                  <div className="flex w-full  flex-col  items-start gap-2 py-0">
-                    <span className="text-sm font-normal leading-5 text-gray-900 dark:text-white dark:text-opacity-60">默写模式</span>
+                  <div className="flex w-full flex-col items-start gap-2 py-0">
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">默写模式</span>
                     <div className="flex w-full flex-row items-center justify-between">
                       <Listbox value={currentType.type} onChange={onChangeWordDictationType}>
-                        <div className="relative">
-                          <Listbox.Button className="listbox-button">
+                        <div className="relative w-full">
+                          <Listbox.Button className="listbox-button w-full">
                             <span>{currentType.name}</span>
                             <span>
-                              <IconChevronDown className="focus:outline-none" />
+                              <IconChevronDown className="h-4 w-4 focus:outline-none" />
                             </span>
                           </Listbox.Button>
                           <Transition as={Fragment} leave="transition ease-in duration-100" leaveFrom="opacity-100" leaveTo="opacity-0">
-                            <Listbox.Options className="listbox-options">
+                            <Listbox.Options className="listbox-options z-40">
                               {wordDictationTypeList.map((item) => (
                                 <Listbox.Option key={item.name} value={item.type}>
                                   {({ selected }) => (
@@ -129,7 +132,7 @@ export default function WordDictationSwitcher() {
                                       <span>{item.name}</span>
                                       {selected ? (
                                         <span className="listbox-options-icon">
-                                          <IconCheck className="focus:outline-none" />
+                                          <IconCheck className="h-3.5 w-3.5 focus:outline-none" />
                                         </span>
                                       ) : null}
                                     </>
@@ -140,6 +143,17 @@ export default function WordDictationSwitcher() {
                           </Transition>
                         </div>
                       </Listbox>
+                    </div>
+                  </div>
+                  <div className="flex w-full flex-col items-start gap-2 py-0">
+                    <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">默写时自动朗读</span>
+                    <div className="flex w-full flex-row items-center justify-between">
+                      <Switch checked={isDictationPronounce} onChange={setIsDictationPronounce} className="switch-root">
+                        <span aria-hidden="true" className="switch-thumb" />
+                      </Switch>
+                      <span className="text-right text-xs text-zinc-500 dark:text-zinc-400">
+                        {isDictationPronounce ? '已开启' : '已关闭'}
+                      </span>
                     </div>
                   </div>
                 </Transition>

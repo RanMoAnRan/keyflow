@@ -65,6 +65,7 @@ export function useSaveChapterRecord() {
         wordRecordIds ?? [],
       )
       db.chapterRecords.add(chapterRecord)
+      void import('./backup').then((m) => m.triggerAutoFolderBackup())
     },
     [currentChapter, dictID, isRevision],
   )
@@ -90,11 +91,15 @@ export function useSaveWordRecord() {
       wrongCount,
       letterTimeArray,
       letterMistake,
+      dict,
+      isPeeked,
     }: {
       word: string
       wrongCount: number
       letterTimeArray: number[]
       letterMistake: LetterMistakes
+      dict?: string
+      isPeeked?: boolean
     }) => {
       const timing = []
       for (let i = 1; i < letterTimeArray.length; i++) {
@@ -102,7 +107,10 @@ export function useSaveWordRecord() {
         timing.push(diff)
       }
 
-      const wordRecord = new WordRecord(word, dictID, isRevision ? -1 : currentChapter, timing, wrongCount, letterMistake)
+      const wordRecord = new WordRecord(word, dict || dictID, isRevision ? -1 : currentChapter, timing, wrongCount, letterMistake)
+      if (isPeeked) {
+        wordRecord.isPeeked = true
+      }
 
       let dbID = -1
       try {

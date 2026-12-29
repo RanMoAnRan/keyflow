@@ -1,14 +1,14 @@
 import atomForConfig from './atomForConfig'
 import { reviewInfoAtom } from './reviewInfoAtom'
-import { DISMISS_START_CARD_DATE_KEY, defaultFontSizeConfig } from '@/constants'
+import { defaultFontSizeConfig } from '@/constants'
 import { idDictionaryMap } from '@/resources/dictionary'
 import { correctSoundResources, keySoundResources, wrongSoundResources } from '@/resources/soundResource'
 import type {
   Dictionary,
-  InfoPanelState,
   LoopWordTimesOption,
   PhoneticType,
   PronunciationType,
+  Word,
   WordDictationOpenBy,
   WordDictationType,
 } from '@/typings'
@@ -16,8 +16,11 @@ import type { ReviewRecord } from '@/utils/db/record'
 import { atom } from 'jotai'
 import { atomWithStorage } from 'jotai/utils'
 
+export const customDictsVersionAtom = atom(0)
+
 export const currentDictIdAtom = atomWithStorage('currentDict', 'cet4')
 export const currentDictInfoAtom = atom<Dictionary>((get) => {
+  get(customDictsVersionAtom)
   const id = get(currentDictIdAtom)
   let dict = idDictionaryMap[id]
   // 如果 dict 不存在，则返回 cet4. Typing 中会检查 DictId 是否存在，如果不存在则会重置为 cet4
@@ -95,23 +98,28 @@ export const isShowSkipAtom = atom(false)
 
 export const isInDevModeAtom = atom(false)
 
-export const infoPanelStateAtom = atom<InfoPanelState>({
-  donate: false,
-  vsc: false,
-  community: false,
-  redBook: false,
-})
-
 export const wordDictationConfigAtom = atomForConfig('wordDictationConfig', {
   isOpen: false,
   type: 'hideAll' as WordDictationType,
   openBy: 'auto' as WordDictationOpenBy,
 })
 
-export const dismissStartCardDateAtom = atomWithStorage<Date | null>(DISMISS_START_CARD_DATE_KEY, null)
+// Remembers the last practiced chapter per dictionary
+export const dictPlacesAtom = atomWithStorage<Record<string, number>>('dictPlaces', {})
 
-// Enhanced version promotion popup state
-export const hasSeenEnhancedPromotionAtom = atomWithStorage('hasSeenEnhancedPromotion', false)
+// Example sentences & pronunciation behavior toggles
+export const isShowExampleAtom = atomWithStorage('isShowExample', true)
+export const isPronounceOnErrorAtom = atomWithStorage('isPronounceOnError', true)
+export const isDictationPronounceAtom = atomWithStorage('isDictationPronounce', true)
 
-// for dev test
-//   dismissStartCardDateAtom = atom<Date | null>(new Date())
+// End-of-chapter missed-words focused practice state (session-only)
+export const missedPracticeAtom = atom<{ dictId: string; chapter: number; words: Word[] } | null>(null)
+
+// Daily spaced-repetition or wordbook focused practice queue (session-only)
+export type PracticeQueueWord = Word & { dict?: string }
+export type PracticeQueueState = {
+  mode: 'wordbook' | 'daily-review'
+  title: string
+  words: PracticeQueueWord[]
+} | null
+export const practiceQueueAtom = atom<PracticeQueueState>(null)

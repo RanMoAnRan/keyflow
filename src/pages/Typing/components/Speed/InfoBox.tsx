@@ -2,11 +2,11 @@ import React from 'react'
 
 const InfoBox: React.FC<InfoBoxProps> = ({ info, description }) => {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center">
-      <span className="w-4/5 border-b pb-2 text-center text-xl font-bold text-gray-600 transition-colors duration-300 dark:text-gray-400">
+    <div className="flex flex-1 flex-col items-center justify-center px-3">
+      <span className="font-mono text-lg font-semibold tabular-nums text-zinc-900 transition-colors duration-200 dark:text-zinc-100">
         {info}
       </span>
-      <span className="pt-2 text-xs transition-colors duration-300 dark:text-gray-300">{description}</span>
+      <span className="mt-0.5 text-[11px] font-medium text-zinc-500 transition-colors duration-200 dark:text-zinc-400">{description}</span>
     </div>
   )
 }

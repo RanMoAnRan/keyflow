@@ -1,7 +1,7 @@
+import range from './range'
 import { CHAPTER_LENGTH } from '@/constants'
+import type { Dictionary, DictionaryChapter, DictionarySection } from '@/typings'
 import type { Howl } from 'howler'
-
-export * from './mixpanel'
 
 const bannedKeys = [
   'Enter',
@@ -93,6 +93,23 @@ export function getCurrentDate() {
 
 export function calcChapterCount(length: number) {
   return Math.ceil(length / CHAPTER_LENGTH)
+}
+
+export function splitChapters(chapters: DictionaryChapter[]): DictionarySection[] {
+  let chapterStart = 0
+  return chapters.flatMap(({ title, length }, chapterIndex) => {
+    const start = chapterStart
+    chapterStart += length
+    return range(0, calcChapterCount(length), 1).map((index) => ({
+      name: `${chapterIndex + 1}.${index + 1} ${title}`,
+      start: start + index * CHAPTER_LENGTH,
+      end: start + Math.min((index + 1) * CHAPTER_LENGTH, length),
+    }))
+  })
+}
+
+export function getChapterName(dictionary: Pick<Dictionary, 'sections'>, index: number): string {
+  return dictionary.sections?.[index]?.name || `第 ${index + 1} 章`
 }
 
 export function findCommonValues<T>(xs: T[], ys: T[]): T[] {

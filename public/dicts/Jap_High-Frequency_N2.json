@@ -1040,7 +1040,7 @@
         "trans": [
             "② 名·副  各个；各自"
         ],
-        "notation": "各(かく)々"
+        "notation": "各々(おのおの)"
     },
     {
         "name": "ikidoori",
@@ -1526,7 +1526,7 @@
         "notation": "墨絵(すみえ)"
     },
     {
-        "name": "suma-zu",
+        "name": "sumu-zu",
         "trans": [
             "② ナ形  平滑的，光滑的；顺利的，流畅的，顺畅的"
         ],
@@ -3712,7 +3712,7 @@
     {
         "name": "senbei",
         "trans": [
-            "① 名  薄脆饼干"
+            "① 名  日式煎饼，仙贝"
         ],
         "notation": "煎餅(せんべい)"
     },
@@ -3983,11 +3983,11 @@
         "notation": "外泊(がいはく)"
     },
     {
-        "name": "nobenobe",
+        "name": "en'en",
         "trans": [
             "⓪ 副·ナ形  没完没了，接连不断"
         ],
-        "notation": "延(のべ)々"
+        "notation": "延々(えんえん)"
     },
     {
         "name": "kandume",
@@ -4137,11 +4137,11 @@
         "notation": "雨垂(あまだ)れ"
     },
     {
-        "name": "morohiza",
+        "name": "ryouhiza",
         "trans": [
             "⓪ 名  双膝"
         ],
-        "notation": "両膝(もろひざ)"
+        "notation": "両膝(りょうひざ)"
     },
     {
         "name": "tsurugi",
@@ -5140,7 +5140,7 @@
     {
         "name": "kudoi",
         "trans": [
-            " ② イ形  �唆的，喋喋不休的；味道浓的"
+            " ② イ形  啰唆的，喋喋不休的；味道浓的"
         ],
         "notation": "くどい"
     },
@@ -6412,7 +6412,7 @@
         "notation": "接点(せってん)"
     },
     {
-        "name": "gesutobausu",
+        "name": "gesutohausu",
         "trans": [
             "④ 名  宾馆，招待所"
         ],
@@ -6675,7 +6675,7 @@
         "trans": [
             "⓪ 名  物质；物体"
         ],
-        "notation": "物資(ぶっしつ)"
+        "notation": "物質(ぶっしつ)"
     },
     {
         "name": "shuzai",
@@ -8864,7 +8864,7 @@
     {
         "name": "sukasuka",
         "trans": [
-            " ⓪ 副·ナ形  顺利地；空荡荡，空隙很多"
+            "⓪ 副·ナ形  空荡荡，空隙很多；畅通"
         ],
         "notation": "すかすか"
     },
@@ -10276,7 +10276,7 @@
         "notation": "捉(とら)える"
     },
     {
-        "name": "toraberu",
+        "name": "toraburu",
         "trans": [
             "② 名  纠纷，纷争；故障"
         ],
@@ -10964,7 +10964,7 @@
     {
         "name": "sakihodo",
         "trans": [
-            "⓪ 副  刚才，方寸"
+            "⓪ 副  刚才，方才"
         ],
         "notation": "先程(さきほど)"
     },
@@ -12537,7 +12537,7 @@
         "notation": "平野(へいや)"
     },
     {
-        "name": "ba-kari-",
+        "name": "be-kari-",
         "trans": [
             "① 名  面包店，面包房"
         ],
@@ -13297,7 +13297,7 @@
         "trans": [
             "② 名·自动3  往来，往返；来往，交往"
         ],
-        "notation": "行(ゆき)き来()"
+        "notation": "行(ゆ)き来(き)"
     },
     {
         "name": "yukisugiru",
@@ -15082,7 +15082,7 @@
         "trans": [
             "③ 名  外敷药"
         ],
-        "notation": "塗(ぬりぐす)り薬()"
+        "notation": "塗(ぬ)り薬(ぐすり)"
     },
     {
         "name": "neppa",
@@ -16314,7 +16314,7 @@
         "trans": [
             "④ 他动2  买进，收购，采购"
         ],
-        "notation": "買(かい)い入()れる"
+        "notation": "買(か)い入(い)れる"
     },
     {
         "name": "kokuou",
@@ -16940,7 +16940,7 @@
         "notation": "見抜(みぬ)く"
     },
     {
-        "name": "ranke",
+        "name": "ranku",
         "trans": [
             "① 名·他动3  顺序，名次；排序"
         ],
@@ -17075,7 +17075,7 @@
     {
         "name": "rokuni",
         "trans": [
-            "(后接否定)  ⓪ 副  （后接否定）很好地，令人满意地"
+            "⓪ 副  （后接否定）不怎么，不好好地"
         ],
         "notation": "ろくに"
     },

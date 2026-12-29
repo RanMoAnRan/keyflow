@@ -66,45 +66,41 @@ const RowDetail: React.FC<RowDetailProps> = ({ currentRowDetail, allRecords }) =
   )
 
   return (
-    <div className="absolute inset-0 flex  flex-col items-center  justify-center ">
-      <div className="my-card relative z-10 flex h-[32rem] min-w-[26rem] select-text flex-col items-center justify-around rounded-2xl bg-white px-3 py-10 dark:bg-gray-900">
-        <IconX className="absolute right-3 top-3  h-6 w-6 cursor-pointer text-gray-400" onClick={onClose} />
-        <div className="flex flex-col items-center justify-start">
+    <div className="absolute inset-0 z-30 flex flex-col items-center justify-center p-4">
+      <div className="relative z-10 flex w-full max-w-md select-text flex-col items-center justify-between gap-6 rounded-xl border border-zinc-200 bg-white px-6 py-8 shadow-2xl dark:border-zinc-800 dark:bg-zinc-950">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="关闭详情"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        >
+          <IconX className="h-4 w-4" />
+        </button>
+        <div className="flex flex-col items-center justify-start pt-2">
           <div>
             {currentRowDetail.word.split('').map((t, index) => (
               <Letter key={`${index}-${t}`} letter={t} visible state="normal" />
             ))}
           </div>
-          <div className="relative flex h-8 items-center">
+          <div className="relative mt-1 flex h-8 items-center gap-2">
             {word ? <Phonetic word={word} /> : <LoadingWordUI isLoading={isLoading} hasError={hasError} />}
-            {word && (
-              <WordPronunciationIcon
-                lang={dictInfo.language}
-                word={word}
-                className="absolute -right-7 top-1/2 h-5 w-5 -translate-y-1/2 transform "
-                ref={wordPronunciationIconRef}
-              />
-            )}
+            {word && <WordPronunciationIcon lang={dictInfo.language} word={word} className="h-5 w-5" ref={wordPronunciationIconRef} />}
           </div>
-          <div className="flex max-w-[24rem] items-center">
-            <span className={`max-w-4xl text-center font-sans transition-colors duration-300 dark:text-white dark:text-opacity-80`}>
+          <div className="mt-3 flex max-w-sm items-center">
+            <span className="text-center font-sans text-sm text-zinc-600 dark:text-zinc-300">
               {word ? word.trans.join('；') : <LoadingWordUI isLoading={isLoading} hasError={hasError} />}
             </span>
           </div>
         </div>
-        <div className="item flex flex-col gap-4">
-          <div className="flex gap-6">
-            <DataTag icon={ClockIcon} name="平均用时" data={rowDetailData.time} />
-            <DataTag icon={HashtagIcon} name="练习次数" data={rowDetailData.sumCount} />
-          </div>
-          <div className="flex gap-6">
-            <DataTag icon={CheckCircle} name="正确次数" data={rowDetailData.correctCount} />
-            <DataTag icon={XCircle} name="错误次数" data={rowDetailData.wrongCount} />
-          </div>
+        <div className="grid w-full grid-cols-2 gap-3">
+          <DataTag icon={ClockIcon} name="平均用时" data={`${rowDetailData.time}s`} />
+          <DataTag icon={HashtagIcon} name="练习次数" data={rowDetailData.sumCount} />
+          <DataTag icon={CheckCircle} name="正确次数" data={rowDetailData.correctCount} />
+          <DataTag icon={XCircle} name="错误次数" data={rowDetailData.wrongCount} />
         </div>
-        <RowPagination className="absolute bottom-6 mt-10" allRecords={allRecords} />
+        <RowPagination className="mt-1" allRecords={allRecords} />
       </div>
-      <div className="absolute inset-0 z-0  cursor-pointer bg-transparent" onClick={onClose}></div>
+      <div className="bg-zinc-950/35 absolute inset-0 z-0 cursor-pointer backdrop-blur-[2px]" onClick={onClose}></div>
     </div>
   )
 }

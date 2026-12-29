@@ -23,15 +23,17 @@ export default function DictionaryGroup({ groupedDictsByTag }: { groupedDictsByT
   }, [currentDictInfo.tags, tagList])
 
   return (
-    <div>
+    <section>
       <DictTagSwitcher tagList={tagList} currentTag={currentTag} onChangeCurrentTag={onChangeCurrentTag} />
-      <div className="mt-8 grid gap-x-5 gap-y-10 px-1 pb-4 sm:grid-cols-1 md:grid-cols-2 dic3:grid-cols-3 dic4:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {currentTag && groupedDictsByTag[currentTag] ? (
           groupedDictsByTag[currentTag].map((dict) => <DictionaryComponent key={dict.id} dictionary={dict} />)
         ) : (
-          <div className="col-span-full text-center text-gray-500">当前分类下没有可用的词典</div>
+          <div className="col-span-full rounded-xl border border-dashed border-zinc-200 py-10 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+            当前分类下没有可用的词典
+          </div>
         )}
       </div>
-    </div>
+    </section>
   )
 }

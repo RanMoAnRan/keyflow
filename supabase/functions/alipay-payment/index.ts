@@ -1,10 +1,8 @@
+import { type JsonObject, callAlipayApi, corsHeaders, getAlipayEnv, jsonResponse, parseAmountToCents } from '../_shared/alipay.ts'
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-type JsonValue = string | number | boolean | null | JsonObject | JsonValue[]
-type JsonObject = { [key: string]: JsonValue }
-
-type PaymentAction = 'create' | 'status'
+type PaymentAction = 'create' | 'status' | 'cancel'
 
 type PlanRecord = {
   id: string
@@ -24,12 +22,12 @@ type OrderRecord = {
   status: string
   created_at: string
   paid_at: string | null
+  expires_at?: string | null
+  qr_code?: string | null
 }
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+const ORDER_TIMEOUT_MINUTES = 15
+const REUSE_WINDOW_MINUTES = 10
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
 const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -39,66 +37,6 @@ if (!supabaseUrl || !serviceRoleKey) {
 }
 
 const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey)
-
-function jsonResponse(data: JsonObject, status = 200) {
-  return Response.json(data, {
-    status,
-    headers: corsHeaders,
-  })
-}
-
-function normalizePem(pem: string) {
-  return pem.replace(/\\n/g, '\n').trim()
-}
-
-function getPemContent(pem: string) {
-  return normalizePem(pem)
-    .replace(/-----BEGIN [^-]+-----/g, '')
-    .replace(/-----END [^-]+-----/g, '')
-    .replace(/\s+/g, '')
-}
-
-function fromBase64(base64: string) {
-  const binary = atob(base64)
-  const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i)
-  }
-  return bytes
-}
-
-function toBase64(bytes: Uint8Array) {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i])
-  }
-  return btoa(binary)
-}
-
-async function signRsa2(content: string, privateKeyPem: string) {
-  const keyData = fromBase64(getPemContent(privateKeyPem))
-  const cryptoKey = await crypto.subtle.importKey('pkcs8', keyData.buffer, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign'])
-  const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', cryptoKey, new TextEncoder().encode(content))
-  return toBase64(new Uint8Array(signature))
-}
-
-function formatTimestamp(date = new Date()) {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  const hour = String(date.getHours()).padStart(2, '0')
-  const minute = String(date.getMinutes()).padStart(2, '0')
-  const second = String(date.getSeconds()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hour}:${minute}:${second}`
-}
-
-function buildSignContent(params: Record<string, string>) {
-  return Object.keys(params)
-    .filter((key) => key !== 'sign' && key !== 'sign_type' && params[key] !== undefined && params[key] !== '')
-    .sort()
-    .map((key) => `${key}=${params[key]}`)
-    .join('&')
-}
 
 function getAuthorizationToken(request: Request) {
   const authorization = request.headers.get('Authorization') ?? ''
@@ -111,7 +49,7 @@ function getAuthorizationToken(request: Request) {
 async function requireUserId(request: Request) {
   const token = getAuthorizationToken(request)
   if (!token) {
-    throw new Error('未登录，无法创建订单。')
+    throw new Error('未登录，无法操作订单。')
   }
   const { data, error } = await supabaseAdmin.auth.getUser(token)
   if (error || !data.user) {
@@ -128,13 +66,18 @@ function generateOrderNo() {
 
 function parsePlanCode(value: unknown) {
   const code = typeof value === 'string' ? value.trim() : ''
-  if (!code) {
-    return 'monthly'
-  }
-  return code
+  return code || 'monthly'
 }
 
-async function getPlan(planCode: string) {
+function resolveOrderExpiresAt(order: OrderRecord) {
+  if (order.expires_at) {
+    return order.expires_at
+  }
+  const createdMs = new Date(order.created_at).getTime()
+  return new Date(createdMs + ORDER_TIMEOUT_MINUTES * 60 * 1000).toISOString()
+}
+
+async function getPlanByCode(planCode: string) {
   const { data, error } = await supabaseAdmin
     .from('plans')
     .select('id, code, name, price_cny, duration_days')
@@ -147,65 +90,13 @@ async function getPlan(planCode: string) {
   return data
 }
 
-function getAlipayEnv() {
-  const mockMode = (Deno.env.get('ALIPAY_MOCK') ?? '').toLowerCase() === 'true'
-  const appId = Deno.env.get('ALIPAY_APP_ID') ?? ''
-  const privateKey = Deno.env.get('ALIPAY_PRIVATE_KEY') ?? ''
-  const gateway = Deno.env.get('ALIPAY_GATEWAY') || 'https://openapi.alipay.com/gateway.do'
-  return {
-    mockMode,
-    appId,
-    privateKey,
-    gateway,
-  }
-}
-
-async function callAlipayApi(params: { method: string; bizContent: JsonObject }) {
-  const { appId, privateKey, gateway } = getAlipayEnv()
-  if (!appId || !privateKey) {
-    throw new Error('支付宝参数未配置，请设置 ALIPAY_APP_ID 和 ALIPAY_PRIVATE_KEY。')
-  }
-
-  const requestParams: Record<string, string> = {
-    app_id: appId,
-    method: params.method,
-    format: 'JSON',
-    charset: 'utf-8',
-    sign_type: 'RSA2',
-    timestamp: formatTimestamp(),
-    version: '1.0',
-    biz_content: JSON.stringify(params.bizContent),
-  }
-
-  const signContent = buildSignContent(requestParams)
-  const sign = await signRsa2(signContent, privateKey)
-  const formData = new URLSearchParams({ ...requestParams, sign })
-
-  const response = await fetch(gateway, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8',
-    },
-    body: formData,
-  })
-
-  if (!response.ok) {
-    throw new Error(`支付宝网关请求失败：HTTP ${response.status}`)
-  }
-
-  const json = (await response.json()) as Record<string, unknown>
-  const responseKey = `${params.method.replace(/\./g, '_')}_response`
-  const data = json[responseKey] as Record<string, unknown> | undefined
-  if (!data) {
-    throw new Error('支付宝返回格式异常。')
-  }
-
-  if (String(data.code ?? '') !== '10000') {
-    const errorMessage = String(data.sub_msg ?? data.msg ?? '支付宝返回失败')
-    throw new Error(errorMessage)
-  }
-
-  return data
+async function getPlanById(planId: string) {
+  const { data } = await supabaseAdmin
+    .from('plans')
+    .select('id, code, name, price_cny, duration_days')
+    .eq('id', planId)
+    .maybeSingle<PlanRecord>()
+  return data ?? null
 }
 
 async function markOrderPaid(args: { orderNo: string; providerTxnId: string; paidAmount: number; rawPayload: JsonObject }) {
@@ -228,24 +119,60 @@ async function markOrderPaid(args: { orderNo: string; providerTxnId: string; pai
   }
 }
 
-function parsePaidAmount(totalAmount: unknown) {
-  const value = Number(totalAmount)
-  if (!Number.isFinite(value) || value <= 0) {
-    throw new Error('支付宝返回金额异常。')
+async function findReusablePendingOrder(userId: string, planId: string): Promise<OrderRecord | null> {
+  const minCreatedAt = new Date(Date.now() - REUSE_WINDOW_MINUTES * 60 * 1000).toISOString()
+  const { data, error } = await supabaseAdmin
+    .from('orders')
+    .select('id, order_no, user_id, plan_id, channel, amount, status, created_at, paid_at, expires_at, qr_code')
+    .eq('user_id', userId)
+    .eq('plan_id', planId)
+    .eq('channel', 'alipay')
+    .eq('status', 'pending')
+    .gte('created_at', minCreatedAt)
+    .not('qr_code', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle<OrderRecord>()
+
+  if (error || !data || !data.qr_code) {
+    return null
   }
-  if (!Number.isInteger(value)) {
-    throw new Error('当前仅支持整数金额（单位元）。')
+  const expiresMs = new Date(resolveOrderExpiresAt(data)).getTime()
+  if (expiresMs <= Date.now() + 60 * 1000) {
+    return null
   }
-  return value
+  return data
 }
 
 async function createOrder(request: Request, payload: Record<string, unknown>) {
   const userId = await requireUserId(request)
   const planCode = parsePlanCode(payload.planCode)
-  const plan = await getPlan(planCode)
-  const orderNo = generateOrderNo()
+  const plan = await getPlanByCode(planCode)
+  const { mockMode, notifyUrl } = getAlipayEnv()
 
-  const { data: createdOrder, error: orderError } = await supabaseAdmin
+  if (!mockMode) {
+    const existing = await findReusablePendingOrder(userId, plan.id)
+    if (existing && existing.qr_code) {
+      return jsonResponse({
+        ok: true,
+        provider: 'alipay',
+        orderNo: existing.order_no,
+        planCode: plan.code,
+        amount: existing.amount,
+        orderStatus: 'pending',
+        qrCode: existing.qr_code,
+        payUrl: existing.qr_code,
+        expiresAt: resolveOrderExpiresAt(existing),
+        reused: true,
+      })
+    }
+  }
+
+  const orderNo = generateOrderNo()
+  const expiresAt = new Date(Date.now() + ORDER_TIMEOUT_MINUTES * 60 * 1000).toISOString()
+
+  let createdOrder: OrderRecord | null = null
+  const fullInsert = await supabaseAdmin
     .from('orders')
     .insert({
       order_no: orderNo,
@@ -254,15 +181,34 @@ async function createOrder(request: Request, payload: Record<string, unknown>) {
       channel: 'alipay',
       amount: plan.price_cny,
       status: 'pending',
+      expires_at: expiresAt,
     })
-    .select('id, order_no, user_id, plan_id, channel, amount, status, created_at, paid_at')
+    .select('id, order_no, user_id, plan_id, channel, amount, status, created_at, paid_at, expires_at, qr_code')
     .single<OrderRecord>()
 
-  if (orderError || !createdOrder) {
-    throw new Error(orderError?.message || '创建订单失败。')
+  if (!fullInsert.error && fullInsert.data) {
+    createdOrder = fullInsert.data
+  } else {
+    // Graceful fallback if migration 005 has not been applied yet
+    const legacyInsert = await supabaseAdmin
+      .from('orders')
+      .insert({
+        order_no: orderNo,
+        user_id: userId,
+        plan_id: plan.id,
+        channel: 'alipay',
+        amount: plan.price_cny,
+        status: 'pending',
+      })
+      .select('id, order_no, user_id, plan_id, channel, amount, status, created_at, paid_at')
+      .single<OrderRecord>()
+
+    if (legacyInsert.error || !legacyInsert.data) {
+      throw new Error(legacyInsert.error?.message || fullInsert.error?.message || '创建订单失败。')
+    }
+    createdOrder = legacyInsert.data
   }
 
-  const { mockMode } = getAlipayEnv()
   if (mockMode) {
     const paid = await markOrderPaid({
       orderNo,
@@ -277,6 +223,7 @@ async function createOrder(request: Request, payload: Record<string, unknown>) {
       planCode: plan.code,
       amount: plan.price_cny,
       orderStatus: 'paid',
+      expiresAt,
       premiumExpiresAt: paid.premiumExpiresAt,
       mock: true,
     })
@@ -285,11 +232,12 @@ async function createOrder(request: Request, payload: Record<string, unknown>) {
   try {
     const alipayResponse = await callAlipayApi({
       method: 'alipay.trade.precreate',
+      notifyUrl: notifyUrl || undefined,
       bizContent: {
         out_trade_no: orderNo,
         total_amount: String(plan.price_cny),
-        subject: `Qwerty Learner ${plan.name}`,
-        timeout_express: '15m',
+        subject: `KeyFlow ${plan.name}`,
+        timeout_express: `${ORDER_TIMEOUT_MINUTES}m`,
       },
     })
 
@@ -297,6 +245,9 @@ async function createOrder(request: Request, payload: Record<string, unknown>) {
     if (!qrCode) {
       throw new Error('支付宝未返回支付二维码。')
     }
+
+    // Best-effort save qr_code for order reuse/resume (ignored if column missing before migration 005)
+    await supabaseAdmin.from('orders').update({ qr_code: qrCode }).eq('id', createdOrder.id)
 
     return jsonResponse({
       ok: true,
@@ -307,11 +258,34 @@ async function createOrder(request: Request, payload: Record<string, unknown>) {
       orderStatus: 'pending',
       qrCode,
       payUrl: qrCode,
+      expiresAt,
     })
   } catch (error) {
     await supabaseAdmin.from('orders').update({ status: 'failed' }).eq('id', createdOrder.id)
     throw error
   }
+}
+
+async function fetchOrderForUser(orderNo: string, userId: string): Promise<OrderRecord | null> {
+  const fullQuery = await supabaseAdmin
+    .from('orders')
+    .select('id, order_no, user_id, plan_id, channel, amount, status, created_at, paid_at, expires_at, qr_code')
+    .eq('order_no', orderNo)
+    .eq('user_id', userId)
+    .maybeSingle<OrderRecord>()
+
+  if (!fullQuery.error) {
+    return fullQuery.data ?? null
+  }
+
+  const legacyQuery = await supabaseAdmin
+    .from('orders')
+    .select('id, order_no, user_id, plan_id, channel, amount, status, created_at, paid_at')
+    .eq('order_no', orderNo)
+    .eq('user_id', userId)
+    .maybeSingle<OrderRecord>()
+
+  return legacyQuery.data ?? null
 }
 
 async function refreshPendingOrder(order: OrderRecord) {
@@ -324,11 +298,15 @@ async function refreshPendingOrder(order: OrderRecord) {
 
   const tradeStatus = String(alipayResponse.trade_status ?? '')
   if (tradeStatus === 'TRADE_SUCCESS' || tradeStatus === 'TRADE_FINISHED') {
-    const paidAmount = parsePaidAmount(alipayResponse.total_amount)
+    const paidCents = parseAmountToCents(alipayResponse.total_amount)
+    const expectedCents = Math.round(Number(order.amount) * 100)
+    if (paidCents !== expectedCents) {
+      throw new Error('支付金额与订单金额不一致。')
+    }
     const paid = await markOrderPaid({
       orderNo: order.order_no,
       providerTxnId: String(alipayResponse.trade_no ?? `ALI_${order.order_no}`),
-      paidAmount,
+      paidAmount: Math.round(paidCents / 100),
       rawPayload: alipayResponse as JsonObject,
     })
     return {
@@ -337,7 +315,8 @@ async function refreshPendingOrder(order: OrderRecord) {
     }
   }
 
-  if (tradeStatus === 'TRADE_CLOSED') {
+  const expiresMs = new Date(resolveOrderExpiresAt(order)).getTime()
+  if (tradeStatus === 'TRADE_CLOSED' || (tradeStatus === 'WAIT_BUYER_PAY' && Date.now() >= expiresMs)) {
     await supabaseAdmin.from('orders').update({ status: 'closed' }).eq('id', order.id)
     return {
       orderStatus: 'closed',
@@ -358,17 +337,12 @@ async function getOrderStatus(request: Request, payload: Record<string, unknown>
     return jsonResponse({ ok: false, error: '缺少 orderNo。' }, 400)
   }
 
-  const { data: order, error: orderError } = await supabaseAdmin
-    .from('orders')
-    .select('id, order_no, user_id, plan_id, channel, amount, status, created_at, paid_at')
-    .eq('order_no', orderNo)
-    .eq('user_id', userId)
-    .single<OrderRecord>()
-
-  if (orderError || !order) {
+  const order = await fetchOrderForUser(orderNo, userId)
+  if (!order) {
     return jsonResponse({ ok: false, error: '订单不存在。' }, 404)
   }
 
+  const plan = await getPlanById(order.plan_id)
   let orderStatus = order.status
   let premiumExpiresAt: string | null = null
 
@@ -384,9 +358,20 @@ async function getOrderStatus(request: Request, payload: Record<string, unknown>
       orderStatus = 'paid'
       premiumExpiresAt = paid.premiumExpiresAt
     } else {
-      const refreshed = await refreshPendingOrder(order)
-      orderStatus = refreshed.orderStatus
-      premiumExpiresAt = refreshed.premiumExpiresAt
+      try {
+        const refreshed = await refreshPendingOrder(order)
+        orderStatus = refreshed.orderStatus
+        premiumExpiresAt = refreshed.premiumExpiresAt
+      } catch (queryErr) {
+        const subCode = (queryErr as { subCode?: string })?.subCode
+        const expiresMs = new Date(resolveOrderExpiresAt(order)).getTime()
+        if (subCode === 'ACQ.TRADE_NOT_EXIST' && Date.now() >= expiresMs) {
+          await supabaseAdmin.from('orders').update({ status: 'closed' }).eq('id', order.id)
+          orderStatus = 'closed'
+        } else if (subCode !== 'ACQ.TRADE_NOT_EXIST') {
+          throw queryErr
+        }
+      }
     }
   }
 
@@ -407,8 +392,62 @@ async function getOrderStatus(request: Request, payload: Record<string, unknown>
     orderNo: order.order_no,
     orderStatus,
     amount: order.amount,
+    planCode: plan?.code ?? null,
+    planName: plan?.name ?? null,
+    expiresAt: resolveOrderExpiresAt(order),
     premiumExpiresAt,
     paidAt: order.paid_at,
+  })
+}
+
+async function cancelOrder(request: Request, payload: Record<string, unknown>) {
+  const userId = await requireUserId(request)
+  const orderNo = typeof payload.orderNo === 'string' ? payload.orderNo.trim() : ''
+  if (!orderNo) {
+    return jsonResponse({ ok: false, error: '缺少 orderNo。' }, 400)
+  }
+
+  const order = await fetchOrderForUser(orderNo, userId)
+  if (!order) {
+    return jsonResponse({ ok: false, error: '订单不存在。' }, 404)
+  }
+
+  if (order.status === 'paid') {
+    return jsonResponse({ ok: false, error: '已支付订单无法取消。' }, 400)
+  }
+
+  if (order.status === 'closed') {
+    return jsonResponse({
+      ok: true,
+      orderNo: order.order_no,
+      orderStatus: 'closed',
+    })
+  }
+
+  const { mockMode } = getAlipayEnv()
+  if (!mockMode) {
+    try {
+      await callAlipayApi({
+        method: 'alipay.trade.close',
+        bizContent: {
+          out_trade_no: order.order_no,
+        },
+      })
+    } catch (closeErr) {
+      const subCode = (closeErr as { subCode?: string })?.subCode
+      // Trade never scanned/created on Alipay side can still be safely closed locally
+      if (subCode !== 'ACQ.TRADE_NOT_EXIST' && subCode !== 'ACQ.TRADE_STATUS_ERROR') {
+        throw closeErr
+      }
+    }
+  }
+
+  await supabaseAdmin.from('orders').update({ status: 'closed' }).eq('id', order.id).eq('status', 'pending')
+
+  return jsonResponse({
+    ok: true,
+    orderNo: order.order_no,
+    orderStatus: 'closed',
   })
 }
 
@@ -427,6 +466,10 @@ serve(async (request) => {
 
     if (action === 'status') {
       return await getOrderStatus(request, payload)
+    }
+
+    if (action === 'cancel') {
+      return await cancelOrder(request, payload)
     }
 
     return await createOrder(request, payload)

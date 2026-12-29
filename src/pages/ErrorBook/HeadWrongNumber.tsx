@@ -23,22 +23,22 @@ const HeadWrongNumber: FC<IHeadWrongNumberProps> = ({ className, sortType, setSo
   }, [setSortType, sortType])
 
   return (
-    <span className={`relative cursor-pointer ${className}`} onClick={onClick}>
-      错误次数
-      <div className="absolute -right-2 bottom-0 top-0 flex flex-col items-center justify-center text-[12px]">
+    <span className={`inline-flex cursor-pointer select-none items-center gap-1.5 ${className ?? ''}`} onClick={onClick}>
+      <span>错误次数</span>
+      <span className="inline-flex flex-col items-center justify-center text-[10px] leading-none">
         <UPIcon
-          className={classNames('-mb-2 ', {
-            'text-indigo-500': sortType === 'asc',
-            'text-gray-400': sortType !== 'asc',
+          className={classNames('-mb-[7px]', {
+            'text-orange-600 dark:text-orange-400': sortType === 'asc',
+            'text-zinc-400 dark:text-zinc-600': sortType !== 'asc',
           })}
         />
         <DownIcon
           className={classNames({
-            'text-indigo-500': sortType === 'desc',
-            'text-gray-400': sortType !== 'desc',
+            'text-orange-600 dark:text-orange-400': sortType === 'desc',
+            'text-zinc-400 dark:text-zinc-600': sortType !== 'desc',
           })}
         />
-      </div>
+      </span>
     </span>
   )
 }

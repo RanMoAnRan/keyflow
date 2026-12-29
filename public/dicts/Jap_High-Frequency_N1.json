@@ -3495,7 +3495,7 @@
     {
         "name": "reigai",
         "trans": [
-            "⓪ 名  冷冻灾害"
+            "⓪ 名  冻害，低温造成的灾害"
         ],
         "notation": "冷害(れいがい)"
     },
@@ -6363,7 +6363,7 @@
         "notation": "生(い)かす"
     },
     {
-        "name": "charakuta-",
+        "name": "kyarakuta-",
         "trans": [
             "① 名  性格，个性；角色"
         ],
@@ -9412,7 +9412,7 @@
         "trans": [
             "② 副  高高地；大声地；顶多，充其量"
         ],
-        "notation": "高(こう)々"
+        "notation": "高々(たかだか)"
     },
     {
         "name": "nairiku",
@@ -10341,7 +10341,7 @@
     {
         "name": "tsupparu",
         "trans": [
-            "③ 自他动1  抽筋；支撑；坚持己见"
+            "③ 自他动1  绷紧，撑住，坚持己见"
         ],
         "notation": "突(つ)っ張(ぱ)る"
     },
@@ -11683,7 +11683,7 @@
         "notation": "取(と)り巻(ま)く"
     },
     {
-        "name": "oriente-jon",
+        "name": "oriente-shon",
         "trans": [
             "⑤ 名  入学教育，新员工培训"
         ],
@@ -14800,7 +14800,7 @@
     {
         "name": "susugu",
         "trans": [
-            "⓪ 他动1  洗，涮；漱口；洗掉，雪除"
+            "⓪ 他动1  洗，涮；漱口；洗掉，洗雪"
         ],
         "notation": "濯(すす)ぐ"
     },
@@ -18767,11 +18767,11 @@
         "notation": "結束(けっそく)"
     },
     {
-        "name": "kawarukawaru",
+        "name": "kawarugawaru",
         "trans": [
             "④ 副  轮流，轮换；轮班"
         ],
-        "notation": "代(か)わる代(か)わる"
+        "notation": "代(か)わる代(が)わる"
     },
     {
         "name": "obekka",
@@ -20535,7 +20535,7 @@
         "trans": [
             "③ 名  候鸟；到处奔走谋生的人"
         ],
-        "notation": "渡(わたりど)り鳥()"
+        "notation": "渡(わた)り鳥(どり)"
     },
     {
         "name": "iyarashii",

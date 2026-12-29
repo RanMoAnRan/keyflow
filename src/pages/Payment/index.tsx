@@ -1,63 +1,21 @@
+import { QrCodeCanvas } from '@/components/QrCodeCanvas'
 import { Button } from '@/components/ui/button'
 import { businessSessionAtom } from '@/store/businessAtom'
-import { getSupabaseClient, isSupabaseConfigured } from '@/utils/supabaseAuth'
+import {
+  FALLBACK_PLANS,
+  type PlanMeta,
+  cancelAlipayOrder,
+  createAlipayOrder,
+  fetchActivePlans,
+  formatOrderStatusLabel,
+  getPlanByCode,
+  queryAlipayOrderStatus,
+} from '@/utils/paymentApi'
+import { isSupabaseConfigured } from '@/utils/supabaseAuth'
 import { cn } from '@/utils/ui'
 import { useAtom } from 'jotai'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-
-type PlanMeta = {
-  code: string
-  name: string
-  days: number
-  amount: number
-}
-
-const planMap: Record<string, PlanMeta> = {
-  monthly: { code: 'monthly', name: '月度会员', days: 30, amount: 19 },
-  quarterly: { code: 'quarterly', name: '季度会员', days: 90, amount: 49 },
-  yearly: { code: 'yearly', name: '年度会员', days: 365, amount: 159 },
-}
-
-type CreatePaymentResponse = {
-  ok: boolean
-  provider: 'alipay'
-  orderNo: string
-  planCode: string
-  amount: number
-  orderStatus: string
-  qrCode?: string
-  payUrl?: string
-  premiumExpiresAt?: string | null
-  mock?: boolean
-  error?: string
-}
-
-type OrderStatusResponse = {
-  ok: boolean
-  orderNo: string
-  orderStatus: string
-  amount: number
-  premiumExpiresAt?: string | null
-  paidAt?: string | null
-  error?: string
-}
-
-function buildQrImageSrc(qrCode: string) {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrCode)}`
-}
-
-function formatOrderStatus(status: string) {
-  if (status === 'pending') return '待支付'
-  if (status === 'paid') return '已支付'
-  if (status === 'closed') return '已关闭'
-  if (status === 'failed') return '支付失败'
-  return status
-}
-
-function getPlanMeta(planCode: string) {
-  return planMap[planCode] ?? planMap.monthly
-}
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 type PaidResult = {
   orderNo: string
@@ -65,40 +23,118 @@ type PaidResult = {
   premiumExpiresAt?: string | null
 }
 
+type InitialOrder = {
+  orderNo: string
+  qrCode?: string | null
+  expiresAt?: string | null
+  planCode?: string
+}
+
 type PaymentCheckoutProps = {
   planCode: string
+  plans?: PlanMeta[]
+  initialOrder?: InitialOrder | null
   embedded?: boolean
   showBackLink?: boolean
   navigateOnPaid?: boolean
   className?: string
   onPaid?: (result: PaidResult) => void
+  onOrderChanged?: () => void
   onRequireLogin?: () => void
+}
+
+type LocalOrderStatus = 'idle' | 'pending' | 'paid' | 'closed' | 'failed' | 'expired'
+
+function formatCountdown(seconds: number) {
+  const clamped = Math.max(0, seconds)
+  const mins = Math.floor(clamped / 60)
+  const secs = clamped % 60
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+}
+
+function getStatusBadgeClass(status: LocalOrderStatus) {
+  if (status === 'paid') {
+    return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+  }
+  if (status === 'pending') {
+    return 'bg-orange-500/10 text-orange-700 dark:text-orange-300'
+  }
+  if (status === 'failed' || status === 'expired') {
+    return 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+  }
+  return 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
 }
 
 export function PaymentCheckout({
   planCode,
+  plans: externalPlans,
+  initialOrder = null,
   embedded = false,
   showBackLink = true,
   navigateOnPaid = true,
   className,
   onPaid,
+  onOrderChanged,
   onRequireLogin,
 }: PaymentCheckoutProps) {
   const [session, setSession] = useAtom(businessSessionAtom)
   const navigate = useNavigate()
+  const { pathname, search } = useLocation()
+  const [loadedPlans, setLoadedPlans] = useState<PlanMeta[]>(externalPlans ?? FALLBACK_PLANS)
 
-  const plan = useMemo(() => {
-    return getPlanMeta(planCode)
-  }, [planCode])
+  useEffect(() => {
+    if (externalPlans && externalPlans.length > 0) {
+      setLoadedPlans(externalPlans)
+      return
+    }
+    let mounted = true
+    void fetchActivePlans().then((rows) => {
+      if (mounted) {
+        setLoadedPlans(rows)
+      }
+    })
+    return () => {
+      mounted = false
+    }
+  }, [externalPlans])
+
+  const plan = useMemo(() => getPlanByCode(loadedPlans, planCode), [loadedPlans, planCode])
+  const loginRedirectPath = `/login?redirect=${encodeURIComponent(`${pathname}${search}` || '/go-premium')}`
 
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isChecking, setIsChecking] = useState(false)
+  const [isCancelling, setIsCancelling] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [orderNo, setOrderNo] = useState('')
-  const [orderStatus, setOrderStatus] = useState<'idle' | 'pending' | 'paid' | 'closed' | 'failed'>('idle')
+  const [orderStatus, setOrderStatus] = useState<LocalOrderStatus>('idle')
   const [payUrl, setPayUrl] = useState('')
   const [qrCode, setQrCode] = useState('')
+  const [expiresAt, setExpiresAt] = useState<string | null>(null)
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(0)
+  const isCheckingRef = useRef(false)
+
+  // Reset checkout state when switching plan or mounting a different initialOrder
+  useEffect(() => {
+    if (initialOrder?.orderNo) {
+      setOrderNo(initialOrder.orderNo)
+      setQrCode(initialOrder.qrCode || '')
+      setPayUrl(initialOrder.qrCode || '')
+      setExpiresAt(initialOrder.expiresAt ?? null)
+      setOrderStatus('pending')
+      setError('')
+      setMessage('已载入待支付订单，可继续扫码或刷新状态。')
+      return
+    }
+    setOrderNo('')
+    setQrCode('')
+    setPayUrl('')
+    setExpiresAt(null)
+    setRemainingSeconds(0)
+    setOrderStatus('idle')
+    setError('')
+    setMessage('')
+  }, [initialOrder?.expiresAt, initialOrder?.orderNo, initialOrder?.qrCode, planCode])
 
   const updatePremiumExpires = useCallback(
     (premiumExpiresAt?: string | null) => {
@@ -115,30 +151,12 @@ export function PaymentCheckout({
     [session, setSession],
   )
 
-  const queryOrderStatus = useCallback(async (targetOrderNo: string) => {
-    if (!isSupabaseConfigured()) {
-      throw new Error('Supabase 环境变量未配置，无法查询订单。')
-    }
-    const supabase = getSupabaseClient()
-    const { data, error: invokeError } = await supabase.functions.invoke<OrderStatusResponse>('alipay-payment', {
-      body: {
-        action: 'status',
-        orderNo: targetOrderNo,
-      },
-    })
-    if (invokeError) {
-      throw invokeError
-    }
-    if (!data || !data.ok) {
-      throw new Error(data?.error || '查询订单状态失败。')
-    }
-    return data
-  }, [])
-
   const handlePaid = useCallback(
     (targetOrderNo: string, premiumExpiresAt?: string | null) => {
       updatePremiumExpires(premiumExpiresAt)
       setOrderStatus('paid')
+      setRemainingSeconds(0)
+      onOrderChanged?.()
       onPaid?.({
         orderNo: targetOrderNo,
         planCode: plan.code,
@@ -148,49 +166,102 @@ export function PaymentCheckout({
         setMessage('支付成功，会员已开通。')
         return
       }
-      const search = new URLSearchParams({
+      const query = new URLSearchParams({
         status: 'success',
         orderNo: targetOrderNo,
         plan: plan.code,
       })
       if (premiumExpiresAt) {
-        search.set('expiresAt', premiumExpiresAt)
+        query.set('expiresAt', premiumExpiresAt)
       }
-      navigate(`/payment/result?${search.toString()}`)
+      navigate(`/payment/result?${query.toString()}`)
     },
-    [navigate, navigateOnPaid, onPaid, plan.code, updatePremiumExpires],
+    [navigate, navigateOnPaid, onOrderChanged, onPaid, plan.code, updatePremiumExpires],
   )
 
   const refreshOrderStatus = useCallback(
-    async (targetOrderNo: string) => {
-      const data = await queryOrderStatus(targetOrderNo)
-      if (data.orderStatus === 'paid') {
-        handlePaid(targetOrderNo, data.premiumExpiresAt)
+    async (targetOrderNo: string, silent = false) => {
+      if (isCheckingRef.current) {
         return
       }
-      if (data.orderStatus === 'closed') {
-        setOrderStatus('closed')
-        setMessage('订单已关闭，请重新发起支付。')
-        return
+      isCheckingRef.current = true
+      try {
+        const data = await queryAlipayOrderStatus(targetOrderNo)
+        if (data.expiresAt) {
+          setExpiresAt(data.expiresAt)
+        }
+        if (data.orderStatus === 'paid') {
+          handlePaid(targetOrderNo, data.premiumExpiresAt)
+          return
+        }
+        if (data.orderStatus === 'closed') {
+          setOrderStatus('closed')
+          setRemainingSeconds(0)
+          setMessage('订单已关闭，可重新下单。')
+          onOrderChanged?.()
+          return
+        }
+        if (data.orderStatus === 'failed') {
+          setOrderStatus('failed')
+          setRemainingSeconds(0)
+          setMessage('订单支付失败，请重新发起支付。')
+          onOrderChanged?.()
+          return
+        }
+        setOrderStatus('pending')
+        if (!silent) {
+          setMessage('暂未检测到支付成功，完成扫码后请稍候再次刷新。')
+        }
+      } finally {
+        isCheckingRef.current = false
       }
-      if (data.orderStatus === 'failed') {
-        setOrderStatus('failed')
-        setMessage('订单支付失败，请重新发起支付。')
-        return
-      }
-      setOrderStatus('pending')
     },
-    [handlePaid, queryOrderStatus],
+    [handlePaid, onOrderChanged],
   )
 
+  // Countdown timer for pending order
+  useEffect(() => {
+    if (!orderNo || orderStatus !== 'pending' || !expiresAt) {
+      return
+    }
+    const expireTs = new Date(expiresAt).getTime()
+    if (Number.isNaN(expireTs)) {
+      return
+    }
+
+    const updateTimer = () => {
+      const diffSec = Math.floor((expireTs - Date.now()) / 1000)
+      if (diffSec <= 0) {
+        setRemainingSeconds(0)
+        setOrderStatus('expired')
+        setMessage('订单已超时，请重新创建订单。')
+        onOrderChanged?.()
+        return false
+      }
+      setRemainingSeconds(diffSec)
+      return true
+    }
+
+    if (!updateTimer()) {
+      return
+    }
+    const timer = window.setInterval(() => {
+      if (!updateTimer()) {
+        window.clearInterval(timer)
+      }
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [expiresAt, onOrderChanged, orderNo, orderStatus])
+
+  // Auto-polling while order is pending
   useEffect(() => {
     if (!orderNo || orderStatus !== 'pending') {
       return
     }
     const timer = window.setInterval(() => {
-      void refreshOrderStatus(orderNo).catch((queryError) => {
-        const message = queryError instanceof Error ? queryError.message : '查询订单状态失败。'
-        setError(message)
+      void refreshOrderStatus(orderNo, true).catch((queryError) => {
+        const text = queryError instanceof Error ? queryError.message : '查询订单状态失败。'
+        setError(text)
       })
     }, 3000)
     return () => window.clearInterval(timer)
@@ -201,7 +272,7 @@ export function PaymentCheckout({
       if (onRequireLogin) {
         onRequireLogin()
       } else {
-        navigate('/login')
+        navigate(loginRedirectPath)
       }
       return
     }
@@ -214,23 +285,13 @@ export function PaymentCheckout({
       setIsSubmitting(true)
       setError('')
       setMessage('')
-      const supabase = getSupabaseClient()
-      const { data, error: invokeError } = await supabase.functions.invoke<CreatePaymentResponse>('alipay-payment', {
-        body: {
-          action: 'create',
-          planCode: plan.code,
-        },
-      })
-      if (invokeError) {
-        throw invokeError
-      }
-      if (!data || !data.ok) {
-        throw new Error(data?.error || '创建订单失败。')
-      }
+      const data = await createAlipayOrder(plan.code)
 
       setOrderNo(data.orderNo)
-      setPayUrl(data.payUrl || '')
+      setPayUrl(data.payUrl || data.qrCode || '')
       setQrCode(data.qrCode || '')
+      setExpiresAt(data.expiresAt ?? new Date(Date.now() + 15 * 60 * 1000).toISOString())
+      onOrderChanged?.()
 
       if (data.orderStatus === 'paid') {
         handlePaid(data.orderNo, data.premiumExpiresAt)
@@ -238,10 +299,10 @@ export function PaymentCheckout({
       }
 
       setOrderStatus('pending')
-      setMessage('订单已创建，请在支付宝完成支付。')
+      setMessage(data.reused ? '已为你复用未完成订单，请在有效期内扫码支付。' : '订单已创建，请在支付宝完成扫码支付。')
     } catch (payError) {
-      const message = payError instanceof Error ? payError.message : '支付请求失败，请稍后重试。'
-      setError(message)
+      const text = payError instanceof Error ? payError.message : '支付请求失败，请稍后重试。'
+      setError(text)
     } finally {
       setIsSubmitting(false)
     }
@@ -254,68 +315,139 @@ export function PaymentCheckout({
     try {
       setIsChecking(true)
       setError('')
-      await refreshOrderStatus(orderNo)
+      await refreshOrderStatus(orderNo, false)
     } catch (queryError) {
-      const message = queryError instanceof Error ? queryError.message : '查询订单状态失败。'
-      setError(message)
+      const text = queryError instanceof Error ? queryError.message : '查询订单状态失败。'
+      setError(text)
     } finally {
       setIsChecking(false)
     }
   }
 
+  const onCancelOrder = async () => {
+    if (!orderNo || orderStatus !== 'pending') {
+      return
+    }
+    try {
+      setIsCancelling(true)
+      setError('')
+      await cancelAlipayOrder(orderNo)
+      setOrderStatus('closed')
+      setRemainingSeconds(0)
+      setMessage('订单已取消，如需开通请重新下单。')
+      onOrderChanged?.()
+    } catch (cancelError) {
+      const text = cancelError instanceof Error ? cancelError.message : '取消订单失败。'
+      setError(text)
+    } finally {
+      setIsCancelling(false)
+    }
+  }
+
+  const canCreateNewOrder = orderStatus === 'idle' || orderStatus === 'closed' || orderStatus === 'failed' || orderStatus === 'expired'
+
   return (
-    <div className={cn('flex flex-col', className)}>
+    <div className={cn('flex flex-col gap-4', className)}>
       {!session ? (
-        <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-700">
+        <p className="rounded-lg border border-orange-200 bg-orange-50/70 px-3 py-2 text-xs text-orange-800 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-200">
           请先
-          <Link className="font-semibold underline" to="/login">
+          <Link className="mx-1 font-semibold underline underline-offset-2" to={loginRedirectPath}>
             登录
           </Link>
           后再支付。
         </p>
       ) : null}
 
-      <section className="mt-4 rounded-xl border border-slate-200 p-4">
-        <h2 className="text-lg font-semibold">订单信息</h2>
-        <p className="mt-2 text-sm text-slate-600">套餐：{plan.name}</p>
-        <p className="mt-1 text-sm text-slate-600">套餐编码：{plan.code}</p>
-        <p className="mt-1 text-sm text-slate-600">时长：{plan.days} 天</p>
-        <p className="mt-1 text-sm text-slate-600">金额：¥{plan.amount}</p>
-        <Button className="mt-4 w-full" onClick={onPay} disabled={!session || isSubmitting}>
-          {isSubmitting ? '下单中...' : '发起支付宝支付'}
-        </Button>
+      <section className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">订单信息</h2>
+        <div className="mt-3 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+          <div className="flex justify-between">
+            <span>套餐</span>
+            <span className="font-medium text-zinc-900 dark:text-zinc-100">{plan.name}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>套餐编码</span>
+            <span className="font-mono text-zinc-800 dark:text-zinc-200">{plan.code}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>会员时长</span>
+            <span className="font-mono text-zinc-800 dark:text-zinc-200">{plan.days} 天</span>
+          </div>
+          <div className="flex justify-between border-t border-zinc-200 pt-2 dark:border-zinc-800">
+            <span className="font-medium text-zinc-800 dark:text-zinc-200">应付金额</span>
+            <span className="font-mono text-base font-bold text-zinc-950 dark:text-zinc-50">¥{plan.price}</span>
+          </div>
+        </div>
+        {canCreateNewOrder ? (
+          <Button className="mt-4 w-full" onClick={onPay} disabled={!session || isSubmitting}>
+            {isSubmitting ? '下单中...' : orderStatus === 'idle' ? '发起支付宝支付' : '重新发起支付'}
+          </Button>
+        ) : null}
       </section>
 
-      {error ? <p className="mt-4 text-sm text-red-500">{error}</p> : null}
-      {message ? <p className="mt-2 text-sm text-emerald-600">{message}</p> : null}
+      {error ? (
+        <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+          {error}
+        </p>
+      ) : null}
+      {message ? (
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+          {message}
+        </p>
+      ) : null}
 
       {orderNo ? (
-        <section className="mt-4 rounded-xl border border-slate-200 p-4">
-          <h2 className="text-base font-semibold">支付订单</h2>
-          <p className="mt-2 text-sm text-slate-600">订单号：{orderNo}</p>
-          <p className="mt-1 text-sm text-slate-600">状态：{formatOrderStatus(orderStatus)}</p>
-          {qrCode ? (
+        <section className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">支付订单</h2>
+            <span className={cn('rounded-md px-2 py-0.5 text-[11px] font-medium', getStatusBadgeClass(orderStatus))}>
+              {formatOrderStatusLabel(orderStatus)}
+            </span>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <span className="truncate font-mono">订单号：{orderNo}</span>
+            {orderStatus === 'pending' && remainingSeconds > 0 ? (
+              <span className="shrink-0 font-mono font-medium tabular-nums text-orange-600 dark:text-orange-400">
+                剩余 {formatCountdown(remainingSeconds)}
+              </span>
+            ) : null}
+          </div>
+
+          {orderStatus === 'pending' && qrCode ? (
             <div className="mt-4 flex flex-col items-center gap-3">
-              <img className="h-56 w-56 rounded border border-slate-200" src={buildQrImageSrc(qrCode)} alt="支付宝支付二维码" />
+              <div className="rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-700">
+                <QrCodeCanvas value={qrCode} size={196} alt="支付宝支付二维码" className="block rounded" />
+              </div>
               {payUrl ? (
-                <a className="text-sm font-medium text-indigo-600 underline" href={payUrl} target="_blank" rel="noreferrer">
+                <a
+                  className="text-xs font-medium text-orange-600 underline underline-offset-2 dark:text-orange-400"
+                  href={payUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   打开支付宝支付链接
                 </a>
               ) : null}
             </div>
           ) : null}
-          <div className="mt-4">
-            <Button onClick={onManualCheck} disabled={isChecking}>
-              {isChecking ? '查询中...' : '我已支付，刷新状态'}
-            </Button>
-          </div>
+
+          {orderStatus === 'pending' ? (
+            <div className="mt-4 flex gap-2.5">
+              <Button variant="default" className="flex-1" onClick={onManualCheck} disabled={isChecking || isCancelling}>
+                {isChecking ? '查询中...' : '我已支付，刷新状态'}
+              </Button>
+              <Button variant="outline" onClick={onCancelOrder} disabled={isChecking || isCancelling}>
+                {isCancelling ? '取消中...' : '取消订单'}
+              </Button>
+            </div>
+          ) : null}
         </section>
       ) : null}
 
       {showBackLink && !embedded ? (
-        <div className="mt-4 text-sm text-slate-600">
-          套餐不合适？{' '}
-          <Link className="text-indigo-600" to="/go-premium">
+        <div className="text-center text-xs text-zinc-500 dark:text-zinc-400">
+          套餐不合适？
+          <Link className="ml-1 font-medium text-orange-600 hover:underline dark:text-orange-400" to="/go-premium">
             返回会员中心重新选择
           </Link>
         </div>
@@ -327,12 +459,15 @@ export function PaymentCheckout({
 export default function PaymentPage() {
   const [searchParams] = useSearchParams()
   const planCode = searchParams.get('plan') || 'monthly'
+  const queryOrderNo = searchParams.get('orderNo')
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col px-4 py-10">
-      <h1 className="text-3xl font-bold">支付宝开通会员</h1>
-      <p className="mt-2 text-sm text-slate-600">下单后请使用支付宝扫码支付，系统会自动确认到账。</p>
-      <PaymentCheckout planCode={planCode} />
+    <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[var(--kf-canvas)] px-4 py-12 text-[var(--kf-text)]">
+      <div className="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">支付宝开通会员</h1>
+        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">下单后请使用支付宝扫码支付，系统会自动确认到账。</p>
+        <PaymentCheckout planCode={planCode} initialOrder={queryOrderNo ? { orderNo: queryOrderNo, planCode } : null} className="mt-5" />
+      </div>
     </main>
   )
 }

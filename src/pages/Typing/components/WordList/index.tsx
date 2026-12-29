@@ -34,46 +34,49 @@ export default function WordList() {
 
   return (
     <>
-      <Tooltip content="List" placement="top" className="z-20">
-        <button
-          type="button"
-          onClick={openModal}
-          className="dark:bg-gray-900/85 fixed left-5 top-1/2 z-20 -translate-y-1/2 rounded-2xl border border-indigo-200/70 bg-white/90 px-3 py-3 text-lg shadow-[0_14px_36px_-20px_rgba(79,70,229,0.8)] backdrop-blur transition-all duration-200 hover:scale-105 hover:bg-indigo-50 focus:outline-none dark:border-indigo-800 dark:hover:bg-gray-800"
-        >
-          <ListIcon className="h-5 w-5 text-lg text-indigo-500 dark:text-indigo-300" />
-        </button>
-      </Tooltip>
+      <div className="absolute left-5 top-1/2 z-20 -translate-y-1/2">
+        <Tooltip content="章节词表" placement="top">
+          <button
+            type="button"
+            onClick={openModal}
+            aria-label="打开章节词表"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-600 shadow-sm transition-all duration-150 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 active:scale-[0.98] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"
+          >
+            <ListIcon className="h-4.5 w-4.5" />
+          </button>
+        </Tooltip>
+      </div>
 
-      <Drawer open={isOpen} onClose={closeModal} classNames="bg-stone-50 dark:bg-gray-900">
+      <Drawer open={isOpen} onClose={closeModal} classNames="border-l border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <Dialog.Title
           as="h3"
-          className="flex items-center justify-between gap-4 border-b border-slate-200/80 bg-gradient-to-r from-white via-indigo-50 to-cyan-50 p-4 text-lg font-medium leading-6 dark:border-gray-700 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 dark:text-gray-50"
+          className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50/70 px-4 text-sm font-semibold dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-50"
         >
-          <div className="ml-5 flex min-w-0 items-center gap-3">
-            <span className="truncate">{currentDictInfo.name}</span>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="truncate text-zinc-900 dark:text-zinc-100">{currentDictInfo.name}</span>
             {isReviewMode ? (
-              <span className="rounded-md bg-indigo-100 px-2 py-1 text-sm text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
+              <span className="rounded-md bg-orange-500/10 px-2 py-0.5 text-xs font-medium text-orange-700 dark:text-orange-300">
                 错题复习
               </span>
             ) : (
               <Listbox value={currentChapter} onChange={setCurrentChapter}>
                 <div className="relative">
-                  <Listbox.Button className="flex items-center gap-1 whitespace-nowrap rounded-full border border-indigo-200 bg-white/95 px-3 py-1 text-sm font-medium text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50 focus:outline-none dark:border-indigo-700 dark:bg-gray-800 dark:text-indigo-300 dark:hover:bg-gray-700">
-                    <span>第{currentChapter + 1}章</span>
-                    <IconChevronDown className="h-3.5 w-3.5 opacity-70" />
+                  <Listbox.Button className="flex items-center gap-1 whitespace-nowrap rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+                    <span>第 {currentChapter + 1} 章</span>
+                    <IconChevronDown className="h-3.5 w-3.5 text-zinc-400" />
                   </Listbox.Button>
                   <Transition as={Fragment} leave="transition ease-in duration-100" leaveFrom="opacity-100" leaveTo="opacity-0">
-                    <Listbox.Options className="listbox-options z-40 mt-2 w-auto min-w-[8.5rem] whitespace-nowrap rounded-xl border border-indigo-100 p-1 shadow-xl dark:border-gray-700">
+                    <Listbox.Options className="listbox-options z-40 mt-1.5 w-auto min-w-[8rem] whitespace-nowrap">
                       {range(0, chapterCount, 1).map((index) => (
                         <Listbox.Option key={index} value={index}>
                           {({ selected }) => (
-                            <div className="group flex cursor-pointer items-center justify-between whitespace-nowrap rounded-lg">
+                            <div className="group flex cursor-pointer items-center justify-between whitespace-nowrap">
                               {selected ? (
                                 <span className="listbox-options-icon">
-                                  <IconCheck className="focus:outline-none" />
+                                  <IconCheck className="h-3.5 w-3.5 focus:outline-none" />
                                 </span>
                               ) : null}
-                              <span className="whitespace-nowrap">第{index + 1}章</span>
+                              <span className="whitespace-nowrap">第 {index + 1} 章</span>
                             </div>
                           )}
                         </Listbox.Option>
@@ -84,17 +87,24 @@ export default function WordList() {
               </Listbox>
             )}
           </div>
-          <IconX onClick={closeModal} className="shrink-0 cursor-pointer" />
+          <button
+            type="button"
+            onClick={closeModal}
+            aria-label="关闭词表"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          >
+            <IconX className="h-4 w-4" />
+          </button>
         </Dialog.Title>
-        <ScrollArea.Root className="flex-1 select-none overflow-y-auto ">
-          <ScrollArea.Viewport className="h-full w-full px-3">
-            <div className="flex h-full w-full flex-col gap-1">
+        <ScrollArea.Root className="flex-1 select-none overflow-y-auto">
+          <ScrollArea.Viewport className="h-full w-full p-3">
+            <div className="flex w-full flex-col gap-1.5">
               {state.chapterData.words?.map((word, index) => {
                 return <WordCard word={word} key={`${word.name}_${index}`} isActive={state.chapterData.index === index} />
               })}
             </div>
           </ScrollArea.Viewport>
-          <ScrollArea.Scrollbar className="flex touch-none select-none bg-transparent " orientation="vertical"></ScrollArea.Scrollbar>
+          <ScrollArea.Scrollbar className="flex touch-none select-none bg-transparent" orientation="vertical"></ScrollArea.Scrollbar>
         </ScrollArea.Root>
       </Drawer>
     </>

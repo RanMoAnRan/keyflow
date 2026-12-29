@@ -9,35 +9,50 @@ import WordPanel from './components/WordPanel'
 import { useConfetti } from './hooks/useConfetti'
 import { useWordList } from './hooks/useWordList'
 import { TypingContext, TypingStateActionType, initialState, typingReducer } from './store'
-import { DonateCard } from '@/components/DonateCard'
 import Header from '@/components/Header'
 import Tooltip from '@/components/Tooltip'
 import { idDictionaryMap } from '@/resources/dictionary'
-import { currentChapterAtom, currentDictIdAtom, isReviewModeAtom, randomConfigAtom, reviewModeInfoAtom } from '@/store'
+import {
+  currentChapterAtom,
+  currentDictIdAtom,
+  currentDictInfoAtom,
+  dictPlacesAtom,
+  isReviewModeAtom,
+  missedPracticeAtom,
+  practiceQueueAtom,
+  randomConfigAtom,
+  reviewModeInfoAtom,
+} from '@/store'
 import { IsDesktop, isLegal } from '@/utils'
 import { useSaveChapterRecord } from '@/utils/db'
-import { useMixPanelChapterLogUploader } from '@/utils/mixpanel'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import type React from 'react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { NavLink } from 'react-router-dom'
 import { useImmerReducer } from 'use-immer'
 
 const App: React.FC = () => {
   const [state, dispatch] = useImmerReducer(typingReducer, structuredClone(initialState))
   const [isLoading, setIsLoading] = useState<boolean>(true)
-  const { words } = useWordList()
+  const { words, isLoading: isWordListLoading, skippedKnownCount } = useWordList()
 
   const [currentDictId, setCurrentDictId] = useAtom(currentDictIdAtom)
-  const setCurrentChapter = useSetAtom(currentChapterAtom)
+  const currentDictInfo = useAtomValue(currentDictInfoAtom)
+  const [currentChapter, setCurrentChapter] = useAtom(currentChapterAtom)
+  const setDictPlaces = useSetAtom(dictPlacesAtom)
+  const missedPractice = useAtomValue(missedPracticeAtom)
+  const practiceQueue = useAtomValue(practiceQueueAtom)
   const randomConfig = useAtomValue(randomConfigAtom)
-  const chapterLogUploader = useMixPanelChapterLogUploader(state)
   const saveChapterRecord = useSaveChapterRecord()
 
   const reviewModeInfo = useAtomValue(reviewModeInfoAtom)
   const isReviewMode = useAtomValue(isReviewModeAtom)
+  const chapterSessionRef = useRef<string>('')
+  const sessionKey = `${practiceQueue ? `${practiceQueue.mode}:${practiceQueue.title}:${practiceQueue.words.length}` : ''}|${
+    missedPractice ? `m:${missedPractice.dictId}:${missedPractice.chapter}:${missedPractice.words.length}` : ''
+  }|${isReviewMode ? `r:${reviewModeInfo.reviewRecord?.id ?? 0}` : ''}|${currentDictId}|${currentChapter}`
 
   useEffect(() => {
-    // 检测用户设备
     if (!IsDesktop()) {
       setTimeout(() => {
         alert(
@@ -47,7 +62,6 @@ const App: React.FC = () => {
     }
   }, [])
 
-  // 在组件挂载和currentDictId改变时，检查当前字典是否存在，如果不存在，则将其重置为默认值
   useEffect(() => {
     const id = currentDictId
     if (!(id in idDictionaryMap)) {
@@ -55,7 +69,8 @@ const App: React.FC = () => {
       setCurrentChapter(0)
       return
     }
-  }, [currentDictId, setCurrentChapter, setCurrentDictId])
+    setDictPlaces((prev) => (prev[id] === currentChapter ? prev : { ...prev, [id]: currentChapter }))
+  }, [currentDictId, currentChapter, setCurrentChapter, setCurrentDictId, setDictPlaces])
 
   const skipWord = useCallback(() => {
     dispatch({ type: TypingStateActionType.SKIP_WORD })
@@ -73,8 +88,13 @@ const App: React.FC = () => {
   }, [dispatch])
 
   useEffect(() => {
-    state.chapterData.words?.length > 0 ? setIsLoading(false) : setIsLoading(true)
-  }, [state.chapterData.words])
+    const isAllKnown = !isWordListLoading && words.length === 0 && skippedKnownCount > 0
+    if (state.chapterData.words?.length > 0 || isAllKnown) {
+      setIsLoading(false)
+    } else {
+      setIsLoading(true)
+    }
+  }, [state.chapterData.words, isWordListLoading, words.length, skippedKnownCount])
 
   useEffect(() => {
     if (!state.isTyping) {
@@ -91,29 +111,35 @@ const App: React.FC = () => {
   }, [state.isTyping, isLoading, dispatch])
 
   useEffect(() => {
-    if (words !== undefined) {
+    if (words !== undefined && words.length > 0) {
+      if (chapterSessionRef.current === sessionKey && state.chapterData.words.length > 0) {
+        return
+      }
+      chapterSessionRef.current = sessionKey
       const initialIndex = isReviewMode && reviewModeInfo.reviewRecord?.index ? reviewModeInfo.reviewRecord.index : 0
 
       dispatch({
         type: TypingStateActionType.SETUP_CHAPTER,
         payload: { words, shouldShuffle: randomConfig.isOpen, initialIndex },
       })
+    } else if (words.length === 0 && skippedKnownCount > 0) {
+      chapterSessionRef.current = sessionKey
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [words])
+  }, [words, sessionKey, skippedKnownCount])
+
+  const allKnownInChapter =
+    !practiceQueue && !isReviewMode && !missedPractice && !isWordListLoading && words.length === 0 && skippedKnownCount > 0
+  const isLastChapter = currentChapter >= currentDictInfo.chapterCount - 1
 
   useEffect(() => {
-    // 当用户完成章节后且完成 word Record 数据保存，记录 chapter Record 数据,
     if (state.isFinished && !state.isSavingRecord) {
-      chapterLogUploader()
       saveChapterRecord(state)
     }
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.isFinished, state.isSavingRecord])
 
   useEffect(() => {
-    // 启动计时器
     let intervalId: number
     if (state.isTyping) {
       intervalId = window.setInterval(() => {
@@ -127,44 +153,100 @@ const App: React.FC = () => {
 
   return (
     <TypingContext.Provider value={{ state: state, dispatch }}>
-      {state.isFinished && <DonateCard />}
       {state.isFinished && <ResultScreen />}
-      <div className="flex h-full w-full flex-col overflow-hidden">
+      <div className="relative flex h-full w-full flex-col overflow-hidden">
         <Header>
-          <DictChapterButton />
-          <PronunciationSwitcher />
-          <Switcher hideSidebarDuplicatedActions />
-          <StartButton isLoading={isLoading} />
-          <Tooltip content="跳过该词">
-            <button
-              className={`${
-                state.isShowSkip ? 'bg-orange-400' : 'invisible w-0 bg-gray-300 px-0 opacity-0'
-              } my-btn-primary transition-all duration-300 `}
-              onClick={skipWord}
-            >
-              Skip
-            </button>
-          </Tooltip>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <DictChapterButton />
+            <div className="mx-1 h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
+            <PronunciationSwitcher />
+          </div>
+
+          <div className="flex shrink-0 items-center gap-3">
+            <Switcher hideSidebarDuplicatedActions />
+            <div className="h-4 w-px bg-zinc-200 dark:bg-zinc-800" />
+            <StartButton isLoading={isLoading} />
+            {state.isShowSkip && (
+              <Tooltip content="跳过该词" placement="bottom">
+                <button
+                  className="inline-flex h-8 items-center justify-center rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 text-xs font-semibold text-orange-700 transition-colors hover:bg-orange-500/20 focus:outline-none dark:text-orange-300"
+                  onClick={skipWord}
+                  type="button"
+                >
+                  Skip
+                </button>
+              </Tooltip>
+            )}
+          </div>
         </Header>
-        <div className="container mx-auto flex min-h-0 flex-1 flex-col items-center justify-center pb-5">
-          <div className="container relative mx-auto flex h-full flex-col items-center">
-            <div className="container flex flex-grow items-center justify-center">
-              {isLoading ? (
-                <div className="flex flex-col items-center justify-center ">
-                  <div
-                    className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid  border-indigo-400 border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]"
-                    role="status"
-                  ></div>
+
+        <div className="relative flex min-h-0 flex-1 flex-col items-center justify-between overflow-hidden px-8 pb-8 pt-4">
+          <WordList />
+
+          <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-center">
+            {isLoading ? (
+              <div className="flex flex-col items-center justify-center gap-3">
+                <div
+                  className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-zinc-300 border-t-orange-600 dark:border-zinc-700 dark:border-t-orange-500"
+                  role="status"
+                />
+                <span className="text-xs text-zinc-500 dark:text-zinc-400">加载词库中...</span>
+              </div>
+            ) : allKnownInChapter ? (
+              <div className="flex max-w-md flex-col items-center justify-center rounded-xl border border-zinc-200 bg-white px-8 py-10 text-center shadow-sm dark:border-zinc-800 dark:bg-zinc-900/60">
+                <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  ✓
+                </span>
+                <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">本章全部单词已标熟</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  已自动跳过 {skippedKnownCount} 个熟词，你可以直接进入下一章或在熟词本中管理。
+                </p>
+                <div className="mt-6 flex items-center gap-3">
+                  {!isLastChapter && (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentChapter((prev) => prev + 1)}
+                      className="my-btn-primary h-9 px-4 text-xs font-semibold"
+                    >
+                      前往下一章
+                    </button>
+                  )}
+                  <NavLink
+                    to="/word-book"
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-zinc-200 bg-white px-4 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  >
+                    管理熟词本
+                  </NavLink>
                 </div>
-              ) : (
-                !state.isFinished && <WordPanel />
-              )}
-            </div>
+              </div>
+            ) : (
+              !state.isFinished && <WordPanel />
+            )}
+          </div>
+
+          <div className="mt-4 flex w-full shrink-0 flex-col items-center">
             <Speed />
+            <div className="hidden items-center justify-center gap-5 pt-3 text-[11px] text-zinc-400 dark:text-zinc-500 sm:flex">
+              <span className="inline-flex items-center gap-1.5">
+                <kbd className="kf-kbd">Tab</kbd>
+                <span>提示</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <kbd className="kf-kbd">Ctrl+J</kbd>
+                <span>发音</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <kbd className="kf-kbd">Ctrl+V</kbd>
+                <span>默写</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <kbd className="kf-kbd">Enter</kbd>
+                <span>开始 / 暂停</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>
-      <WordList />
     </TypingContext.Provider>
   )
 }

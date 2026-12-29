@@ -15,19 +15,21 @@ export default function WordCard({ word, isActive }: { word: Word; isActive: boo
 
   return (
     <div
-      className={`mb-2 flex cursor-pointer select-text items-center rounded-xl p-4 shadow focus:outline-none ${
-        isActive ? 'bg-indigo-50 dark:bg-indigo-800 dark:bg-opacity-20' : 'bg-white dark:bg-gray-700 dark:bg-opacity-20'
-      }   `}
+      className={`flex cursor-pointer select-text items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 transition-colors focus:outline-none ${
+        isActive
+          ? 'border-orange-500/50 bg-orange-50/60 dark:border-orange-500/40 dark:bg-orange-500/10'
+          : 'border-zinc-200/70 bg-white hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700 dark:hover:bg-zinc-900'
+      }`}
       key={word.name}
       onClick={handlePlay}
     >
-      <div className="flex-1">
-        <p className="select-all font-mono text-xl font-normal leading-6 dark:text-gray-50">
+      <div className="min-w-0 flex-1">
+        <p className="select-all font-mono text-base font-medium leading-6 text-zinc-900 dark:text-zinc-100">
           {['romaji', 'hapin'].includes(currentLanguage) ? word.notation : word.name}
         </p>
-        <div className="mt-2 max-w-sm font-sans text-sm text-gray-400">{word.trans.join('；')}</div>
+        <div className="mt-0.5 line-clamp-2 font-sans text-xs text-zinc-500 dark:text-zinc-400">{word.trans.join('；')}</div>
       </div>
-      <WordPronunciationIcon word={word} lang={currentLanguage} className="h-8 w-8" ref={wordPronunciationIconRef} />
+      <WordPronunciationIcon word={word} lang={currentLanguage} className="h-7 w-7 shrink-0" ref={wordPronunciationIconRef} />
     </div>
   )
 }

@@ -30,9 +30,9 @@ export function ErrorTable({ data, isLoading, error, onDelete }: DataTableProps)
   })
 
   return (
-    <div className="h-full w-full rounded-md border p-1">
+    <div className="h-full w-full overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
       <Table className="h-full w-full" {...{}}>
-        <TableHeader className="sticky top-0 bg-white dark:bg-slate-900">
+        <TableHeader className="sticky top-0 bg-zinc-50 dark:bg-zinc-900">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {

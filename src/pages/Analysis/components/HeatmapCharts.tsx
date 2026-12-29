@@ -17,20 +17,19 @@ const HeatmapCharts: FC<HeatmapChartsProps> = ({ data, title }) => {
 
   return (
     <div className="flex flex-col items-center justify-center">
-      <div className="text-center text-xl font-bold text-gray-600	dark:text-white">{title}</div>
+      <div className="mb-4 w-full text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</div>
       <ActivityCalendar
-        fontSize={20}
-        blockSize={22}
-        blockRadius={7}
+        fontSize={12}
+        blockSize={14}
+        blockRadius={4}
         style={{
-          padding: '40px 60px 20px 100px',
-          color: isOpenDarkMode ? '#fff' : '#000',
+          color: isOpenDarkMode ? '#a1a1aa' : '#52525b',
         }}
         colorScheme={isOpenDarkMode ? 'dark' : 'light'}
         data={data}
         theme={{
-          light: ['#f0f0f0', '#6366f1'],
-          dark: ['hsl(0, 0%, 22%)', '#818cf8'],
+          light: ['#f4f4f5', '#ea580c'],
+          dark: ['#27272a', '#f97316'],
         }}
         renderBlock={(block, activity) =>
           React.cloneElement(block, {

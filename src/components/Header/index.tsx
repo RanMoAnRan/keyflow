@@ -3,12 +3,8 @@ import type React from 'react'
 
 const Header: React.FC<PropsWithChildren> = ({ children }) => {
   return (
-    <header className="container z-20 mx-auto w-full px-10 py-6">
-      <div className="flex w-full justify-end">
-        <nav className="my-card on element flex w-auto content-center items-center justify-end space-x-3 rounded-xl bg-white p-4 transition-colors duration-300 dark:bg-gray-800">
-          {children}
-        </nav>
-      </div>
+    <header className="z-20 flex h-14 w-full shrink-0 items-center justify-between border-b border-[var(--kf-border)] bg-[var(--kf-surface)] px-6 transition-colors duration-200">
+      <nav className="flex w-full items-center justify-between gap-4">{children}</nav>
     </header>
   )
 }

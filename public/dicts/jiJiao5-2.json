@@ -131,8 +131,10 @@
     {
         "name": "look at",
         "trans": [
-            "na. 看；考虑"
-        ]
+            "看；考虑"
+        ],
+        "usphone": "lʊk æt",
+        "ukphone": "lʊk æt"
     },
     {
         "name": "boy",
@@ -826,7 +828,7 @@
     {
         "name": "was",
         "trans": [
-            "be的第一和第三人称单数过去式"
+            "v. be的第一和第三人称单数过去式"
         ],
         "usphone": "[wəz; wʌz]",
         "ukphone": "[wəz; wɒz]"

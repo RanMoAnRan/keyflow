@@ -98,11 +98,11 @@ const KeyboardWithBarCharts: FC<KeyboardWithBarChartsProps> = ({ data, title, su
         min: 0,
         max: myData[0].value,
         inRange: {
-          color: isOpenDarkMode ? ['hsl(0, 0%, 22%)', '#818cf8'] : ['#f0f0f0', '#6366f1'],
+          color: isOpenDarkMode ? ['#27272a', '#f97316'] : ['#f4f4f5', '#ea580c'],
         },
         text: ['多', '少'],
         textStyle: {
-          color: isOpenDarkMode ? '#fff' : '#000',
+          color: isOpenDarkMode ? '#a1a1aa' : '#52525b',
         },
         calculable: true,
       },
@@ -116,7 +116,7 @@ const KeyboardWithBarCharts: FC<KeyboardWithBarChartsProps> = ({ data, title, su
           animationDurationUpdate: 1000,
           universalTransition: true,
           data: myData,
-          label: { show: true, color: isOpenDarkMode ? '#fff' : '#000' },
+          label: { show: true, color: isOpenDarkMode ? '#e4e4e7' : '#18181b', fontFamily: 'JetBrains Mono, monospace' },
         },
       ],
     }
@@ -156,7 +156,7 @@ const KeyboardWithBarCharts: FC<KeyboardWithBarChartsProps> = ({ data, title, su
         data: myData.map(function (item) {
           return item.value
         }),
-        color: isOpenDarkMode ? '#818cf8' : '#6366f1',
+        color: isOpenDarkMode ? '#f97316' : '#ea580c',
         universalTransition: true,
       },
     }
@@ -172,7 +172,7 @@ const KeyboardWithBarCharts: FC<KeyboardWithBarChartsProps> = ({ data, title, su
 
   return (
     <div className="flex h-full flex-col">
-      <div className="text-center text-xl font-bold text-gray-600	dark:text-white">{title}</div>
+      <div className="mb-2 text-left text-sm font-semibold text-zinc-900 dark:text-zinc-100">{title}</div>
       <div style={{ width: '100%', height: '100%' }} ref={chartRef} className="line-chart flex-grow"></div>
     </div>
   )

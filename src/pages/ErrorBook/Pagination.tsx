@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { useCallback } from 'react'
-import NextIcon from '~icons/ooui/next-ltr'
-import PrevIcon from '~icons/ooui/next-rtl'
+import IconChevronLeft from '~icons/tabler/chevron-left'
+import IconChevronRight from '~icons/tabler/chevron-right'
 
 type IPaginationProps = {
   className?: string
@@ -22,19 +22,25 @@ const Pagination: FC<IPaginationProps> = ({ className, page, setPage, totalPages
   }, [page, setPage])
 
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`flex items-center gap-2 ${className ?? ''}`}>
       <button
-        className="cursor-pointer rounded-full bg-white p-2 text-indigo-500 shadow-md dark:bg-gray-800 dark:text-indigo-300"
+        type="button"
+        disabled={page <= 1}
+        aria-label="上一页"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-100 disabled:pointer-events-none disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
         onClick={prevPage}
       >
-        <PrevIcon />
+        <IconChevronLeft className="h-4 w-4" />
       </button>
-      <span className="text-black dark:text-white">{`${page} / ${totalPages}`}</span>
+      <span className="min-w-[3.5rem] text-center font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400">{`${page} / ${totalPages}`}</span>
       <button
-        className="cursor-pointer rounded-full bg-white p-2 text-indigo-500 shadow-md dark:bg-gray-800 dark:text-indigo-300"
+        type="button"
+        disabled={page >= totalPages}
+        aria-label="下一页"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-100 disabled:pointer-events-none disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
         onClick={nextPage}
       >
-        <NextIcon />
+        <IconChevronRight className="h-4 w-4" />
       </button>
     </div>
   )

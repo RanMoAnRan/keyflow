@@ -51,28 +51,42 @@ export default function ShareLandingPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 py-10">
-      <h1 className="text-3xl font-bold">Share Landing</h1>
-      <p className="mt-2 text-sm text-slate-600">Resource type: {resourceType}</p>
-      <p className="mt-1 text-sm text-slate-600">Token: {token || '-'}</p>
+    <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[var(--kf-canvas)] px-4 py-12 text-[var(--kf-text)]">
+      <div className="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-7 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="mb-5 flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-zinc-900 font-mono text-xs font-bold text-white dark:bg-zinc-50 dark:text-zinc-950">
+            K
+          </span>
+          <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">KeyFlow 分享兑换</span>
+        </div>
 
-      <section className="mt-6 rounded-xl border border-slate-200 p-4">
-        <p className="text-sm text-slate-700">{message}</p>
-        <Button className="mt-4" onClick={onRedeem}>
-          Redeem
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">兑换会员体验天数</h1>
+        <div className="mt-4 space-y-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3 font-mono text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400">
+          <p>
+            资源类型：<span className="text-zinc-900 dark:text-zinc-100">{resourceType}</span>
+          </p>
+          <p className="break-all">
+            兑换码：<span className="text-zinc-900 dark:text-zinc-100">{token || '-'}</span>
+          </p>
+        </div>
+
+        <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-300">{message}</p>
+
+        <Button className="mt-5 w-full" onClick={onRedeem}>
+          立即兑换
         </Button>
-      </section>
 
-      <div className="mt-6 text-sm">
-        {!session ? (
-          <Link className="text-indigo-600" to="/login">
-            Go login
-          </Link>
-        ) : (
-          <Link className="text-indigo-600" to="/go-premium">
-            Check premium status
-          </Link>
-        )}
+        <div className="mt-5 flex justify-center text-xs">
+          {!session ? (
+            <Link className="font-medium text-orange-600 hover:underline dark:text-orange-400" to="/login">
+              前往登录
+            </Link>
+          ) : (
+            <Link className="font-medium text-orange-600 hover:underline dark:text-orange-400" to="/go-premium">
+              查看会员状态
+            </Link>
+          )}
+        </div>
       </div>
     </main>
   )

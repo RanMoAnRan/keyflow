@@ -1,10 +1,18 @@
 import useKeySounds from '@/hooks/useKeySounds'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import IconPlayerStop from '~icons/tabler/player-stop'
+import IconVolume from '~icons/tabler/volume'
+
+const ARTICLE_AUTO_SPEAK_KEY = 'articleAutoSpeak'
 
 type TypingPracticePanelProps = {
   articleId: string
   paragraphs: string[]
   paragraphsZh?: string[]
+  onFinishArticle?: (stats: { time: number; wpm: number; accuracy: number; wordCount: number }) => void
+  speakingIndex?: number | null
+  onToggleParagraphSpeech?: (index: number) => void
+  onSpeakParagraph?: (index: number) => void
 }
 
 function toPracticeSegments(paragraphs: string[]) {
@@ -82,7 +90,15 @@ function applyAutoSpaces(target: string, input: string) {
   return next
 }
 
-export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZh }: TypingPracticePanelProps) {
+export default function TypingPracticePanel({
+  articleId,
+  paragraphs,
+  paragraphsZh,
+  onFinishArticle,
+  speakingIndex = null,
+  onToggleParagraphSpeech,
+  onSpeakParagraph,
+}: TypingPracticePanelProps) {
   const segments = useMemo(() => toPracticeSegments(paragraphs), [paragraphs])
   const [playKeySound, playWrongSound, playHintSound] = useKeySounds()
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -90,9 +106,33 @@ export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZ
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [finishedAt, setFinishedAt] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
+  const [autoSpeak, setAutoSpeak] = useState(() => {
+    try {
+      return window.localStorage.getItem(ARTICLE_AUTO_SPEAK_KEY) === 'true'
+    } catch {
+      return false
+    }
+  })
   const activeInputRef = useRef<HTMLTextAreaElement | null>(null)
   const currentIndexRef = useRef(0)
   const caretPositionRef = useRef(0)
+  const hasReportedFinishRef = useRef(false)
+  const hasMountedAutoSpeakRef = useRef(false)
+
+  const toggleAutoSpeak = () => {
+    setAutoSpeak((prev) => {
+      const next = !prev
+      try {
+        window.localStorage.setItem(ARTICLE_AUTO_SPEAK_KEY, String(next))
+      } catch {
+        // ignore storage errors
+      }
+      if (next && !isFinished) {
+        onSpeakParagraph?.(currentIndex)
+      }
+      return next
+    })
+  }
 
   const isFinished = currentIndex >= segments.length
   const typedChars = useMemo(() => inputValues.reduce((sum, value) => sum + value.length, 0), [inputValues])
@@ -107,9 +147,9 @@ export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZ
   const completedParagraphs = isFinished ? segments.length : currentIndex
   const progress = segments.length > 0 ? Math.min(100, Math.round((completedParagraphs / segments.length) * 100)) : 0
   const typingTextClassName =
-    'font-mono whitespace-normal text-[26px] leading-[2.8rem] tracking-[0.12em] [font-variant-ligatures:none] [font-kerning:none] [overflow-wrap:normal] [word-break:normal]'
+    'font-mono whitespace-normal text-[22px] leading-[2.4rem] tracking-[0.04em] [font-variant-ligatures:none] [font-kerning:none] [overflow-wrap:normal] [word-break:normal]'
   const customCaretClassName =
-    'pointer-events-none absolute left-[-1px] top-[0.08em] h-[1.05em] w-[2px] animate-[caret-blink_1s_steps(1,end)_infinite] rounded-sm bg-indigo-500'
+    'pointer-events-none absolute left-[-1px] top-[0.08em] h-[1.05em] w-[2px] animate-[caret-blink_1s_steps(1,end)_infinite] rounded-sm bg-orange-600 dark:bg-orange-500'
   const renderCaret = () => (
     <span aria-hidden className="relative inline-block h-[1.05em] w-0 align-middle [letter-spacing:0]">
       <span className={customCaretClassName} />
@@ -275,7 +315,28 @@ export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZ
     }
   }
 
+  useEffect(() => {
+    if (!hasMountedAutoSpeakRef.current) {
+      hasMountedAutoSpeakRef.current = true
+      return
+    }
+    if (autoSpeak && !isFinished && currentIndex < paragraphs.length) {
+      onSpeakParagraph?.(currentIndex)
+    }
+    // Speak whenever advancing to a new paragraph with autoSpeak enabled
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentIndex])
+
+  useEffect(() => {
+    if (isFinished && segments.length > 0 && !hasReportedFinishRef.current) {
+      hasReportedFinishRef.current = true
+      const wordCount = paragraphs.join(' ').trim().split(/\s+/).filter(Boolean).length
+      onFinishArticle?.({ time: elapsedSeconds, wpm, accuracy, wordCount })
+    }
+  }, [accuracy, elapsedSeconds, isFinished, onFinishArticle, paragraphs, segments.length, wpm])
+
   const onReset = () => {
+    hasReportedFinishRef.current = false
     currentIndexRef.current = 0
     caretPositionRef.current = 0
     setCurrentIndex(0)
@@ -289,46 +350,90 @@ export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZ
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-indigo-200/80 bg-indigo-50/60 p-5 shadow-sm dark:border-indigo-500/30 dark:bg-indigo-500/10">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">打字练习模式</h3>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">每段一个输入框，完成当前段落后自动跳转到下一段。</p>
+    <section className="mt-8 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
+        <div className="flex flex-wrap items-center divide-x divide-zinc-200 dark:divide-zinc-800">
+          <div className="pr-5">
+            <p className="font-mono text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+              {Math.min(completedParagraphs + 1, segments.length)}/{segments.length}
+            </p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">段落</p>
+          </div>
+          <div className="px-5">
+            <p className="font-mono text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{progress}%</p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">完成度</p>
+          </div>
+          <div className="px-5">
+            <p className="font-mono text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{wpm}</p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">WPM</p>
+          </div>
+          <div className="px-5">
+            <p className="font-mono text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{accuracy}%</p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">准确率</p>
+          </div>
+          <div className="pl-5">
+            <p className="font-mono text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">{wrongCount}</p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">错误数</p>
+          </div>
         </div>
-        <button
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs text-slate-600 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-          onClick={onReset}
-          type="button"
-        >
-          重新开始
-        </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {onToggleParagraphSpeech && !isFinished && (
+            <>
+              <button
+                type="button"
+                onClick={toggleAutoSpeak}
+                className={`inline-flex h-8 items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition-colors focus:outline-none ${
+                  autoSpeak
+                    ? 'border-orange-500/50 bg-orange-500/10 text-orange-700 dark:border-orange-500/40 dark:text-orange-300'
+                    : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                }`}
+              >
+                {autoSpeak ? '自动朗读：开' : '自动朗读：关'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleParagraphSpeech(currentIndex)}
+                title="朗读当前段（快捷键 Ctrl + J）"
+                className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors focus:outline-none ${
+                  speakingIndex === currentIndex
+                    ? 'border-orange-500/50 bg-orange-500/10 text-orange-700 dark:border-orange-500/40 dark:text-orange-300'
+                    : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800'
+                }`}
+              >
+                {speakingIndex === currentIndex ? <IconPlayerStop className="h-3.5 w-3.5" /> : <IconVolume className="h-3.5 w-3.5" />}
+                <span>{speakingIndex === currentIndex ? '停止' : '朗读当前段'}</span>
+              </button>
+            </>
+          )}
+          <button
+            className="inline-flex h-8 items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            onClick={onReset}
+            type="button"
+          >
+            重新开始
+          </button>
+        </div>
       </div>
 
-      <div className="mb-4 grid gap-2 text-sm md:grid-cols-5">
-        <div className="rounded-lg bg-white/90 px-3 py-2 text-slate-600 dark:bg-slate-800/80 dark:text-slate-300">
-          进度: {Math.min(completedParagraphs + 1, segments.length)}/{segments.length}
-        </div>
-        <div className="rounded-lg bg-white/90 px-3 py-2 text-slate-600 dark:bg-slate-800/80 dark:text-slate-300">完成度: {progress}%</div>
-        <div className="rounded-lg bg-white/90 px-3 py-2 text-slate-600 dark:bg-slate-800/80 dark:text-slate-300">WPM: {wpm}</div>
-        <div className="rounded-lg bg-white/90 px-3 py-2 text-slate-600 dark:bg-slate-800/80 dark:text-slate-300">准确率: {accuracy}%</div>
-        <div className="rounded-lg bg-white/90 px-3 py-2 text-slate-600 dark:bg-slate-800/80 dark:text-slate-300">错误数: {wrongCount}</div>
-      </div>
-
-      <div className="space-y-4">
+      <div className="space-y-5">
         {segments.map((segment, index) => {
           const value = inputValues[index] || ''
           const isActive = index === currentIndex && !isFinished
           const isDone = isSegmentCompleted(segment, value)
+          const isSpeaking = speakingIndex === index
 
           return (
             <div className="space-y-2" key={`${articleId}-practice-${index}`}>
               <div
-                className={`relative rounded-xl border p-4 transition-all ${
-                  isDone
-                    ? 'border-emerald-300 bg-emerald-50/50 shadow-sm shadow-emerald-100/60 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:shadow-none'
+                className={`relative rounded-xl border p-5 pt-9 transition-all ${
+                  isSpeaking && !isActive
+                    ? 'border-orange-500/60 bg-orange-50/40 shadow-[0_0_0_3px_rgba(234,88,12,0.08)] dark:border-orange-500/50 dark:bg-orange-500/10'
+                    : isDone
+                    ? 'border-emerald-300/70 bg-emerald-50/40 dark:border-emerald-500/30 dark:bg-emerald-500/10'
                     : isActive
-                    ? 'dark:bg-indigo-500/15 border-indigo-400 bg-indigo-50/70 shadow-md shadow-indigo-200/70 ring-2 ring-indigo-200/80 dark:border-indigo-400/70 dark:shadow-none dark:ring-indigo-500/40'
-                    : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+                    ? 'border-orange-500/80 bg-white shadow-[0_0_0_3px_rgba(234,88,12,0.10)] dark:border-orange-500/70 dark:bg-zinc-900/90 dark:shadow-[0_0_0_3px_rgba(249,115,22,0.14)]'
+                    : 'border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/40'
                 }`}
                 onClick={() => {
                   if (isActive) {
@@ -336,11 +441,32 @@ export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZ
                   }
                 }}
               >
-                {isActive && (
-                  <span className="pointer-events-none absolute right-3 top-2 rounded-full bg-indigo-500 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-indigo-400 dark:text-slate-900">
-                    当前段落
-                  </span>
-                )}
+                <div className="absolute right-3 top-2.5 flex items-center gap-1.5">
+                  {isActive && (
+                    <span className="pointer-events-none rounded-md bg-orange-600/10 px-2 py-0.5 text-[10px] font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
+                      当前段落
+                    </span>
+                  )}
+                  {onToggleParagraphSpeech && (
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onToggleParagraphSpeech(index)
+                      }}
+                      title={isSpeaking ? '停止朗读本段' : '朗读本段'}
+                      className={`inline-flex h-6 items-center gap-1 rounded-md border px-1.5 text-[10px] font-medium transition-colors ${
+                        isSpeaking
+                          ? 'border-orange-500/50 bg-orange-500/10 text-orange-700 dark:text-orange-300'
+                          : 'border-zinc-200 bg-white/90 text-zinc-500 hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+                      }`}
+                    >
+                      {isSpeaking ? <IconPlayerStop className="h-3 w-3" /> : <IconVolume className="h-3 w-3" />}
+                      <span>{isSpeaking ? '停止' : '朗读'}</span>
+                    </button>
+                  )}
+                </div>
                 <div className="relative">
                   <p className={typingTextClassName}>
                     {(() => {
@@ -360,7 +486,7 @@ export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZ
                                 return (
                                   <span className="relative" key={`${index}-char-${charIndex}`}>
                                     {shouldShowCaret && <span className={customCaretClassName} />}
-                                    <span className="text-slate-400 dark:text-slate-500">{char}</span>
+                                    <span className="text-zinc-400 dark:text-zinc-500">{char}</span>
                                   </span>
                                 )
                               }
@@ -368,7 +494,7 @@ export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZ
                               return (
                                 <span className="relative" key={`${index}-char-${charIndex}`}>
                                   {shouldShowCaret && <span className={customCaretClassName} />}
-                                  <span className={isCorrect ? 'text-emerald-600 dark:text-emerald-300' : 'text-red-600 dark:text-red-300'}>
+                                  <span className={isCorrect ? 'text-green-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                                     {char}
                                   </span>
                                 </span>
@@ -386,11 +512,15 @@ export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZ
                       autoCapitalize="off"
                       autoComplete="off"
                       autoCorrect="off"
-                      className={`absolute inset-0 h-full w-full resize-none appearance-none overflow-hidden border-none bg-transparent p-0 text-transparent caret-transparent shadow-none outline-none ring-0 [-webkit-appearance:none] [-webkit-tap-highlight-color:transparent] [box-shadow:none] focus:border-none focus:shadow-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${typingTextClassName}`}
+                      style={{ outline: 'none', boxShadow: 'none', border: 'none' }}
+                      className={`kf-plain-textarea absolute inset-0 h-full w-full resize-none overflow-hidden bg-transparent p-0 text-transparent caret-transparent [-webkit-tap-highlight-color:transparent] ${typingTextClassName}`}
                       onChange={(event) => handleInputChange(index, event.target.value)}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter') {
                           event.preventDefault()
+                        } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'j') {
+                          event.preventDefault()
+                          onSpeakParagraph?.(index)
                         }
                       }}
                       onSelect={(event) => {
@@ -406,16 +536,14 @@ export default function TypingPracticePanel({ articleId, paragraphs, paragraphsZ
                 </div>
               </div>
 
-              {paragraphsZh?.[index] && (
-                <p className="px-1 text-base leading-8 text-slate-500 dark:text-slate-400">{paragraphsZh[index]}</p>
-              )}
+              {paragraphsZh?.[index] && <p className="px-1 text-sm leading-7 text-zinc-500 dark:text-zinc-400">{paragraphsZh[index]}</p>}
             </div>
           )
         })}
       </div>
 
       {isFinished && (
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+        <div className="rounded-xl border border-emerald-300/70 bg-emerald-50/70 p-4 text-sm font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
           练习完成，耗时 {elapsedSeconds}s，WPM {wpm}，准确率 {accuracy}%。
         </div>
       )}

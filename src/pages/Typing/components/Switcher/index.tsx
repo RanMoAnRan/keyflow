@@ -45,21 +45,25 @@ export default function Switcher({ hideSidebarDuplicatedActions = false }: Switc
   )
 
   return (
-    <div className="flex items-center justify-center gap-2">
-      <Tooltip content="音效设置">
+    <div className="flex items-center justify-center gap-1">
+      <Tooltip content="音效设置" placement="bottom">
         <SoundSwitcher />
       </Tooltip>
 
-      <Tooltip className="h-7 w-7" content="设置单个单词循环">
+      <Tooltip content="设置单个单词循环" placement="bottom">
         <LoopWordSwitcher />
       </Tooltip>
 
-      <Tooltip className="h-7 w-7" content={`开关默写模式（${CTRL} + V）`}>
+      <Tooltip content={`开关默写模式（${CTRL} + V）`} placement="bottom">
         <WordDictationSwitcher />
       </Tooltip>
-      <Tooltip className="h-7 w-7" content={`开关释义显示（${CTRL} + Shift + V）`}>
+      <Tooltip content={`开关释义显示（${CTRL} + Shift + V）`} placement="bottom">
         <button
-          className={`p-[2px] ${state?.isTransVisible ? 'text-indigo-500' : 'text-gray-500'} text-lg focus:outline-none`}
+          className={`flex h-8 w-8 items-center justify-center rounded-lg text-base transition-colors focus:outline-none ${
+            state?.isTransVisible
+              ? 'bg-orange-500/10 text-orange-600 hover:bg-orange-500/20 dark:text-orange-400'
+              : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
+          }`}
           type="button"
           onClick={(e) => {
             changeTransVisibleState()
@@ -67,25 +71,25 @@ export default function Switcher({ hideSidebarDuplicatedActions = false }: Switc
           }}
           aria-label={`开关释义显示（${CTRL} + Shift + V）`}
         >
-          {state?.isTransVisible ? <IconLanguage /> : <IconLanguageOff />}
+          {state?.isTransVisible ? <IconLanguage className="h-4.5 w-4.5" /> : <IconLanguageOff className="h-4.5 w-4.5" />}
         </button>
       </Tooltip>
 
       {!hideSidebarDuplicatedActions && (
-        <Tooltip content="错题本">
+        <Tooltip content="错题本" placement="bottom">
           <ErrorBookButton />
         </Tooltip>
       )}
 
       {!hideSidebarDuplicatedActions && (
-        <Tooltip className="h-7 w-7" content="查看数据统计">
+        <Tooltip content="查看数据统计" placement="bottom">
           <AnalysisButton />
         </Tooltip>
       )}
 
-      <Tooltip className="h-7 w-7" content="开关深色模式">
+      <Tooltip content="开关深色模式" placement="bottom">
         <button
-          className={`p-[2px] text-lg text-indigo-500 focus:outline-none`}
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           type="button"
           onClick={(e) => {
             changeDarkModeState()
@@ -93,14 +97,14 @@ export default function Switcher({ hideSidebarDuplicatedActions = false }: Switc
           }}
           aria-label="开关深色模式"
         >
-          {isOpenDarkMode ? <IconMoon className="icon" /> : <IconSun className="icon" />}
+          {isOpenDarkMode ? <IconMoon className="h-4.5 w-4.5" /> : <IconSun className="h-4.5 w-4.5" />}
         </button>
       </Tooltip>
-      <Tooltip className="h-7 w-7" content="指法图示">
-        <HandPositionIllustration></HandPositionIllustration>
+      <Tooltip content="指法图示" placement="bottom">
+        <HandPositionIllustration />
       </Tooltip>
       {!hideSidebarDuplicatedActions && (
-        <Tooltip content="设置">
+        <Tooltip content="设置" placement="bottom">
           <Setting />
         </Tooltip>
       )}

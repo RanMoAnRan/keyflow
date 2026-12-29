@@ -1,44 +1,73 @@
 import SettingsDialog from '@/components/SettingsDialog'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { isOpenDarkModeAtom } from '@/store'
 import { businessSessionAtom } from '@/store/businessAtom'
-import { getSupabaseClient, isSupabaseConfigured } from '@/utils/supabaseAuth'
+import { getSupabaseClient, isPremiumActive, isSupabaseConfigured } from '@/utils/supabaseAuth'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useAtom } from 'jotai'
 import { type ComponentType, useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import IconBook from '~icons/tabler/book'
 import IconBook2 from '~icons/tabler/book-2'
+import IconBookmark from '~icons/tabler/bookmark'
 import IconBooks from '~icons/tabler/books'
 import IconChartBar from '~icons/tabler/chart-bar'
 import IconCircleX from '~icons/tabler/circle-x'
 import IconCrown from '~icons/tabler/crown'
 import IconHome from '~icons/tabler/home'
 import IconLogin2 from '~icons/tabler/login-2'
+import IconMoon from '~icons/tabler/moon'
+import IconQuote from '~icons/tabler/quote'
+import IconRepeat from '~icons/tabler/repeat'
 import IconSettings from '~icons/tabler/settings'
+import IconSun from '~icons/tabler/sun'
 import IconUser from '~icons/tabler/user'
 
 type NavItem = {
   to: string
   label: string
-  hint: string
   icon: ComponentType<{ className?: string }>
 }
 
-const navItems: NavItem[] = [
-  { to: '/', label: '主页', hint: 'Typing', icon: IconHome },
-  { to: '/gallery', label: '词库', hint: 'Dictionary', icon: IconBooks },
-  { to: '/article', label: '文章', hint: 'Article', icon: IconBook },
-  { to: '/article-gallery', label: '文章库', hint: 'Article Gallery', icon: IconBook2 },
-  { to: '/error-book', label: '错题本', hint: 'Review', icon: IconCircleX },
-  { to: '/analysis', label: '数据统计', hint: 'Analytics', icon: IconChartBar },
-  { to: '/go-premium', label: '会员中心', hint: 'Membership', icon: IconCrown },
-  { to: '/profile', label: '个人资料', hint: 'Profile', icon: IconUser },
+type NavGroup = {
+  label: string
+  items: NavItem[]
+}
+
+const navGroups: NavGroup[] = [
+  {
+    label: '训练',
+    items: [
+      { to: '/', label: '打字练习', icon: IconHome },
+      { to: '/gallery', label: '词库', icon: IconBooks },
+      { to: '/sentence', label: '句子练习', icon: IconQuote },
+      { to: '/article', label: '文章精读', icon: IconBook },
+      { to: '/article-gallery', label: '文章库', icon: IconBook2 },
+    ],
+  },
+  {
+    label: '复盘',
+    items: [
+      { to: '/review', label: '每日复习', icon: IconRepeat },
+      { to: '/error-book', label: '错题本', icon: IconCircleX },
+      { to: '/word-book', label: '生词/熟词本', icon: IconBookmark },
+      { to: '/analysis', label: '数据统计', icon: IconChartBar },
+    ],
+  },
+  {
+    label: '账户',
+    items: [
+      { to: '/go-premium', label: '会员中心', icon: IconCrown },
+      { to: '/profile', label: '个人资料', icon: IconUser },
+    ],
+  },
 ]
 
 export default function DesktopShell() {
   const LAST_ARTICLE_ID_KEY = 'qwerty-learner:last-article-id'
   const { pathname } = useLocation()
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [isOpenDarkMode, setIsOpenDarkMode] = useAtom(isOpenDarkModeAtom)
   const [session, setSession] = useAtom(businessSessionAtom)
   const avatarText = (session?.displayName?.trim()?.[0] || session?.email?.trim()?.[0] || '?').toUpperCase()
 
@@ -63,133 +92,173 @@ export default function DesktopShell() {
   }, [pathname])
 
   return (
-    <div className="relative flex h-screen w-full overflow-hidden bg-[radial-gradient(circle_at_10%_0%,#dbeafe_0,#e0e7ff_38%,#f8fafc_75%)] p-3 text-slate-800 transition-colors dark:bg-[radial-gradient(circle_at_10%_0%,#0b1220_0,#111827_45%,#020617_100%)] dark:text-slate-100">
-      <div className="pointer-events-none absolute -left-20 top-6 h-72 w-72 rounded-full bg-indigo-400/25 blur-3xl dark:bg-indigo-500/20" />
-      <div className="pointer-events-none absolute -bottom-24 right-8 h-80 w-80 rounded-full bg-cyan-300/20 blur-3xl dark:bg-cyan-500/10" />
-
-      <aside className="bg-white/82 relative z-10 flex w-[192px] shrink-0 flex-col rounded-[28px] border border-indigo-100 p-4 text-slate-700 shadow-[0_24px_64px_-44px_rgba(15,23,42,0.6)] backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/70 dark:text-slate-200 dark:shadow-[0_28px_72px_-44px_rgba(2,6,23,0.9)]">
-        <div className="flex justify-center py-2">
-          <p className="truncate text-2xl font-black tracking-[0.08em] text-slate-700 dark:text-slate-300">KeyFlow</p>
+    <div className="flex h-screen w-full overflow-hidden bg-[var(--kf-canvas)] text-[var(--kf-text)] transition-colors duration-200">
+      <aside className="flex w-[220px] shrink-0 flex-col border-r border-[var(--kf-border)] bg-[var(--kf-sidebar)] transition-colors duration-200">
+        {/* Brand Header */}
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--kf-border)] px-4">
+          <NavLink to="/" className="flex items-center gap-2.5 focus:outline-none">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-300 bg-zinc-900 font-mono text-xs font-bold text-white shadow-[0_1px_0_rgba(9,9,11,0.2)] dark:border-zinc-700 dark:bg-zinc-50 dark:text-zinc-950">
+              K
+            </span>
+            <span className="text-[15px] font-bold tracking-tight text-zinc-950 dark:text-zinc-50">KeyFlow</span>
+          </NavLink>
+          <button
+            type="button"
+            onClick={() => setIsOpenDarkMode((prev) => !prev)}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            title={isOpenDarkMode ? '切换浅色模式' : '切换深色模式'}
+            aria-label={isOpenDarkMode ? '切换浅色模式' : '切换深色模式'}
+          >
+            {isOpenDarkMode ? <IconSun className="h-4 w-4" /> : <IconMoon className="h-4 w-4" />}
+          </button>
         </div>
 
-        <nav className="mt-5 flex flex-1 flex-col gap-1.5">
-          {navItems.map((item) => {
-            const Icon = item.icon
-            const to = item.to === '/article' ? articleNavTo : item.to
-            return (
-              <NavLink
-                className={({ isActive }) =>
-                  `group flex items-center gap-2 rounded-xl border px-2.5 py-1.5 transition-all duration-200 ${
-                    isActive
-                      ? 'dark:border-indigo-400/35 border-indigo-200 bg-indigo-100 text-indigo-700 shadow-[0_12px_24px_-16px_rgba(99,102,241,0.65)] dark:bg-indigo-500/20 dark:text-indigo-200 dark:shadow-[0_16px_28px_-20px_rgba(79,70,229,0.9)]'
-                      : 'border-transparent text-slate-600 hover:border-indigo-100 hover:bg-indigo-50 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/80'
-                  }`
-                }
-                end={to === '/'}
-                key={item.to}
-                to={to}
-              >
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors group-hover:bg-indigo-100 group-hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-indigo-500/30 dark:group-hover:text-indigo-200">
-                  <Icon className="h-4 w-4" />
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-semibold">{item.label}</span>
-                  <span className="text-[11px] leading-4 text-slate-500 dark:text-slate-400">{item.hint}</span>
-                </span>
-              </NavLink>
-            )
-          })}
-          <button
-            className={`group flex items-center gap-2.5 rounded-2xl border px-2.5 py-2.5 text-left transition-all duration-200 ${
-              isSettingsOpen
-                ? 'dark:border-indigo-400/35 border-indigo-200 bg-indigo-100 text-indigo-700 shadow-[0_12px_24px_-16px_rgba(99,102,241,0.65)] dark:bg-indigo-500/20 dark:text-indigo-200 dark:shadow-[0_16px_28px_-20px_rgba(79,70,229,0.9)]'
-                : 'border-transparent text-slate-600 hover:border-indigo-100 hover:bg-indigo-50 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/80'
-            }`}
-            type="button"
-            onClick={() => setIsSettingsOpen(true)}
-            aria-label="打开设置对话框"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-colors group-hover:bg-indigo-100 group-hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-indigo-500/30 dark:group-hover:text-indigo-200">
-              <IconSettings className="h-4 w-4" />
-            </span>
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-semibold">设置</span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Settings</span>
-            </span>
-          </button>
+        {/* Navigation Groups */}
+        <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
+          {navGroups.map((group) => (
+            <div key={group.label} className="flex flex-col gap-0.5">
+              <div className="mb-1 px-2.5 text-[11px] font-medium tracking-wider text-zinc-500 dark:text-zinc-400">{group.label}</div>
+              {group.items.map((item) => {
+                const Icon = item.icon
+                const to = item.to === '/article' ? articleNavTo : item.to
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={to}
+                    end={to === '/'}
+                    className={({ isActive }) =>
+                      `group relative flex h-9 items-center gap-2.5 rounded-lg border px-2.5 text-[13px] font-medium transition-all duration-150 ${
+                        isActive
+                          ? 'border-zinc-200/90 bg-white text-zinc-950 shadow-[0_1px_2px_rgba(9,9,11,0.04)] dark:border-zinc-700/80 dark:bg-zinc-800/90 dark:text-zinc-50'
+                          : 'border-transparent text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-100'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && (
+                          <span
+                            aria-hidden
+                            className="absolute bottom-2 left-0 top-2 w-[2.5px] rounded-full bg-orange-600 dark:bg-orange-500"
+                          />
+                        )}
+                        <Icon
+                          className={`h-4 w-4 shrink-0 transition-colors ${
+                            isActive
+                              ? 'text-orange-600 dark:text-orange-400'
+                              : 'text-zinc-400 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </>
+                    )}
+                  </NavLink>
+                )
+              })}
+            </div>
+          ))}
+
+          <div className="mt-auto pt-2">
+            <button
+              type="button"
+              onClick={() => setIsSettingsOpen(true)}
+              aria-label="打开设置对话框"
+              className={`group relative flex h-9 w-full items-center gap-2.5 rounded-lg border px-2.5 text-left text-[13px] font-medium transition-all duration-150 ${
+                isSettingsOpen
+                  ? 'border-zinc-200/90 bg-white text-zinc-950 shadow-[0_1px_2px_rgba(9,9,11,0.04)] dark:border-zinc-700/80 dark:bg-zinc-800/90 dark:text-zinc-50'
+                  : 'border-transparent text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-100'
+              }`}
+            >
+              <IconSettings
+                className={`h-4 w-4 shrink-0 transition-colors ${
+                  isSettingsOpen
+                    ? 'text-orange-600 dark:text-orange-400'
+                    : 'text-zinc-400 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200'
+                }`}
+              />
+              <span className="truncate">偏好设置</span>
+            </button>
+          </div>
         </nav>
 
-        {session ? (
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger asChild>
-              <button
-                type="button"
-                className="bg-white/85 mt-3 flex w-full items-center gap-2 rounded-xl border border-slate-200/80 px-2.5 py-2 text-left transition-colors hover:border-slate-300 hover:bg-white dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-slate-600 dark:hover:bg-slate-900"
-              >
-                <Avatar className="h-8 w-8">
-                  <AvatarFallback className="bg-slate-700 text-xs font-semibold text-white dark:bg-slate-200 dark:text-slate-900">
-                    {avatarText}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">{session.displayName}</p>
-                  <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{session.email}</p>
-                </div>
-              </button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content
-                sideOffset={8}
-                align="start"
-                className="z-50 min-w-[156px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
-              >
-                <DropdownMenu.Item asChild>
-                  <NavLink
-                    to="/profile"
-                    className="block cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 outline-none transition-colors hover:bg-slate-100 focus:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:bg-slate-800"
-                  >
-                    个人资料
-                  </NavLink>
-                </DropdownMenu.Item>
-                <DropdownMenu.Item asChild>
-                  <NavLink
-                    to="/go-premium"
-                    className="block cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 outline-none transition-colors hover:bg-slate-100 focus:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:bg-slate-800"
-                  >
-                    会员中心
-                  </NavLink>
-                </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  className="dark:hover:bg-rose-500/15 dark:focus:bg-rose-500/15 cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-rose-600 outline-none transition-colors hover:bg-rose-50 focus:bg-rose-50 dark:text-rose-300"
-                  onClick={onLogout}
+        {/* Bottom Account Footer */}
+        <div className="border-t border-[var(--kf-border)] p-3">
+          {session ? (
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2.5 rounded-lg border border-zinc-200/80 bg-white px-2.5 py-2 text-left transition-colors hover:border-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
                 >
-                  退出登录
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
-        ) : (
-          <NavLink
-            to="/login"
-            className="bg-white/85 mt-3 flex w-full items-center gap-2 rounded-xl border border-slate-200/80 px-2.5 py-2 text-left transition-colors hover:border-slate-300 hover:bg-white dark:border-slate-700 dark:bg-slate-900/80 dark:hover:border-slate-600 dark:hover:bg-slate-900"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-              <IconLogin2 className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-700 dark:text-slate-200">登录账号</p>
-              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">Sign In</p>
-            </div>
-          </NavLink>
-        )}
+                  <Avatar className="h-7 w-7 shrink-0">
+                    <AvatarFallback className="bg-zinc-900 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950">
+                      {avatarText}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">{session.displayName}</p>
+                      {isPremiumActive(session.premiumExpiresAt) && (
+                        <span className="shrink-0 rounded bg-orange-600/10 px-1 py-px font-mono text-[9px] font-bold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
+                          PRO
+                        </span>
+                      )}
+                    </div>
+                    <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">{session.email}</p>
+                  </div>
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  sideOffset={8}
+                  align="start"
+                  className="z-50 min-w-[180px] rounded-xl border border-zinc-200 bg-white p-1 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                  <DropdownMenu.Item asChild>
+                    <NavLink
+                      to="/profile"
+                      className="block cursor-pointer rounded-lg px-2.5 py-1.5 text-sm text-zinc-700 outline-none transition-colors hover:bg-zinc-100 focus:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:bg-zinc-800"
+                    >
+                      个人资料
+                    </NavLink>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item asChild>
+                    <NavLink
+                      to="/go-premium"
+                      className="block cursor-pointer rounded-lg px-2.5 py-1.5 text-sm text-zinc-700 outline-none transition-colors hover:bg-zinc-100 focus:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:focus:bg-zinc-800"
+                    >
+                      会员中心
+                    </NavLink>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Separator className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
+                  <DropdownMenu.Item
+                    className="cursor-pointer rounded-lg px-2.5 py-1.5 text-sm font-medium text-rose-600 outline-none transition-colors hover:bg-rose-50 focus:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10 dark:focus:bg-rose-500/10"
+                    onClick={onLogout}
+                  >
+                    退出登录
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+          ) : (
+            <NavLink
+              to="/login"
+              className="flex w-full items-center gap-2.5 rounded-lg border border-zinc-200/80 bg-white px-2.5 py-2 text-left transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                <IconLogin2 className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">登录账号</p>
+                <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">同步会员与资料</p>
+              </div>
+            </NavLink>
+          )}
+        </div>
       </aside>
 
-      <main className="bg-white/78 dark:bg-slate-900/65 relative z-10 ml-3 min-w-0 flex-1 overflow-hidden rounded-[28px] border border-white/70 shadow-[0_35px_90px_-55px_rgba(15,23,42,0.85)] backdrop-blur-xl dark:border-slate-700/60 dark:shadow-[0_35px_90px_-55px_rgba(2,6,23,1)]">
-        <div className="h-full w-full overflow-hidden p-4">
-          <div className="h-full overflow-hidden rounded-[24px] border border-slate-200/70 bg-gradient-to-br from-white via-white to-indigo-50/70 dark:border-slate-700/60 dark:bg-gradient-to-br dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/70">
-            <Outlet />
-          </div>
-        </div>
+      <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--kf-surface)] transition-colors duration-200">
+        <Outlet />
       </main>
 
       <SettingsDialog isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />

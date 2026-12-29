@@ -20,15 +20,18 @@ export default function HandPositionIllustration() {
       <button
         type="button"
         onClick={openModal}
-        className={`flex items-center justify-center rounded p-[2px] text-lg text-indigo-500 outline-none transition-colors duration-300 ease-in-out hover:bg-indigo-400 hover:text-white  ${
-          isOpen && 'bg-indigo-500 text-white'
+        aria-label="推荐打字指法图示"
+        className={`flex h-8 w-8 items-center justify-center rounded-lg outline-none transition-colors ${
+          isOpen
+            ? 'bg-zinc-200/80 text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50'
+            : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
         }`}
       >
-        <IconKeyboard className="icon"></IconKeyboard>
+        <IconKeyboard className="h-4.5 w-4.5" />
       </button>
 
       <Transition appear show={isOpen} as={Fragment}>
-        <Dialog as="div" className="relative z-10" onClose={closeModal}>
+        <Dialog as="div" className="relative z-50" onClose={closeModal}>
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-300"
@@ -38,7 +41,7 @@ export default function HandPositionIllustration() {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <div className="fixed inset-0 bg-black bg-opacity-25" />
+            <div className="fixed inset-0 bg-zinc-950/50 backdrop-blur-[2px]" />
           </Transition.Child>
 
           <div className="fixed inset-0 overflow-y-auto">
@@ -52,15 +55,20 @@ export default function HandPositionIllustration() {
                 leaveFrom="opacity-100 scale-100"
                 leaveTo="opacity-0 scale-95"
               >
-                <Dialog.Panel className="w-200  transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all dark:bg-gray-800">
-                  <button type="button" onClick={() => setIsOpen(false)} title="关闭对话框">
-                    <IconX className="absolute right-7 top-5 cursor-pointer text-gray-400" />
+                <Dialog.Panel className="relative w-200 max-w-[90vw] transform overflow-hidden rounded-xl border border-zinc-200 bg-white p-6 text-left align-middle shadow-2xl transition-all dark:border-zinc-800 dark:bg-zinc-950">
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    title="关闭对话框"
+                    className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                  >
+                    <IconX className="h-4 w-4" />
                   </button>
-                  <Dialog.Title as="h3" className="text-center text-xl font-medium leading-6 text-gray-800 dark:text-gray-200">
+                  <Dialog.Title as="h3" className="text-center text-base font-semibold leading-6 text-zinc-900 dark:text-zinc-100">
                     推荐打字指法图示
                   </Dialog.Title>
-                  <div className="mt-8">
-                    <img className="block " src={standTypingHandPosition} alt="" />
+                  <div className="mt-5 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+                    <img className="block w-full" src={standTypingHandPosition} alt="推荐打字指法图示" />
                   </div>
                 </Dialog.Panel>
               </Transition.Child>

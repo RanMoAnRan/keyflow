@@ -1,0 +1,1170 @@
+[
+  {
+    "name": "city",
+    "trans": [
+      "n. 城市"
+    ],
+    "usphone": "ˈsɪti",
+    "ukphone": "ˈsɪti"
+  },
+  {
+    "name": "building",
+    "trans": [
+      "n. 建筑物；楼房"
+    ],
+    "usphone": "ˈbɪldɪŋ",
+    "ukphone": "ˈbɪldɪŋ"
+  },
+  {
+    "name": "flat",
+    "trans": [
+      "n. 公寓；adj. 平的"
+    ],
+    "usphone": "flæt",
+    "ukphone": "flæt"
+  },
+  {
+    "name": "street",
+    "trans": [
+      "n. 街道；大街"
+    ],
+    "usphone": "striːt",
+    "ukphone": "striːt"
+  },
+  {
+    "name": "country",
+    "trans": [
+      "n. 国家；乡村"
+    ],
+    "usphone": "ˈkʌntri",
+    "ukphone": "ˈkʌntri"
+  },
+  {
+    "name": "farm",
+    "trans": [
+      "n. 农场"
+    ],
+    "usphone": "fɑːrm",
+    "ukphone": "fɑːm"
+  },
+  {
+    "name": "house",
+    "trans": [
+      "n. 房子；房屋"
+    ],
+    "usphone": "haʊs",
+    "ukphone": "haʊs"
+  },
+  {
+    "name": "people",
+    "trans": [
+      "n. 人；人们"
+    ],
+    "usphone": "ˈpiːpl",
+    "ukphone": "ˈpiːpl"
+  },
+  {
+    "name": "live",
+    "trans": [
+      "v. 居住；生活"
+    ],
+    "usphone": "lɪv",
+    "ukphone": "lɪv"
+  },
+  {
+    "name": "many",
+    "trans": [
+      "adj. 许多"
+    ],
+    "usphone": "ˈmeni",
+    "ukphone": "ˈmeni"
+  },
+  {
+    "name": "place",
+    "trans": [
+      "n. 地方；场所"
+    ],
+    "usphone": "pleɪs",
+    "ukphone": "pleɪs"
+  },
+  {
+    "name": "quiet",
+    "trans": [
+      "adj. 安静的"
+    ],
+    "usphone": "ˈkwaɪət",
+    "ukphone": "ˈkwaɪət"
+  },
+  {
+    "name": "all kinds of",
+    "trans": [
+      "各种各样的"
+    ],
+    "usphone": "ɔːl kaɪndz əv",
+    "ukphone": "ɔːl kaɪndz əv"
+  },
+  {
+    "name": "a lot of",
+    "trans": [
+      "许多；大量"
+    ],
+    "usphone": "ə lɑːt əv",
+    "ukphone": "ə lɒt əv"
+  },
+  {
+    "name": "eagle",
+    "trans": [
+      "n. 老鹰"
+    ],
+    "usphone": "ˈiːɡl",
+    "ukphone": "ˈiːɡl"
+  },
+  {
+    "name": "owl",
+    "trans": [
+      "n. 猫头鹰"
+    ],
+    "usphone": "aʊl",
+    "ukphone": "aʊl"
+  },
+  {
+    "name": "honeybee",
+    "trans": [
+      "n. 蜜蜂"
+    ],
+    "usphone": "ˈhʌnibiː",
+    "ukphone": "ˈhʌnibiː"
+  },
+  {
+    "name": "nest",
+    "trans": [
+      "n. 鸟巢；巢穴"
+    ],
+    "usphone": "nest",
+    "ukphone": "nest"
+  },
+  {
+    "name": "their",
+    "trans": [
+      "pron. 他们的；她们的；它们的"
+    ],
+    "usphone": "ðer",
+    "ukphone": "ðeə(r)"
+  },
+  {
+    "name": "tree hole",
+    "trans": [
+      "树洞"
+    ],
+    "usphone": "triː hoʊl",
+    "ukphone": "triː həʊl"
+  },
+  {
+    "name": "safe",
+    "trans": [
+      "adj. 安全的"
+    ],
+    "usphone": "seɪf",
+    "ukphone": "seɪf"
+  },
+  {
+    "name": "there",
+    "trans": [
+      "adv. 那里；到那里；（与 be 动词连用）有"
+    ],
+    "usphone": "ðer",
+    "ukphone": "ðeə(r)"
+  },
+  {
+    "name": "snake",
+    "trans": [
+      "n. 蛇"
+    ],
+    "usphone": "sneɪk",
+    "ukphone": "sneɪk"
+  },
+  {
+    "name": "hive",
+    "trans": [
+      "n. 蜂巢；蜂箱"
+    ],
+    "usphone": "haɪv",
+    "ukphone": "haɪv"
+  },
+  {
+    "name": "under",
+    "trans": [
+      "prep. 在……下面"
+    ],
+    "usphone": "ˈʌndər",
+    "ukphone": "ˈʌndə(r)"
+  },
+  {
+    "name": "at night",
+    "trans": [
+      "在晚上"
+    ],
+    "usphone": "æt naɪt",
+    "ukphone": "æt naɪt"
+  },
+  {
+    "name": "make honey",
+    "trans": [
+      "酿蜜"
+    ],
+    "usphone": "meɪk ˈhʌni",
+    "ukphone": "meɪk ˈhʌni"
+  },
+  {
+    "name": "plus",
+    "trans": [
+      "prep. 加；n. 加号"
+    ],
+    "usphone": "plʌs",
+    "ukphone": "plʌs"
+  },
+  {
+    "name": "equal",
+    "trans": [
+      "vt. 等于"
+    ],
+    "usphone": "ˈiːkwəl",
+    "ukphone": "ˈiːkwəl"
+  },
+  {
+    "name": "answer",
+    "trans": [
+      "v. 回答；n. 答案"
+    ],
+    "usphone": "ˈænsər",
+    "ukphone": "ˈɑːnsə(r)"
+  },
+  {
+    "name": "minus",
+    "trans": [
+      "prep. 减；n. 减号"
+    ],
+    "usphone": "ˈmaɪnəs",
+    "ukphone": "ˈmaɪnəs"
+  },
+  {
+    "name": "odd numbers",
+    "trans": [
+      "奇数"
+    ],
+    "usphone": "ɑːd ˈnʌmbərz",
+    "ukphone": "ɒd ˈnʌmbəz"
+  },
+  {
+    "name": "even numbers",
+    "trans": [
+      "偶数"
+    ],
+    "usphone": "ˈiːvn ˈnʌmbərz",
+    "ukphone": "ˈiːv(ə)n ˈnʌmbəz"
+  },
+  {
+    "name": "use",
+    "trans": [
+      "v. 使用；利用"
+    ],
+    "usphone": "juːz",
+    "ukphone": "juːz"
+  },
+  {
+    "name": "help",
+    "trans": [
+      "n. & v. 帮助；int. 救命"
+    ],
+    "usphone": "help",
+    "ukphone": "help"
+  },
+  {
+    "name": "count",
+    "trans": [
+      "v. 数数"
+    ],
+    "usphone": "kaʊnt",
+    "ukphone": "kaʊnt"
+  },
+  {
+    "name": "thing",
+    "trans": [
+      "n. 东西；事情"
+    ],
+    "usphone": "θɪŋ",
+    "ukphone": "θɪŋ"
+  },
+  {
+    "name": "say",
+    "trans": [
+      "v. 说；讲"
+    ],
+    "usphone": "seɪ",
+    "ukphone": "seɪ"
+  },
+  {
+    "name": "every day",
+    "trans": [
+      "每天"
+    ],
+    "usphone": "ˈevri deɪ",
+    "ukphone": "ˈevri deɪ"
+  },
+  {
+    "name": "how many",
+    "trans": [
+      "多少（问数量）"
+    ],
+    "usphone": "haʊ ˈmeni",
+    "ukphone": "haʊ ˈmeni"
+  },
+  {
+    "name": "supermarket",
+    "trans": [
+      "n. 超市"
+    ],
+    "usphone": "ˈsuːpərmɑːrkɪt",
+    "ukphone": "ˈsuːpəmɑːkɪt"
+  },
+  {
+    "name": "a bag of rice",
+    "trans": [
+      "一袋米"
+    ],
+    "usphone": "ə bæɡ əv raɪs",
+    "ukphone": "ə bæɡ əv raɪs"
+  },
+  {
+    "name": "a box of eggs",
+    "trans": [
+      "一盒鸡蛋"
+    ],
+    "usphone": "ə bɑːks əv eɡz",
+    "ukphone": "ə bɒks əv eɡz"
+  },
+  {
+    "name": "a bottle of juice",
+    "trans": [
+      "一瓶果汁"
+    ],
+    "usphone": "ə ˈbɑːtl əv dʒuːs",
+    "ukphone": "ə ˈbɒt(ə)l əv dʒuːs"
+  },
+  {
+    "name": "buy",
+    "trans": [
+      "v. 购买"
+    ],
+    "usphone": "baɪ",
+    "ukphone": "baɪ"
+  },
+  {
+    "name": "sell",
+    "trans": [
+      "v. 卖；出售"
+    ],
+    "usphone": "sel",
+    "ukphone": "sel"
+  },
+  {
+    "name": "need",
+    "trans": [
+      "n. & v. 需要"
+    ],
+    "usphone": "niːd",
+    "ukphone": "niːd"
+  },
+  {
+    "name": "shopping list",
+    "trans": [
+      "购物清单"
+    ],
+    "usphone": "ˈʃɑːpɪŋ lɪst",
+    "ukphone": "ˈʃɒpɪŋ lɪst"
+  },
+  {
+    "name": "each",
+    "trans": [
+      "adj. & pron. 每个；各自"
+    ],
+    "usphone": "iːtʃ",
+    "ukphone": "iːtʃ"
+  },
+  {
+    "name": "team",
+    "trans": [
+      "n. 队；小组"
+    ],
+    "usphone": "tiːm",
+    "ukphone": "tiːm"
+  },
+  {
+    "name": "faster",
+    "trans": [
+      "adj. 更快的；adv. 更快地"
+    ],
+    "usphone": "ˈfæstər",
+    "ukphone": "ˈfɑːstə(r)"
+  },
+  {
+    "name": "candy",
+    "trans": [
+      "n. 糖果"
+    ],
+    "usphone": "ˈkændi",
+    "ukphone": "ˈkændi"
+  },
+  {
+    "name": "bread",
+    "trans": [
+      "n. 面包"
+    ],
+    "usphone": "bred",
+    "ukphone": "bred"
+  },
+  {
+    "name": "win",
+    "trans": [
+      "vi. 赢；获胜"
+    ],
+    "usphone": "wɪn",
+    "ukphone": "wɪn"
+  },
+  {
+    "name": "still",
+    "trans": [
+      "adv. 还；仍然"
+    ],
+    "usphone": "stɪl",
+    "ukphone": "stɪl"
+  },
+  {
+    "name": "share",
+    "trans": [
+      "v. 分享；共用"
+    ],
+    "usphone": "ʃer",
+    "ukphone": "ʃeə(r)"
+  },
+  {
+    "name": "water",
+    "trans": [
+      "n. 水；vt. 给……浇水"
+    ],
+    "usphone": "ˈwɔːtər",
+    "ukphone": "ˈwɔːtə(r)"
+  },
+  {
+    "name": "how much",
+    "trans": [
+      "多少钱；多少"
+    ],
+    "usphone": "haʊ mʌtʃ",
+    "ukphone": "haʊ mʌtʃ"
+  },
+  {
+    "name": "a bar of chocolate",
+    "trans": [
+      "一块巧克力"
+    ],
+    "usphone": "ə bɑːr əv ˈtʃɔːklət",
+    "ukphone": "ə bɑː(r) əv ˈtʃɒklət"
+  },
+  {
+    "name": "Here they are",
+    "trans": [
+      "它们在这儿；给你"
+    ],
+    "usphone": "hɪr ðeɪ ɑːr",
+    "ukphone": "hɪə ðeɪ ɑː(r)"
+  },
+  {
+    "name": "All right",
+    "trans": [
+      "好的；行"
+    ],
+    "usphone": "ɔːl raɪt",
+    "ukphone": "ɔːl raɪt"
+  },
+  {
+    "name": "What would you like",
+    "trans": [
+      "你想要什么？"
+    ],
+    "usphone": "wʌt wʊd juː laɪk",
+    "ukphone": "wɒt wʊd juː laɪk"
+  },
+  {
+    "name": "spring",
+    "trans": [
+      "n. 春天；春季"
+    ],
+    "usphone": "sprɪŋ",
+    "ukphone": "sprɪŋ"
+  },
+  {
+    "name": "warm",
+    "trans": [
+      "adj. 温暖的；v. 使暖和"
+    ],
+    "usphone": "wɔːrm",
+    "ukphone": "wɔːm"
+  },
+  {
+    "name": "summer",
+    "trans": [
+      "n. 夏天；夏季"
+    ],
+    "usphone": "ˈsʌmər",
+    "ukphone": "ˈsʌmə(r)"
+  },
+  {
+    "name": "hot",
+    "trans": [
+      "adj. 热的"
+    ],
+    "usphone": "hɑːt",
+    "ukphone": "hɒt"
+  },
+  {
+    "name": "autumn",
+    "trans": [
+      "n. 秋天；秋季"
+    ],
+    "usphone": "ˈɔːtəm",
+    "ukphone": "ˈɔːtəm"
+  },
+  {
+    "name": "cool",
+    "trans": [
+      "adj. 凉爽的；很酷的"
+    ],
+    "usphone": "kuːl",
+    "ukphone": "kuːl"
+  },
+  {
+    "name": "winter",
+    "trans": [
+      "n. 冬天；冬季"
+    ],
+    "usphone": "ˈwɪntər",
+    "ukphone": "ˈwɪntə(r)"
+  },
+  {
+    "name": "cold",
+    "trans": [
+      "adj. 冷的；寒冷的"
+    ],
+    "usphone": "koʊld",
+    "ukphone": "kəʊld"
+  },
+  {
+    "name": "parent",
+    "trans": [
+      "n. 父亲；母亲；家长"
+    ],
+    "usphone": "ˈperənt",
+    "ukphone": "ˈpeərənt"
+  },
+  {
+    "name": "season",
+    "trans": [
+      "n. 季节"
+    ],
+    "usphone": "ˈsiːzn",
+    "ukphone": "ˈsiːzn"
+  },
+  {
+    "name": "year",
+    "trans": [
+      "n. 年；年级；（多少）岁"
+    ],
+    "usphone": "jɪr",
+    "ukphone": "jɪə(r)"
+  },
+  {
+    "name": "grow",
+    "trans": [
+      "v. 生长；长大；种植"
+    ],
+    "usphone": "ɡroʊ",
+    "ukphone": "ɡrəʊ"
+  },
+  {
+    "name": "get",
+    "trans": [
+      "v. 得到；去取；变得"
+    ],
+    "usphone": "ɡet",
+    "ukphone": "ɡet"
+  },
+  {
+    "name": "usually",
+    "trans": [
+      "adv. 通常"
+    ],
+    "usphone": "ˈjuːʒuəli",
+    "ukphone": "ˈjuːʒuəli"
+  },
+  {
+    "name": "after",
+    "trans": [
+      "prep. 在……之后"
+    ],
+    "usphone": "ˈæftər",
+    "ukphone": "ˈɑːftə(r)"
+  },
+  {
+    "name": "fall",
+    "trans": [
+      "v. 落下；跌倒"
+    ],
+    "usphone": "fɔːl",
+    "ukphone": "fɔːl"
+  },
+  {
+    "name": "turn",
+    "trans": [
+      "v. 转动；转身；变成"
+    ],
+    "usphone": "tɜːrn",
+    "ukphone": "tɜːn"
+  },
+  {
+    "name": "often",
+    "trans": [
+      "adv. 经常；常常"
+    ],
+    "usphone": "ˈɔːfn",
+    "ukphone": "ˈɒfn"
+  },
+  {
+    "name": "snow",
+    "trans": [
+      "n. 雪；v. 下雪"
+    ],
+    "usphone": "snoʊ",
+    "ukphone": "snəʊ"
+  },
+  {
+    "name": "then",
+    "trans": [
+      "adv. 然后；那么；那时"
+    ],
+    "usphone": "ðen",
+    "ukphone": "ðen"
+  },
+  {
+    "name": "begin",
+    "trans": [
+      "v. 开始"
+    ],
+    "usphone": "bɪˈɡɪn",
+    "ukphone": "bɪˈɡɪn"
+  },
+  {
+    "name": "flower",
+    "trans": [
+      "n. 花"
+    ],
+    "usphone": "ˈflaʊər",
+    "ukphone": "ˈflaʊə(r)"
+  },
+  {
+    "name": "fruit",
+    "trans": [
+      "n. 水果；果实"
+    ],
+    "usphone": "fruːt",
+    "ukphone": "fruːt"
+  },
+  {
+    "name": "leaf",
+    "trans": [
+      "n. 叶子（复数 leaves）"
+    ],
+    "usphone": "liːf",
+    "ukphone": "liːf"
+  },
+  {
+    "name": "soil",
+    "trans": [
+      "n. 土壤"
+    ],
+    "usphone": "sɔɪl",
+    "ukphone": "sɔɪl"
+  },
+  {
+    "name": "sunflower",
+    "trans": [
+      "n. 向日葵"
+    ],
+    "usphone": "ˈsʌnflaʊər",
+    "ukphone": "ˈsʌnflaʊə(r)"
+  },
+  {
+    "name": "seed",
+    "trans": [
+      "n. 种子"
+    ],
+    "usphone": "siːd",
+    "ukphone": "siːd"
+  },
+  {
+    "name": "put",
+    "trans": [
+      "vt. 放；安置"
+    ],
+    "usphone": "pʊt",
+    "ukphone": "pʊt"
+  },
+  {
+    "name": "plant",
+    "trans": [
+      "n. 植物；v. 种植"
+    ],
+    "usphone": "plænt",
+    "ukphone": "plɑːnt"
+  },
+  {
+    "name": "root",
+    "trans": [
+      "n. 根"
+    ],
+    "usphone": "ruːt",
+    "ukphone": "ruːt"
+  },
+  {
+    "name": "tall",
+    "trans": [
+      "adj. 高的"
+    ],
+    "usphone": "tɔːl",
+    "ukphone": "tɔːl"
+  },
+  {
+    "name": "round",
+    "trans": [
+      "adj. 圆的；圆形的；adv. 循环地"
+    ],
+    "usphone": "raʊnd",
+    "ukphone": "raʊnd"
+  },
+  {
+    "name": "oil",
+    "trans": [
+      "n. 油；食用油"
+    ],
+    "usphone": "ɔɪl",
+    "ukphone": "ɔɪl"
+  },
+  {
+    "name": "amazing",
+    "trans": [
+      "adj. 令人惊奇的；了不起的"
+    ],
+    "usphone": "əˈmeɪzɪŋ",
+    "ukphone": "əˈmeɪzɪŋ"
+  },
+  {
+    "name": "green light",
+    "trans": [
+      "绿灯"
+    ],
+    "usphone": "ɡriːn laɪt",
+    "ukphone": "ɡriːn laɪt"
+  },
+  {
+    "name": "red light",
+    "trans": [
+      "红灯"
+    ],
+    "usphone": "red laɪt",
+    "ukphone": "red laɪt"
+  },
+  {
+    "name": "wait",
+    "trans": [
+      "v. 等待；等候"
+    ],
+    "usphone": "weɪt",
+    "ukphone": "weɪt"
+  },
+  {
+    "name": "cross",
+    "trans": [
+      "v. 穿过；横穿"
+    ],
+    "usphone": "krɔːs",
+    "ukphone": "krɒs"
+  },
+  {
+    "name": "Mr",
+    "trans": [
+      "n. 先生"
+    ],
+    "usphone": "ˈmɪstər",
+    "ukphone": "ˈmɪstə(r)"
+  },
+  {
+    "name": "way",
+    "trans": [
+      "n. 路线；路；方式"
+    ],
+    "usphone": "weɪ",
+    "ukphone": "weɪ"
+  },
+  {
+    "name": "road",
+    "trans": [
+      "n. 路；马路"
+    ],
+    "usphone": "roʊd",
+    "ukphone": "rəʊd"
+  },
+  {
+    "name": "should",
+    "trans": [
+      "v. 应该；应当"
+    ],
+    "usphone": "ʃʊd",
+    "ukphone": "ʃʊd"
+  },
+  {
+    "name": "first",
+    "trans": [
+      "num. 第一；adv. 首先"
+    ],
+    "usphone": "fɜːrst",
+    "ukphone": "fɜːst"
+  },
+  {
+    "name": "left",
+    "trans": [
+      "n. 左边；adj. 左边的；adv. 向左"
+    ],
+    "usphone": "left",
+    "ukphone": "left"
+  },
+  {
+    "name": "car",
+    "trans": [
+      "n. 小汽车；轿车"
+    ],
+    "usphone": "kɑːr",
+    "ukphone": "kɑː(r)"
+  },
+  {
+    "name": "right",
+    "trans": [
+      "adj. 正确的；n. 右边；adj. 右边的；adv. 向右"
+    ],
+    "usphone": "raɪt",
+    "ukphone": "raɪt"
+  },
+  {
+    "name": "skate",
+    "trans": [
+      "vi. 滑冰；滑（滑板）；轮滑"
+    ],
+    "usphone": "skeɪt",
+    "ukphone": "skeɪt"
+  },
+  {
+    "name": "sorry",
+    "trans": [
+      "int. 对不起；adj. 抱歉的"
+    ],
+    "usphone": "ˈsɑːri",
+    "ukphone": "ˈsɒri"
+  },
+  {
+    "name": "kid",
+    "trans": [
+      "n. 小孩"
+    ],
+    "usphone": "kɪd",
+    "ukphone": "kɪd"
+  },
+  {
+    "name": "late",
+    "trans": [
+      "adj. 迟到的；晚的"
+    ],
+    "usphone": "leɪt",
+    "ukphone": "leɪt"
+  },
+  {
+    "name": "Good job",
+    "trans": [
+      "做得好；干得好"
+    ],
+    "usphone": "ɡʊd dʒɑːb",
+    "ukphone": "ɡʊd dʒɒb"
+  },
+  {
+    "name": "hurry up",
+    "trans": [
+      "快点；赶快"
+    ],
+    "usphone": "ˈhɜːri ʌp",
+    "ukphone": "ˈhʌri ʌp"
+  },
+  {
+    "name": "go shopping",
+    "trans": [
+      "去购物"
+    ],
+    "usphone": "ɡoʊ ˈʃɑːpɪŋ",
+    "ukphone": "ɡəʊ ˈʃɒpɪŋ"
+  },
+  {
+    "name": "go for a walk",
+    "trans": [
+      "去散步"
+    ],
+    "usphone": "ɡoʊ fɔːr ə wɔːk",
+    "ukphone": "ɡəʊ fɔː(r) ə wɔːk"
+  },
+  {
+    "name": "use the internet",
+    "trans": [
+      "上网；使用互联网"
+    ],
+    "usphone": "juːz ði ˈɪntərnet",
+    "ukphone": "juːz ði ˈɪntənet"
+  },
+  {
+    "name": "do exercise",
+    "trans": [
+      "锻炼；做运动"
+    ],
+    "usphone": "duː ˈeksərsaɪz",
+    "ukphone": "duː ˈeksəsaɪz"
+  },
+  {
+    "name": "do housework",
+    "trans": [
+      "做家务"
+    ],
+    "usphone": "duː ˈhaʊswɜːrk",
+    "ukphone": "duː ˈhaʊswɜːk"
+  },
+  {
+    "name": "do gardening",
+    "trans": [
+      "做园艺；侍弄花草"
+    ],
+    "usphone": "duː ˈɡɑːrdnɪŋ",
+    "ukphone": "duː ˈɡɑːd(ə)nɪŋ"
+  },
+  {
+    "name": "grandparent",
+    "trans": [
+      "n. 祖父；祖母；外祖父；外祖母"
+    ],
+    "usphone": "ˈɡrænperənt",
+    "ukphone": "ˈɡrænpeərənt"
+  },
+  {
+    "name": "week",
+    "trans": [
+      "n. 星期；周"
+    ],
+    "usphone": "wiːk",
+    "ukphone": "wiːk"
+  },
+  {
+    "name": "work",
+    "trans": [
+      "n. 工作；作品"
+    ],
+    "usphone": "wɜːrk",
+    "ukphone": "wɜːk"
+  },
+  {
+    "name": "always",
+    "trans": [
+      "adv. 总是；一直"
+    ],
+    "usphone": "ˈɔːlweɪz",
+    "ukphone": "ˈɔːlweɪz"
+  },
+  {
+    "name": "vlog",
+    "trans": [
+      "n. 视频博客；视频日志"
+    ],
+    "usphone": "vlɑːɡ",
+    "ukphone": "vlɒɡ"
+  },
+  {
+    "name": "watch",
+    "trans": [
+      "v. 看；观看；观察；照看；n. 手表"
+    ],
+    "usphone": "wɑːtʃ",
+    "ukphone": "wɒtʃ"
+  },
+  {
+    "name": "do tai chi",
+    "trans": [
+      "打太极拳"
+    ],
+    "usphone": "duː taɪ tʃiː",
+    "ukphone": "duː taɪ tʃiː"
+  },
+  {
+    "name": "tidy up",
+    "trans": [
+      "收拾；整理"
+    ],
+    "usphone": "ˈtaɪdi ʌp",
+    "ukphone": "ˈtaɪdi ʌp"
+  },
+  {
+    "name": "Shenzhen",
+    "trans": [
+      "n. 深圳"
+    ],
+    "usphone": "ˌʃenˈdʒen",
+    "ukphone": "ˌʃenˈdʒen"
+  },
+  {
+    "name": "Star Village",
+    "trans": [
+      "星星村"
+    ],
+    "usphone": "stɑːr ˈvɪlɪdʒ",
+    "ukphone": "stɑː(r) ˈvɪlɪdʒ"
+  },
+  {
+    "name": "Green Farm",
+    "trans": [
+      "绿色农场"
+    ],
+    "usphone": "ɡriːn fɑːrm",
+    "ukphone": "ɡriːn fɑːm"
+  },
+  {
+    "name": "New York",
+    "trans": [
+      "纽约"
+    ],
+    "usphone": "nuː jɔːrk",
+    "ukphone": "njuː jɔːk"
+  },
+  {
+    "name": "Singapore",
+    "trans": [
+      "n. 新加坡"
+    ],
+    "usphone": "ˈsɪŋəpɔːr",
+    "ukphone": "ˌsɪŋəˈpɔː(r)"
+  },
+  {
+    "name": "the Double Ninth Festival",
+    "trans": [
+      "重阳节"
+    ],
+    "usphone": "ðə ˈdʌbl naɪnθ ˈfestəvl",
+    "ukphone": "ðə ˈdʌb(ə)l naɪnθ ˈfestəvl"
+  },
+  {
+    "name": "January",
+    "trans": [
+      "n. 一月"
+    ],
+    "usphone": "ˈdʒænjueri",
+    "ukphone": "ˈdʒænjuəri"
+  },
+  {
+    "name": "February",
+    "trans": [
+      "n. 二月"
+    ],
+    "usphone": "ˈfebrueri",
+    "ukphone": "ˈfebruəri"
+  },
+  {
+    "name": "March",
+    "trans": [
+      "n. 三月"
+    ],
+    "usphone": "mɑːrtʃ",
+    "ukphone": "mɑːtʃ"
+  },
+  {
+    "name": "April",
+    "trans": [
+      "n. 四月"
+    ],
+    "usphone": "ˈeɪprəl",
+    "ukphone": "ˈeɪprəl"
+  },
+  {
+    "name": "May",
+    "trans": [
+      "n. 五月"
+    ],
+    "usphone": "meɪ",
+    "ukphone": "meɪ"
+  },
+  {
+    "name": "June",
+    "trans": [
+      "n. 六月"
+    ],
+    "usphone": "dʒuːn",
+    "ukphone": "dʒuːn"
+  },
+  {
+    "name": "July",
+    "trans": [
+      "n. 七月"
+    ],
+    "usphone": "dʒʊˈlaɪ",
+    "ukphone": "dʒʊˈlaɪ"
+  },
+  {
+    "name": "August",
+    "trans": [
+      "n. 八月"
+    ],
+    "usphone": "ˈɔːɡəst",
+    "ukphone": "ˈɔːɡəst"
+  },
+  {
+    "name": "September",
+    "trans": [
+      "n. 九月"
+    ],
+    "usphone": "sepˈtembər",
+    "ukphone": "sepˈtembə(r)"
+  },
+  {
+    "name": "October",
+    "trans": [
+      "n. 十月"
+    ],
+    "usphone": "ɑːkˈtoʊbər",
+    "ukphone": "ɒkˈtəʊbə(r)"
+  },
+  {
+    "name": "November",
+    "trans": [
+      "n. 十一月"
+    ],
+    "usphone": "noʊˈvembər",
+    "ukphone": "nəʊˈvembə(r)"
+  },
+  {
+    "name": "December",
+    "trans": [
+      "n. 十二月"
+    ],
+    "usphone": "dɪˈsembər",
+    "ukphone": "dɪˈsembə(r)"
+  }
+]

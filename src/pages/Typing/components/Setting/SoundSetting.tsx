@@ -1,6 +1,12 @@
 import styles from './index.module.css'
 import { keySoundResources } from '@/resources/soundResource'
-import { hintSoundsConfigAtom, keySoundsConfigAtom, pronunciationConfigAtom } from '@/store'
+import {
+  hintSoundsConfigAtom,
+  isDictationPronounceAtom,
+  isPronounceOnErrorAtom,
+  keySoundsConfigAtom,
+  pronunciationConfigAtom,
+} from '@/store'
 import type { SoundResource } from '@/typings'
 import { toFixedNumber } from '@/utils'
 import { playKeySoundResource } from '@/utils/sounds/keySounds'
@@ -17,6 +23,8 @@ export default function SoundSetting() {
   const [pronunciationConfig, setPronunciationConfig] = useAtom(pronunciationConfigAtom)
   const [keySoundsConfig, setKeySoundsConfig] = useAtom(keySoundsConfigAtom)
   const [hintSoundsConfig, setHintSoundsConfig] = useAtom(hintSoundsConfigAtom)
+  const [isPronounceOnError, setIsPronounceOnError] = useAtom(isPronounceOnErrorAtom)
+  const [isDictationPronounce, setIsDictationPronounce] = useAtom(isDictationPronounceAtom)
 
   const onTogglePronunciation = useCallback(
     (checked: boolean) => {
@@ -129,7 +137,7 @@ export default function SoundSetting() {
               <Switch checked={pronunciationConfig.isOpen} onChange={onTogglePronunciation} className="switch-root">
                 <span aria-hidden="true" className="switch-thumb" />
               </Switch>
-              <span className="text-right text-xs font-normal leading-tight text-gray-600">{`发音已${
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`发音已${
                 pronunciationConfig.isOpen ? '开启' : '关闭'
               }`}</span>
             </div>
@@ -149,7 +157,9 @@ export default function SoundSetting() {
                   </Slider.Track>
                   <Slider.Thumb />
                 </Slider.Root>
-                <span className="ml-4 w-10 text-xs font-normal text-gray-600">{`${Math.floor(pronunciationConfig.volume * 100)}%`}</span>
+                <span className="ml-4 w-12 text-right font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{`${Math.floor(
+                  pronunciationConfig.volume * 100,
+                )}%`}</span>
               </div>
             </div>
 
@@ -170,8 +180,29 @@ export default function SoundSetting() {
                   </Slider.Track>
                   <Slider.Thumb />
                 </Slider.Root>
-                <span className="ml-4 w-10 text-xs font-normal text-gray-600">{`${toFixedNumber(pronunciationConfig.rate, 2)}`}</span>
+                <span className="ml-4 w-12 text-right font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{`${toFixedNumber(
+                  pronunciationConfig.rate,
+                  2,
+                )}x`}</span>
               </div>
+            </div>
+
+            <div className={styles.switchBlock}>
+              <Switch checked={isPronounceOnError} onChange={setIsPronounceOnError} className="switch-root">
+                <span aria-hidden="true" className="switch-thumb" />
+              </Switch>
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`输错时重新朗读单词（${
+                isPronounceOnError ? '开启' : '关闭'
+              }）`}</span>
+            </div>
+
+            <div className={styles.switchBlock}>
+              <Switch checked={isDictationPronounce} onChange={setIsDictationPronounce} className="switch-root">
+                <span aria-hidden="true" className="switch-thumb" />
+              </Switch>
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`默写时自动朗读（${
+                isDictationPronounce ? '开启' : '关闭'
+              }）`}</span>
             </div>
           </div>
           {window.speechSynthesis && (
@@ -181,7 +212,7 @@ export default function SoundSetting() {
                 <Switch checked={pronunciationConfig.isTransRead} onChange={onTogglePronunciationIsTransRead} className="switch-root">
                   <span aria-hidden="true" className="switch-thumb" />
                 </Switch>
-                <span className="text-right text-xs font-normal leading-tight text-gray-600">{`发音已${
+                <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`发音已${
                   pronunciationConfig.isTransRead ? '开启' : '关闭'
                 }`}</span>
               </div>
@@ -200,7 +231,7 @@ export default function SoundSetting() {
                     </Slider.Track>
                     <Slider.Thumb />
                   </Slider.Root>
-                  <span className="ml-4 w-10 text-xs font-normal text-gray-600">{`${Math.floor(
+                  <span className="ml-4 w-12 text-right font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{`${Math.floor(
                     pronunciationConfig.transVolume * 100,
                   )}%`}</span>
                 </div>
@@ -214,7 +245,7 @@ export default function SoundSetting() {
               <Switch checked={keySoundsConfig.isOpen} onChange={onToggleKeySounds} className="switch-root">
                 <span aria-hidden="true" className="switch-thumb" />
               </Switch>
-              <span className="text-right text-xs font-normal leading-tight text-gray-600">{`发音已${
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`按键音已${
                 keySoundsConfig.isOpen ? '开启' : '关闭'
               }`}</span>
             </div>
@@ -235,7 +266,9 @@ export default function SoundSetting() {
                   </Slider.Track>
                   <Slider.Thumb />
                 </Slider.Root>
-                <span className="ml-4 w-10 text-xs font-normal text-gray-600">{`${Math.floor(keySoundsConfig.volume * 100)}%`}</span>
+                <span className="ml-4 w-12 text-right font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{`${Math.floor(
+                  keySoundsConfig.volume * 100,
+                )}%`}</span>
               </div>
             </div>
             <div className={`${styles.block}`}>
@@ -266,7 +299,7 @@ export default function SoundSetting() {
                                     e.stopPropagation()
                                     onPlayKeySound(keySoundResource)
                                   }}
-                                  className="mr-2  hidden cursor-pointer text-neutral-500 hover:text-indigo-400 group-hover:block dark:text-neutral-300"
+                                  className="mr-1 hidden cursor-pointer text-zinc-400 hover:text-orange-600 group-hover:block dark:text-zinc-400 dark:hover:text-orange-400"
                                 />
                               </div>
                             </>
@@ -286,7 +319,7 @@ export default function SoundSetting() {
               <Switch checked={hintSoundsConfig.isOpen} onChange={onToggleHintSounds} className="switch-root">
                 <span aria-hidden="true" className="switch-thumb" />
               </Switch>
-              <span className="text-right text-xs font-normal leading-tight text-gray-600">{`发音已${
+              <span className="text-right text-xs font-medium text-zinc-500 dark:text-zinc-400">{`效果音已${
                 hintSoundsConfig.isOpen ? '开启' : '关闭'
               }`}</span>
             </div>
@@ -307,7 +340,9 @@ export default function SoundSetting() {
                   </Slider.Track>
                   <Slider.Thumb />
                 </Slider.Root>
-                <span className="ml-4 w-10 text-xs font-normal text-gray-600">{`${Math.floor(hintSoundsConfig.volume * 100)}%`}</span>
+                <span className="ml-4 w-12 text-right font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">{`${Math.floor(
+                  hintSoundsConfig.volume * 100,
+                )}%`}</span>
               </div>
             </div>
           </div>

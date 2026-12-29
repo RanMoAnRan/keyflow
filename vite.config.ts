@@ -1,5 +1,6 @@
+import { articleWordsPlugin } from './scripts/articleWords'
+import { examplesPlugin, notesPlugin } from './scripts/examples'
 import react from '@vitejs/plugin-react'
-import { promises as fs } from 'fs'
 import { getLastCommit } from 'git-last-commit'
 import jotaiDebugLabel from 'jotai/babel/plugin-debug-label'
 import jotaiReactRefresh from 'jotai/babel/plugin-react-refresh'
@@ -21,14 +22,12 @@ export default defineConfig(async ({ mode }) => {
     plugins: [
       react({ babel: { plugins: [jotaiDebugLabel, jotaiReactRefresh] } }),
       visualizer() as PluginOption,
+      examplesPlugin() as PluginOption,
+      notesPlugin() as PluginOption,
+      articleWordsPlugin() as PluginOption,
       Icons({
         compiler: 'jsx',
         jsx: 'react',
-        customCollections: {
-          'my-icons': {
-            xiaohongshu: () => fs.readFile('./src/assets/xiaohongshu.svg', 'utf-8'),
-          },
-        },
       }),
     ],
     build: {

@@ -1,24 +1,35 @@
 .tab-content {
-  @apply flex w-full flex-col items-start justify-start gap-10 overflow-y-auto pb-40 pl-6 pr-9 pt-8;
+  @apply flex w-full flex-col items-start justify-start overflow-y-auto px-6 pb-16 pt-2;
+}
+
+.tab-content > * + * {
+  border-top: 1px solid var(--kf-border);
 }
 
 .section {
-  @apply flex w-full flex-col items-start gap-4;
+  @apply flex w-full flex-col items-start gap-3 py-5;
 }
+
 .section-label {
-  @apply pb-0 text-xl font-medium text-gray-600;
+  @apply text-sm font-semibold;
+  color: var(--kf-text);
 }
+
 .section-description {
-  @apply -mt-1 pl-4 text-left text-xs font-normal leading-tight text-gray-600;
+  @apply text-left text-xs font-normal leading-relaxed;
+  color: var(--kf-text-muted);
 }
 
 .block {
-  @apply flex w-full flex-col items-start gap-2 py-0 pl-4;
+  @apply flex w-full flex-col items-start gap-1.5;
 }
+
 .block-label {
-  @apply font-medium text-gray-600;
+  @apply text-xs font-medium;
+  color: var(--kf-text-secondary);
 }
+
 .switch-block {
   composes: block;
-  @apply flex-row items-center justify-between;
+  @apply flex-row items-center justify-between pt-1;
 }

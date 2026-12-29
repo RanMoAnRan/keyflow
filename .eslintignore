@@ -1,3 +1,7 @@
 build
 node_modules
 public/dicts
+public/article-texts
+examples
+supabase
+scripts
