@@ -48,14 +48,14 @@ export default function SyllableBar({ word, language, isHiddenInDictation }: Syl
   let syllableColorCursor = 0
 
   return (
-    <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5" aria-label="音节拆分">
+    <div className="mt-3 flex flex-wrap items-center justify-center gap-2" aria-label="音节拆分">
       {segments.map((seg, idx) => {
         const prevSeg = idx > 0 ? segments[idx - 1] : null
         const showDot = Boolean(prevSeg && prevSeg.isWordPart && seg.isWordPart && prevSeg.wordGroup === seg.wordGroup)
 
         if (!seg.isWordPart) {
           return (
-            <span key={`sep-${seg.start}`} className="mx-1 select-none font-mono text-sm text-zinc-300 dark:text-zinc-600">
+            <span key={`sep-${seg.start}`} className="mx-1 select-none font-mono text-lg text-zinc-300 dark:text-zinc-600">
               {seg.text.trim() || ' '}
             </span>
           )
@@ -68,18 +68,18 @@ export default function SyllableBar({ word, language, isHiddenInDictation }: Syl
         return (
           <Fragment key={`syl-${seg.start}`}>
             {showDot && (
-              <span aria-hidden className="select-none font-mono text-sm text-zinc-300 dark:text-zinc-600">
+              <span aria-hidden className="select-none font-mono text-lg text-zinc-300 dark:text-zinc-600">
                 ·
               </span>
             )}
             <span
               title={seg.isStressed ? '主重音音节' : undefined}
-              className={`inline-flex items-center rounded-md border px-2.5 py-0.5 font-mono text-sm leading-snug tracking-wide transition-colors ${toneClass} ${
+              className={`inline-flex items-center rounded-lg border px-3 py-1 font-mono text-lg leading-snug tracking-wide transition-colors ${toneClass} ${
                 seg.isStressed ? 'font-bold' : 'font-medium'
               }`}
             >
               {seg.isStressed && !isHiddenInDictation && (
-                <span className="mr-0.5 text-xs opacity-75" aria-hidden>
+                <span className="mr-0.5 text-base opacity-75" aria-hidden>
                   ˈ
                 </span>
               )}
