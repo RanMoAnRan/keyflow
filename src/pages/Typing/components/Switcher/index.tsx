@@ -3,6 +3,7 @@ import AnalysisButton from '../AnalysisButton'
 import ErrorBookButton from '../ErrorBookButton'
 import HandPositionIllustration from '../HandPositionIllustration'
 import LoopWordSwitcher from '../LoopWordSwitcher'
+import PhonicsSwitcher from '../PhonicsSwitcher'
 import Setting from '../Setting'
 import SoundSwitcher from '../SoundSwitcher'
 import WordDictationSwitcher from '../WordDictationSwitcher'
@@ -56,6 +57,9 @@ export default function Switcher({ hideSidebarDuplicatedActions = false }: Switc
 
       <Tooltip content={`开关默写模式（${CTRL} + V）`} placement="bottom">
         <WordDictationSwitcher />
+      </Tooltip>
+      <Tooltip content="音节拆分与自然拼读" placement="bottom">
+        <PhonicsSwitcher />
       </Tooltip>
       <Tooltip content={`开关释义显示（${CTRL} + Shift + V）`} placement="bottom">
         <button

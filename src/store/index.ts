@@ -92,6 +92,11 @@ export const phoneticConfigAtom = atomForConfig('phoneticConfig', {
   type: 'us' as PhoneticType,
 })
 
+export const phonicsConfigAtom = atomForConfig('phonicsConfig', {
+  showSyllable: true,
+  showPhonics: true,
+})
+
 export const isOpenDarkModeAtom = atomWithStorage('isOpenDarkModeAtom', window.matchMedia('(prefers-color-scheme: dark)').matches)
 
 export const isShowSkipAtom = atom(false)

@@ -11,6 +11,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useAtom } from 'jotai'
 import { type ComponentType, Suspense, useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import IconArrowRight from '~icons/tabler/arrow-right'
 import IconBook from '~icons/tabler/book'
 import IconBook2 from '~icons/tabler/book-2'
 import IconBookmark from '~icons/tabler/bookmark'
@@ -19,7 +20,6 @@ import IconChartBar from '~icons/tabler/chart-bar'
 import IconCircleX from '~icons/tabler/circle-x'
 import IconCrown from '~icons/tabler/crown'
 import IconHome from '~icons/tabler/home'
-import IconLogin2 from '~icons/tabler/login-2'
 import IconMoon from '~icons/tabler/moon'
 import IconQuote from '~icons/tabler/quote'
 import IconRepeat from '~icons/tabler/repeat'
@@ -311,15 +311,22 @@ export default function DesktopShell() {
           ) : (
             <NavLink
               to="/login"
-              className="flex w-full items-center gap-2.5 rounded-lg border border-zinc-200/80 bg-white px-2.5 py-2 text-left transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+              className={({ isActive }) =>
+                `group relative flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 active:scale-[0.99] ${
+                  isActive
+                    ? 'border-orange-300/90 bg-white shadow-[0_2px_8px_-2px_rgba(234,88,12,0.14),0_1px_2px_rgba(9,9,11,0.05)] dark:border-orange-500/40 dark:bg-zinc-900 dark:shadow-[0_1px_2px_rgba(0,0,0,0.4)]'
+                    : 'border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(9,9,11,0.04),0_4px_12px_-6px_rgba(9,9,11,0.08)] hover:border-orange-300/80 hover:shadow-[0_2px_10px_-3px_rgba(234,88,12,0.14),0_1px_2px_rgba(9,9,11,0.05)] dark:border-zinc-800 dark:bg-zinc-900/90 dark:shadow-[0_1px_2px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.04)] dark:hover:border-zinc-700 dark:hover:bg-zinc-800/90'
+                }`
+              }
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                <IconLogin2 className="h-4 w-4" />
+              <span className="border-orange-500/15 dark:group-hover:bg-orange-500/15 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-orange-50 text-orange-600 transition-colors duration-150 group-hover:border-orange-500/25 group-hover:bg-orange-100/80 dark:border-orange-500/20 dark:bg-orange-500/10 dark:text-orange-400 dark:group-hover:border-orange-500/30">
+                <IconUser className="h-4 w-4" />
               </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">登录账号</p>
-                <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">同步会员与资料</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">登录 / 注册</p>
+                <p className="mt-0.5 truncate text-[11px] leading-tight text-zinc-500 dark:text-zinc-400">云端同步会员与资料</p>
               </div>
+              <IconArrowRight className="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-orange-600 dark:text-zinc-500 dark:group-hover:text-orange-400" />
             </NavLink>
           )}
         </div>

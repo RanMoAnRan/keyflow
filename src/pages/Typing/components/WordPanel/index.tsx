@@ -4,6 +4,8 @@ import PrevAndNextWord from '../PrevAndNextWord'
 import Progress from '../Progress'
 import Example from './components/Example'
 import Phonetic from './components/Phonetic'
+import PhonicsBar from './components/PhonicsBar'
+import SyllableBar from './components/SyllableBar'
 import Translation from './components/Translation'
 import WordComponent from './components/Word'
 import { usePrefetchPronunciationSound } from '@/hooks/usePronunciation'
@@ -145,16 +147,19 @@ export default function WordPanel() {
     },
     { preventDefault: true },
   )
-  const [isShowTranslation, setIsHoveringTranslation] = useState(false)
+  const [isHoveringTranslation, setIsHoveringTranslation] = useState(false)
+  const [isTabHeld, setIsTabHeld] = useState(false)
 
-  const handleShowTranslation = useCallback((checked: boolean) => {
-    setIsHoveringTranslation(checked)
+  useEffect(() => {
+    const onBlur = () => setIsTabHeld(false)
+    window.addEventListener('blur', onBlur)
+    return () => window.removeEventListener('blur', onBlur)
   }, [])
 
   useHotkeys(
     'tab',
     () => {
-      handleShowTranslation(true)
+      setIsTabHeld(true)
     },
     { enableOnFormTags: true, preventDefault: true },
     [],
@@ -163,17 +168,21 @@ export default function WordPanel() {
   useHotkeys(
     'tab',
     () => {
-      handleShowTranslation(false)
+      setIsTabHeld(false)
     },
     { enableOnFormTags: true, keyup: true, preventDefault: true },
     [],
   )
 
   const shouldShowTranslation = useMemo(() => {
-    return isShowTranslation || state.isTransVisible
-  }, [isShowTranslation, state.isTransVisible])
+    return isHoveringTranslation || isTabHeld || state.isTransVisible
+  }, [isHoveringTranslation, isTabHeld, state.isTransVisible])
 
-  const isWordHiddenInDictation = wordDictationConfig.isOpen && !(isShowAnswerOnHover && isShowTranslation)
+  const shouldShowExampleTrans = useMemo(() => {
+    return isTabHeld || state.isTransVisible
+  }, [isTabHeld, state.isTransVisible])
+
+  const isWordHiddenInDictation = wordDictationConfig.isOpen && !(isShowAnswerOnHover && isTabHeld)
 
   const handleMarkKnown = useCallback(
     (markedWord: Word, sourceDictId: string) => {
@@ -199,6 +208,7 @@ export default function WordPanel() {
   }, [currentDictInfo, knownToast])
 
   const activeExampleDictId = currentWord?.dict || currentDictInfo.id
+  const activeLanguage = (currentWord?.dict && idDictionaryMap[currentWord.dict]?.language) || currentDictInfo.language
 
   return (
     <div className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6">
@@ -227,20 +237,22 @@ export default function WordPanel() {
             <div className="relative flex flex-col items-center">
               <WordComponent word={currentWord} onFinish={onFinish} onMarkKnown={handleMarkKnown} key={wordComponentKey} />
               {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
+              <SyllableBar word={currentWord} language={activeLanguage} isHiddenInDictation={isWordHiddenInDictation} />
+              <PhonicsBar word={currentWord} language={activeLanguage} isHiddenInDictation={isWordHiddenInDictation} />
               <Translation
                 trans={currentWord.trans.join('；')}
                 showTrans={shouldShowTranslation}
-                onMouseEnter={() => handleShowTranslation(true)}
-                onMouseLeave={() => handleShowTranslation(false)}
+                onMouseEnter={() => setIsHoveringTranslation(true)}
+                onMouseLeave={() => setIsHoveringTranslation(false)}
               />
               {isShowExample && (
                 <Example
                   dictId={activeExampleDictId}
                   wordName={currentWord.name}
                   notation={currentWord.notation}
-                  showTrans={shouldShowTranslation}
+                  showTrans={shouldShowExampleTrans}
                   isWordHidden={isWordHiddenInDictation}
-                  isTabHeld={isShowTranslation}
+                  isTabHeld={isTabHeld}
                 />
               )}
             </div>

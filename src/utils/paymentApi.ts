@@ -42,7 +42,7 @@ export const FALLBACK_PLANS: PlanMeta[] = [
     originalPrice: 87,
     badge: '推荐',
     description: '学习节奏更稳定，适合持续提升打字、精读与词汇记忆效率。',
-    features: ['650+ 词库 + AI 词根搭配助记', '全部 314 篇双语文章 + 粘贴自建文章', '每日间隔复习 & 自定义词库导入'],
+    features: ['650+ 词库 + 自然拼读拆解与 AI 助记', '全部 314 篇双语文章 + 粘贴自建文章', '每日间隔复习 & 自定义词库导入'],
   },
   {
     code: 'yearly',

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { PasswordInput } from '@/components/ui/password-input'
-import { businessSessionAtom } from '@/store/businessAtom'
+import { authHydratedAtom, businessSessionAtom } from '@/store/businessAtom'
 import {
   formatAuthErrorMessage,
   formatDate,
@@ -10,9 +10,14 @@ import {
   isSupabaseConfigured,
   toBusinessSession,
 } from '@/utils/supabaseAuth'
-import { useAtom } from 'jotai'
+import { useAtom, useAtomValue } from 'jotai'
 import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import IconArrowRight from '~icons/tabler/arrow-right'
+import IconCrown from '~icons/tabler/crown'
+import IconId from '~icons/tabler/id'
+import IconShieldLock from '~icons/tabler/shield-lock'
+import IconUser from '~icons/tabler/user'
 
 function isNoRowsError(error: unknown) {
   if (!error || typeof error !== 'object') {
@@ -24,6 +29,7 @@ function isNoRowsError(error: unknown) {
 
 export default function ProfilePage() {
   const [session, setSession] = useAtom(businessSessionAtom)
+  const authHydrated = useAtomValue(authHydratedAtom)
   const { pathname, search, hash } = useLocation()
   const [email, setEmail] = useState(session?.email ?? '')
   const [displayName, setDisplayName] = useState(session?.displayName ?? '')
@@ -246,6 +252,25 @@ export default function ProfilePage() {
     }
   }
 
+  if (!authHydrated) {
+    return (
+      <div className="flex h-full w-full flex-col overflow-hidden">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-[var(--kf-border)] px-6 py-4">
+          <div className="flex flex-col gap-0.5">
+            <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">个人资料</h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">管理账号身份信息与登录安全</p>
+          </div>
+        </div>
+        <main className="flex flex-1 items-center justify-center bg-zinc-50/50 p-6 dark:bg-zinc-950/30">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-200 border-t-orange-600 dark:border-zinc-800 dark:border-t-orange-500" />
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">正在加载账号信息...</p>
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   if (!isLogin) {
     return (
       <div className="flex h-full w-full flex-col overflow-hidden">
@@ -255,33 +280,65 @@ export default function ProfilePage() {
             <p className="text-xs text-zinc-500 dark:text-zinc-400">管理账号身份信息与登录安全</p>
           </div>
         </div>
-        <main className="flex flex-1 items-center justify-center overflow-auto p-6">
-          <section className="w-full max-w-xl rounded-xl border border-zinc-200 bg-white p-8 dark:border-zinc-800 dark:bg-zinc-950">
-            <h2 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">登录后管理你的个人资料</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-              登录后可修改显示名称、昵称、头像地址，并随时更新登录密码。
+        <main className="flex flex-1 items-center justify-center overflow-auto bg-zinc-50/50 p-6 dark:bg-zinc-950/30">
+          <section className="w-full max-w-[480px] rounded-2xl border border-zinc-200/90 bg-white p-8 shadow-[0_1px_2px_rgba(9,9,11,0.04),0_12px_32px_-16px_rgba(9,9,11,0.1)] dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="flex justify-center">
+              <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-900 text-white ring-4 ring-zinc-100 dark:bg-zinc-100 dark:text-zinc-950 dark:ring-zinc-900">
+                <IconUser className="h-5 w-5" />
+                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-orange-500 ring-2 ring-white dark:ring-zinc-950" />
+              </div>
+            </div>
+
+            <h2 className="mt-4 text-center text-lg font-bold tracking-tight text-zinc-950 dark:text-zinc-50">登录 KeyFlow 账号</h2>
+            <p className="mt-1.5 text-center text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+              统一管理你的个人资料、PRO 会员权益与账号安全
             </p>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
-                自定义显示名称
+            <div className="mt-6 divide-y divide-zinc-200/70 rounded-xl border border-zinc-200/80 bg-zinc-50/70 dark:divide-zinc-800/80 dark:border-zinc-800/80 dark:bg-zinc-900/40">
+              <div className="flex items-center gap-3.5 px-4 py-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/80 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                  <IconId className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">个性化身份资料</p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">自定义显示名称、昵称与专属头像</p>
+                </div>
               </div>
-              <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
-                设置头像地址
+              <div className="flex items-center gap-3.5 px-4 py-3">
+                <span className="dark:bg-orange-500/15 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/10 text-orange-600 dark:text-orange-400">
+                  <IconCrown className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">云端同步会员权益</p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">实时同步 PRO 有效期与卡密兑换记录</p>
+                </div>
               </div>
-              <div className="rounded-lg border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300">
-                更新登录密码
+              <div className="flex items-center gap-3.5 px-4 py-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200/80 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                  <IconShieldLock className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">账号安全与密码管理</p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">随时更新登录密码，保障账号安全</p>
+                </div>
               </div>
             </div>
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild>
-                <Link to={loginPath}>去登录</Link>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <Button asChild className="h-10 w-full gap-1.5">
+                <Link to={loginPath}>
+                  <span>去登录</span>
+                  <IconArrowRight className="h-4 w-4" />
+                </Link>
               </Button>
-              <Button asChild variant="outline">
-                <Link to={signUpPath}>去注册</Link>
+              <Button asChild variant="outline" className="h-10 w-full">
+                <Link to={signUpPath}>创建新账号</Link>
               </Button>
             </div>
+
+            <p className="mt-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+              打字练习记录默认保存在本地，登录仅用于同步资料与会员权益
+            </p>
           </section>
         </main>
       </div>
