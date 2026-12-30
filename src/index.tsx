@@ -87,7 +87,13 @@ function Root() {
         return
       }
       setSession((previous) => {
-        if (previous?.userId === user.id && hydrated.premiumExpiresAt === previous.premiumExpiresAt && hydrated.role === previous.role) {
+        if (
+          previous?.userId === user.id &&
+          hydrated.premiumExpiresAt === previous.premiumExpiresAt &&
+          hydrated.role === previous.role &&
+          hydrated.displayName === previous.displayName &&
+          hydrated.avatarUrl === previous.avatarUrl
+        ) {
           return previous
         }
         return hydrated

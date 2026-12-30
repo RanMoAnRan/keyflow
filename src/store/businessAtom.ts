@@ -6,6 +6,7 @@ export type BusinessSession = {
   userId: string
   email: string
   displayName: string
+  avatarUrl?: string | null
   premiumExpiresAt?: string
   role?: UserRole
 }

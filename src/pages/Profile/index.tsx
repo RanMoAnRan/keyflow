@@ -1,3 +1,4 @@
+import { UserAvatar } from '@/components/UserAvatar'
 import { Button } from '@/components/ui/button'
 import { PasswordInput } from '@/components/ui/password-input'
 import { authHydratedAtom, businessSessionAtom } from '@/store/businessAtom'
@@ -34,7 +35,7 @@ export default function ProfilePage() {
   const [email, setEmail] = useState(session?.email ?? '')
   const [displayName, setDisplayName] = useState(session?.displayName ?? '')
   const [nickname, setNickname] = useState('')
-  const [avatarUrl, setAvatarUrl] = useState('')
+  const [avatarUrl, setAvatarUrl] = useState(session?.avatarUrl ?? '')
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [profileError, setProfileError] = useState('')
@@ -47,6 +48,8 @@ export default function ProfilePage() {
   const [isChangingPassword, setIsChangingPassword] = useState(false)
 
   const isLogin = Boolean(session?.userId)
+  const isProMember = isPremiumActive(session?.premiumExpiresAt)
+  const avatarFallbackText = (displayName.trim()?.[0] || nickname.trim()?.[0] || email.trim()?.[0] || '?').toUpperCase()
   const profileDefaultName = useMemo(() => {
     const trimmedEmail = email.trim()
     return trimmedEmail.includes('@') ? trimmedEmail.split('@')[0] : ''
@@ -357,23 +360,33 @@ export default function ProfilePage() {
       <main className="flex-1 overflow-auto p-6">
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
           <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950/60">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">会员状态</h2>
-                {isPremiumActive(session?.premiumExpiresAt) ? (
-                  <span className="rounded-md bg-orange-600/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
-                    PRO 生效中 · 剩余 {getPremiumRemainingDays(session?.premiumExpiresAt)} 天
-                  </span>
-                ) : (
-                  <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                    {session?.premiumExpiresAt ? '已过期' : '未开通'}
-                  </span>
-                )}
+            <div className="flex items-center gap-4">
+              <UserAvatar
+                src={avatarUrl.trim() || undefined}
+                fallbackText={avatarFallbackText}
+                alt={displayName || email}
+                isPro={isProMember}
+                size="lg"
+                gapClassName="bg-white dark:bg-zinc-950"
+              />
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">会员状态</h2>
+                  {isProMember ? (
+                    <span className="rounded-md bg-orange-600/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
+                      PRO 生效中 · 剩余 {getPremiumRemainingDays(session?.premiumExpiresAt)} 天
+                    </span>
+                  ) : (
+                    <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                      {session?.premiumExpiresAt ? '已过期' : '未开通'}
+                    </span>
+                  )}
+                </div>
+                <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">到期时间：{formatDate(session?.premiumExpiresAt)}</p>
               </div>
-              <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">到期时间：{formatDate(session?.premiumExpiresAt)}</p>
             </div>
-            <Button asChild size="sm" variant={isPremiumActive(session?.premiumExpiresAt) ? 'outline' : 'default'}>
-              <Link to="/go-premium">{isPremiumActive(session?.premiumExpiresAt) ? '续费 / 查看订单' : '开通会员'}</Link>
+            <Button asChild size="sm" variant={isProMember ? 'outline' : 'default'}>
+              <Link to="/go-premium">{isProMember ? '续费 / 查看订单' : '开通会员'}</Link>
             </Button>
           </section>
 

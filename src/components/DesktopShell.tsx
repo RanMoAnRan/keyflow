@@ -1,7 +1,7 @@
 import { LoadingUI } from '@/components/Loading'
 import { ProBadge } from '@/components/ProGate'
 import SettingsDialog from '@/components/SettingsDialog'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { UserAvatar } from '@/components/UserAvatar'
 import { preloadRoute } from '@/routeLoaders'
 import { isOpenDarkModeAtom } from '@/store'
 import { businessSessionAtom } from '@/store/businessAtom'
@@ -76,6 +76,7 @@ export default function DesktopShell() {
   const [session, setSession] = useAtom(businessSessionAtom)
   const isAdmin = isSuperAdmin(session)
   const hasPro = hasProAccess(session)
+  const isProMember = isPremiumActive(session?.premiumExpiresAt)
   const avatarText = (session?.displayName?.trim()?.[0] || session?.email?.trim()?.[0] || '?').toUpperCase()
 
   const onLogout = async () => {
@@ -237,11 +238,14 @@ export default function DesktopShell() {
                   type="button"
                   className="flex w-full items-center gap-2.5 rounded-lg border border-zinc-200/80 bg-white px-2.5 py-2 text-left transition-colors hover:border-zinc-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
                 >
-                  <Avatar className="h-7 w-7 shrink-0">
-                    <AvatarFallback className="bg-zinc-900 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950">
-                      {avatarText}
-                    </AvatarFallback>
-                  </Avatar>
+                  <UserAvatar
+                    src={session.avatarUrl}
+                    fallbackText={avatarText}
+                    alt={session.displayName}
+                    isPro={isProMember}
+                    size="sm"
+                    gapClassName="bg-white dark:bg-zinc-900"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">{session.displayName}</p>
@@ -250,7 +254,7 @@ export default function DesktopShell() {
                           ADMIN
                         </span>
                       )}
-                      {isPremiumActive(session.premiumExpiresAt) && (
+                      {isProMember && (
                         <span className="shrink-0 rounded bg-orange-600/10 px-1 py-px font-mono text-[9px] font-bold text-orange-700 dark:bg-orange-500/20 dark:text-orange-300">
                           PRO
                         </span>

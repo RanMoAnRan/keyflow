@@ -182,13 +182,28 @@ export function isSuperAdmin(session?: BusinessSession | null) {
   return session?.role === 'super_admin'
 }
 
+function normalizeAvatarUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined
+  }
+  const trimmed = value.trim()
+  return /^https?:\/\//i.test(trimmed) ? trimmed : undefined
+}
+
 export function toBusinessSession(user: User, previous?: BusinessSession | null): BusinessSession {
   const email = (user.email || previous?.email || '').trim()
-  const metadataDisplayName = user.user_metadata?.display_name
+  const metadata = user.user_metadata && typeof user.user_metadata === 'object' ? user.user_metadata : undefined
+  const metadataDisplayName = metadata?.display_name
   const displayName =
     typeof metadataDisplayName === 'string' && metadataDisplayName.trim()
       ? metadataDisplayName.trim()
       : email.split('@')[0] || previous?.displayName || 'keyflow_user'
+  const avatarUrl =
+    metadata && 'avatar_url' in metadata
+      ? normalizeAvatarUrl(metadata.avatar_url)
+      : previous?.userId === user.id
+      ? previous.avatarUrl
+      : undefined
   const appMetaRole = user.app_metadata?.role
   const role: UserRole =
     appMetaRole === 'super_admin' ? 'super_admin' : previous?.userId === user.id && previous.role ? previous.role : 'user'
@@ -197,25 +212,35 @@ export function toBusinessSession(user: User, previous?: BusinessSession | null)
     userId: user.id,
     email,
     displayName,
+    avatarUrl,
     premiumExpiresAt: previous?.userId === user.id ? previous.premiumExpiresAt : undefined,
     role,
   }
 }
 
-export async function fetchUserRoleStatus(userId: string): Promise<{ ok: boolean; role: UserRole }> {
+export async function fetchUserProfileStatus(userId: string): Promise<{ ok: boolean; role: UserRole; avatarUrl?: string }> {
   if (!userId) {
-    return { ok: true, role: 'user' }
+    return { ok: true, role: 'user', avatarUrl: undefined }
   }
   try {
     const supabase = getSupabaseClient()
-    const { data, error } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle()
+    const { data, error } = await supabase.from('profiles').select('role, avatar_url').eq('id', userId).maybeSingle()
     if (error) {
-      return { ok: false, role: 'user' }
+      return { ok: false, role: 'user', avatarUrl: undefined }
     }
-    return { ok: true, role: data?.role === 'super_admin' ? 'super_admin' : 'user' }
+    return {
+      ok: true,
+      role: data?.role === 'super_admin' ? 'super_admin' : 'user',
+      avatarUrl: normalizeAvatarUrl(data?.avatar_url),
+    }
   } catch {
-    return { ok: false, role: 'user' }
+    return { ok: false, role: 'user', avatarUrl: undefined }
   }
+}
+
+export async function fetchUserRoleStatus(userId: string): Promise<{ ok: boolean; role: UserRole }> {
+  const result = await fetchUserProfileStatus(userId)
+  return { ok: result.ok, role: result.role }
 }
 
 export async function fetchUserRole(userId: string): Promise<UserRole> {
@@ -256,16 +281,18 @@ export async function fetchLatestPremiumExpiresAt(userId: string) {
 }
 
 export async function hydrateBusinessSession(user: User, previous?: BusinessSession | null): Promise<BusinessSession> {
-  const [premiumStatus, roleStatus] = await Promise.all([fetchLatestPremiumStatus(user.id), fetchUserRoleStatus(user.id)])
+  const [premiumStatus, profileStatus] = await Promise.all([fetchLatestPremiumStatus(user.id), fetchUserProfileStatus(user.id)])
   const base = toBusinessSession(user, previous)
   const sameUserPrev = previous?.userId === user.id ? previous : null
 
+  const avatarUrl = profileStatus.ok ? profileStatus.avatarUrl ?? base.avatarUrl : base.avatarUrl ?? sameUserPrev?.avatarUrl
   const premiumExpiresAt = premiumStatus.ok ? premiumStatus.expiresAt : sameUserPrev?.premiumExpiresAt
   const role: UserRole =
-    user.app_metadata?.role === 'super_admin' ? 'super_admin' : roleStatus.ok ? roleStatus.role : sameUserPrev?.role ?? 'user'
+    user.app_metadata?.role === 'super_admin' ? 'super_admin' : profileStatus.ok ? profileStatus.role : sameUserPrev?.role ?? 'user'
 
   return {
     ...base,
+    avatarUrl,
     premiumExpiresAt,
     role,
   }

@@ -20,7 +20,14 @@
   --kf-accent-soft: rgba(234, 88, 12, 0.1);
   --kf-scrollbar-thumb: rgba(113, 113, 122, 0.45);
   --kf-scrollbar-track: transparent;
+  --kf-grad-oklch: ;
   accent-color: var(--kf-accent);
+}
+
+@supports (background: conic-gradient(from -35deg in oklch, white, black)) {
+  :root {
+    --kf-grad-oklch: in oklch;
+  }
 }
 
 html:not(.dark) {
@@ -317,6 +324,43 @@ html.dark .my-card {
   }
   100% {
     background-position: 0% 50%;
+  }
+}
+
+@keyframes kf-pro-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.kf-pro-avatar-ring {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  isolation: isolate;
+}
+
+.kf-pro-avatar-ring-gradient {
+  background: conic-gradient(
+    from -35deg var(--kf-grad-oklch),
+    #4285f4 0deg 65deg,
+    #ea4335 95deg 155deg,
+    #fbbc05 185deg 245deg,
+    #34a853 275deg 335deg,
+    #4285f4 360deg
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kf-pro-avatar-ring-spin {
+    animation: kf-pro-ring-spin 6s linear infinite;
+    will-change: transform;
   }
 }
 
