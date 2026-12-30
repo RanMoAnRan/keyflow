@@ -17,6 +17,7 @@ import {
   loadOwnDictPage,
   loadPremiumPage,
   loadProfilePage,
+  loadSentenceGalleryPage,
   loadSentencePage,
   loadSettingsPage,
   loadWordBookPage,
@@ -48,6 +49,7 @@ const WordBookPage = lazy(loadWordBookPage)
 const ImportDictPage = lazy(loadImportDictPage)
 const OwnDictPage = lazy(loadOwnDictPage)
 const SentencePage = lazy(loadSentencePage)
+const SentenceGalleryPage = lazy(loadSentenceGalleryPage)
 const YearReviewPage = lazy(loadYearReviewPage)
 const AdminPage = lazy(loadAdminPage)
 
@@ -238,6 +240,7 @@ function Root() {
                   }
                 />
                 <Route path="/sentence" element={<Navigate to="/mobile?tab=sentence" replace />} />
+                <Route path="/sentence-gallery" element={<Navigate to="/mobile?tab=sentence" replace />} />
                 <Route path="/article" element={<Navigate to="/mobile?tab=article" replace />} />
                 <Route path="/article/:id" element={<Navigate to="/mobile?tab=article" replace />} />
                 <Route path="/article-gallery" element={<Navigate to="/mobile?tab=article" replace />} />
@@ -249,6 +252,7 @@ function Root() {
                 <Route path="/go-premium" element={<PremiumPage />} />
                 <Route path="/gallery" element={<GalleryPage />} />
                 <Route path="/sentence" element={<SentencePage />} />
+                <Route path="/sentence-gallery" element={<SentenceGalleryPage />} />
                 <Route path="/analysis" element={<AnalysisPage />} />
                 <Route path="/year-review" element={<YearReviewPage />} />
                 <Route path="/settings" element={<SettingsPage />} />

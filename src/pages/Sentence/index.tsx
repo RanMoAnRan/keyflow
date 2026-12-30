@@ -1,8 +1,7 @@
 import { ProGateCard } from '@/components/ProGate'
 import useKeySounds from '@/hooks/useKeySounds'
-import { dictionaries, idDictionaryMap } from '@/resources/dictionary'
+import { idDictionaryMap } from '@/resources/dictionary'
 import { currentDictIdAtom, pronunciationConfigAtom } from '@/store'
-import type { WordExample } from '@/typings'
 import { saveSentenceRecord } from '@/utils/db/sentences'
 import type { SentenceMode } from '@/utils/db/sentences'
 import { toggleWordBook, useIsInWordBook } from '@/utils/db/word-book'
@@ -13,29 +12,30 @@ import {
   useHasProAccess,
 } from '@/utils/entitlements'
 import { splitAtWord } from '@/utils/exampleWord'
+import {
+  SENTENCE_GROUP_SIZE,
+  buildSentenceGalleryUrl,
+  extractSentencesFromExamples,
+  getSentenceDictionaries,
+  isSentenceDictionary,
+} from '@/utils/sentenceCatalog'
+import type { SentenceItem } from '@/utils/sentenceCatalog'
 import { getSavedSentenceVoiceMode, saveSentenceVoiceMode, speakSentence, stopSentenceSpeech } from '@/utils/sentenceVoice'
 import type { SentenceVoiceMode } from '@/utils/sentenceVoice'
 import { examplesFetcher, getExampleUrl } from '@/utils/wordListFetcher'
 import { Listbox, Transition } from '@headlessui/react'
 import { useAtomValue } from 'jotai'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import useSWR from 'swr'
 import IconBookmark from '~icons/tabler/bookmark'
 import IconBookmarkFilled from '~icons/tabler/bookmark-filled'
 import IconCheck from '~icons/tabler/check'
 import IconChevronDown from '~icons/tabler/chevron-down'
+import IconList from '~icons/tabler/list'
 import IconPlayerSkipForward from '~icons/tabler/player-skip-forward'
 import IconRefresh from '~icons/tabler/refresh'
 import IconVolume from '~icons/tabler/volume'
-
-const GROUP_SIZE = 10
-
-type SentenceItem = {
-  word: string
-  en: string
-  zh: string
-  form?: string | string[]
-}
 
 const MODE_OPTIONS: Array<{ value: SentenceMode; label: string; desc: string }> = [
   { value: 'copy', label: '看着打', desc: '完整展示英文与中文' },
@@ -43,15 +43,10 @@ const MODE_OPTIONS: Array<{ value: SentenceMode; label: string; desc: string }> 
   { value: 'translation', label: '看中文', desc: '隐藏整句英文，按中文回忆' },
 ]
 
-function normalizeSentenceText(text: string): string {
-  return text
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[—–‐‑]/g, '-')
-    .replace(/…/g, '...')
-    .replace(/\u00a0/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+function parseNonNegInt(raw: string | null): number {
+  if (!raw) return 0
+  const parsed = Number.parseInt(raw, 10)
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
 }
 
 function buildMaskSet(sentence: string, item: SentenceItem, mode: SentenceMode): Set<number> {
@@ -114,26 +109,23 @@ export default function SentencePage() {
   const isSentenceQuotaReached = !hasPro && freeUsedToday >= FREE_DAILY_SENTENCE_LIMIT
   const currentDictId = useAtomValue(currentDictIdAtom)
   const pronunciationConfig = useAtomValue(pronunciationConfigAtom)
+  const [searchParams, setSearchParams] = useSearchParams()
   const [playKeySound, playBeepSound, playHintSound] = useKeySounds()
 
-  const availableDicts = useMemo(() => {
-    const seen = new Set<string>()
-    return dictionaries.filter((d) => {
-      if (d.language !== 'en' || d.languageCategory === 'code' || seen.has(d.id)) return false
-      if (!getExampleUrl(d.id)) return false
-      seen.add(d.id)
-      return true
-    })
-  }, [])
+  const availableDicts = useMemo(() => getSentenceDictionaries(), [])
 
   const [selectedDictId, setSelectedDictId] = useState<string>(() => {
-    if (getExampleUrl(currentDictId) && idDictionaryMap[currentDictId]?.language === 'en') {
+    const dictParam = searchParams.get('dict')
+    if (dictParam && isSentenceDictionary(idDictionaryMap[dictParam])) {
+      return dictParam
+    }
+    if (isSentenceDictionary(idDictionaryMap[currentDictId])) {
       return currentDictId
     }
     return 'cet4'
   })
 
-  const [groupIndex, setGroupIndex] = useState(0)
+  const [groupIndex, setGroupIndex] = useState<number>(() => parseNonNegInt(searchParams.get('group')))
   const [mode, setMode] = useState<SentenceMode>('copy')
   const [voiceMode, setVoiceMode] = useState<SentenceVoiceMode>(() => getSavedSentenceVoiceMode())
 
@@ -149,35 +141,20 @@ export default function SentencePage() {
   const sentenceStartedAtRef = useRef<number | null>(null)
   const peekedRef = useRef(false)
   const wrongTimerRef = useRef<number | null>(null)
+  const pendingSentenceIndexRef = useRef<number | null>(searchParams.has('sentence') ? parseNonNegInt(searchParams.get('sentence')) : null)
+  const searchKey = searchParams.toString()
 
   const exampleUrl = getExampleUrl(selectedDictId)
   const { data: examplesData, isLoading } = useSWR(exampleUrl ?? null, examplesFetcher, {
     revalidateOnFocus: false,
   })
 
-  const allSentences = useMemo<SentenceItem[]>(() => {
-    if (!examplesData) return []
-    const items: SentenceItem[] = []
-    Object.entries(examplesData).forEach(([key, example]) => {
-      const ex = example as WordExample | undefined
-      if (!ex?.en || !ex?.zh) return
-      const cleanWord = key.split('\t')[0].trim()
-      const cleanEn = normalizeSentenceText(ex.en)
-      if (cleanEn.length < 6 || cleanEn.length > 160) return
-      items.push({
-        word: cleanWord,
-        en: cleanEn,
-        zh: ex.zh.trim(),
-        form: ex.form,
-      })
-    })
-    return items
-  }, [examplesData])
+  const allSentences = useMemo<SentenceItem[]>(() => extractSentencesFromExamples(examplesData), [examplesData])
 
-  const groupCount = Math.max(1, Math.ceil(allSentences.length / GROUP_SIZE))
+  const groupCount = Math.max(1, Math.ceil(allSentences.length / SENTENCE_GROUP_SIZE))
   const safeGroupIndex = Math.min(groupIndex, Math.max(0, groupCount - 1))
   const groupSentences = useMemo(
-    () => allSentences.slice(safeGroupIndex * GROUP_SIZE, (safeGroupIndex + 1) * GROUP_SIZE),
+    () => allSentences.slice(safeGroupIndex * SENTENCE_GROUP_SIZE, (safeGroupIndex + 1) * SENTENCE_GROUP_SIZE),
     [allSentences, safeGroupIndex],
   )
   const currentItem = groupSentences[sentenceIndex]
@@ -219,6 +196,53 @@ export default function SentencePage() {
   useEffect(() => {
     resetGroupState()
   }, [selectedDictId, safeGroupIndex, mode, resetGroupState])
+
+  // Sync URL query params (?dict=&group=&sentence=) when navigating from 句子库
+  useEffect(() => {
+    const dictParam = searchParams.get('dict')
+    const groupParam = searchParams.get('group')
+    const sentenceParam = searchParams.get('sentence')
+    const dictChanged = Boolean(dictParam && isSentenceDictionary(idDictionaryMap[dictParam]) && dictParam !== selectedDictId)
+    const parsedGroup = groupParam !== null ? parseNonNegInt(groupParam) : null
+    const groupChanged = parsedGroup !== null && parsedGroup !== groupIndex
+
+    if (dictChanged && dictParam) {
+      setSelectedDictId(dictParam)
+    }
+    if (groupChanged && parsedGroup !== null) {
+      setGroupIndex(parsedGroup)
+    }
+    if (sentenceParam !== null) {
+      const parsedSentence = parseNonNegInt(sentenceParam)
+      pendingSentenceIndexRef.current = parsedSentence
+      if (!dictChanged && !groupChanged && groupSentences.length > 0) {
+        const targetIdx = Math.min(parsedSentence, groupSentences.length - 1)
+        pendingSentenceIndexRef.current = null
+        setSentenceIndex(targetIdx)
+        setTypedLength(0)
+        setWrongCount(0)
+        setWrongFlash(false)
+        setGroupFinished(false)
+        sentenceStartedAtRef.current = null
+        peekedRef.current = false
+      }
+    }
+    // Only react when URL query string changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchKey])
+
+  // Apply deep-linked sentence index once sentences for the target dict/group are loaded
+  useEffect(() => {
+    if (pendingSentenceIndexRef.current === null || groupSentences.length === 0) return
+    const targetIdx = Math.min(pendingSentenceIndexRef.current, groupSentences.length - 1)
+    pendingSentenceIndexRef.current = null
+    setSentenceIndex(targetIdx)
+    setTypedLength(0)
+    setWrongCount(0)
+    setWrongFlash(false)
+    sentenceStartedAtRef.current = null
+    peekedRef.current = false
+  }, [groupSentences.length, safeGroupIndex, selectedDictId])
 
   useEffect(() => {
     return () => {
@@ -426,8 +450,10 @@ export default function SentencePage() {
           <Listbox
             value={selectedDictId}
             onChange={(val) => {
+              pendingSentenceIndexRef.current = null
               setSelectedDictId(val)
               setGroupIndex(0)
+              setSearchParams({ dict: val, group: '0' }, { replace: true })
             }}
           >
             <div className="relative">
@@ -453,7 +479,14 @@ export default function SentencePage() {
           </Listbox>
 
           {/* Group Picker */}
-          <Listbox value={safeGroupIndex} onChange={setGroupIndex}>
+          <Listbox
+            value={safeGroupIndex}
+            onChange={(idx) => {
+              pendingSentenceIndexRef.current = null
+              setGroupIndex(idx)
+              setSearchParams({ dict: selectedDictId, group: String(idx) }, { replace: true })
+            }}
+          >
             <div className="relative">
               <Listbox.Button className="inline-flex h-8 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 font-mono text-xs text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
                 <span>
@@ -463,7 +496,7 @@ export default function SentencePage() {
               </Listbox.Button>
               <Transition as={Fragment} leave="transition ease-in duration-100" leaveFrom="opacity-100" leaveTo="opacity-0">
                 <Listbox.Options className="listbox-options left-0 z-30 max-h-64 w-36 overflow-y-auto">
-                  {Array.from({ length: Math.min(groupCount, 120) }, (_, idx) => (
+                  {Array.from({ length: groupCount }, (_, idx) => (
                     <Listbox.Option key={idx} value={idx}>
                       {({ selected }) => (
                         <div className="flex cursor-pointer items-center justify-between">
@@ -477,6 +510,14 @@ export default function SentencePage() {
               </Transition>
             </div>
           </Listbox>
+
+          <Link
+            to={buildSentenceGalleryUrl(selectedDictId)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-600 transition-colors hover:border-orange-500/40 hover:text-orange-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-orange-500/40 dark:hover:text-orange-400"
+          >
+            <IconList className="h-3.5 w-3.5" />
+            <span>浏览句子库</span>
+          </Link>
         </div>
 
         {/* Mode Switcher + Voice */}

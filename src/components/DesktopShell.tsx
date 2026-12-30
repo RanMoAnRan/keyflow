@@ -21,6 +21,7 @@ import IconCircleX from '~icons/tabler/circle-x'
 import IconCompass from '~icons/tabler/compass'
 import IconCrown from '~icons/tabler/crown'
 import IconHome from '~icons/tabler/home'
+import IconList from '~icons/tabler/list'
 import IconMoon from '~icons/tabler/moon'
 import IconQuote from '~icons/tabler/quote'
 import IconRepeat from '~icons/tabler/repeat'
@@ -47,6 +48,7 @@ const navGroups: NavGroup[] = [
       { to: '/', label: '打字练习', icon: IconHome },
       { to: '/gallery', label: '词库', icon: IconBooks },
       { to: '/sentence', label: '句子练习', icon: IconQuote },
+      { to: '/sentence-gallery', label: '句子库', icon: IconList },
       { to: '/article', label: '文章精读', icon: IconBook },
       { to: '/article-gallery', label: '文章库', icon: IconBook2 },
     ],

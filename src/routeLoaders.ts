@@ -10,6 +10,7 @@ export const loadWordBookPage = () => import('./pages/WordBook')
 export const loadImportDictPage = () => import('./pages/ImportDict')
 export const loadOwnDictPage = () => import('./pages/OwnDict')
 export const loadSentencePage = () => import('./pages/Sentence')
+export const loadSentenceGalleryPage = () => import('./pages/SentenceGallery')
 export const loadYearReviewPage = () => import('./pages/YearReview')
 export const loadAdminPage = () => import('./pages/Admin')
 
@@ -17,6 +18,7 @@ const routeLoaderEntries: Array<[string, () => Promise<unknown>]> = [
   ['/about', loadAboutPage],
   ['/article-gallery', loadArticleGalleryPage],
   ['/article', loadArticlePage],
+  ['/sentence-gallery', loadSentenceGalleryPage],
   ['/sentence', loadSentencePage],
   ['/review', loadDailyReviewPage],
   ['/word-book', loadWordBookPage],
