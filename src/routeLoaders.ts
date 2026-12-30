@@ -1,3 +1,4 @@
+export const loadAboutPage = () => import('./pages/About')
 export const loadAnalysisPage = () => import('./pages/Analysis')
 export const loadPremiumPage = () => import('./pages/Premium')
 export const loadSettingsPage = () => import('./pages/Settings')
@@ -13,6 +14,7 @@ export const loadYearReviewPage = () => import('./pages/YearReview')
 export const loadAdminPage = () => import('./pages/Admin')
 
 const routeLoaderEntries: Array<[string, () => Promise<unknown>]> = [
+  ['/about', loadAboutPage],
   ['/article-gallery', loadArticleGalleryPage],
   ['/article', loadArticlePage],
   ['/sentence', loadSentencePage],

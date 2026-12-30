@@ -90,7 +90,7 @@ export function ErrorBook() {
   return (
     <>
       <div className={`relative flex h-full w-full flex-col overflow-hidden transition ${currentRowDetail ? 'blur-[2px]' : ''}`}>
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b border-[var(--kf-border)] px-6 py-4">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[var(--kf-border)] px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
           <div className="flex flex-col gap-0.5">
             <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">错题本</h1>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">点击错误单词查看练习详情与错误分布</p>
@@ -101,13 +101,13 @@ export function ErrorBook() {
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 select-text flex-col overflow-hidden p-6">
+        <div className="flex min-h-0 flex-1 select-text flex-col overflow-hidden p-3 sm:p-6">
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950/60">
-            <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 bg-zinc-50/80 px-5 py-3 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
-              <span className="basis-2/12">单词</span>
-              <span className="basis-5/12">释义</span>
-              <HeadWrongNumber className="basis-2/12" sortType={sortType} setSortType={setSort} />
-              <span className="basis-2/12">词典</span>
+            <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 bg-zinc-50/80 px-3 py-2.5 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400 sm:px-5 sm:py-3">
+              <span className="basis-4/12 sm:basis-2/12">单词</span>
+              <span className="basis-4/12 sm:basis-5/12">释义</span>
+              <HeadWrongNumber className="basis-3/12 sm:basis-2/12" sortType={sortType} setSortType={setSort} />
+              <span className="hidden sm:block sm:basis-2/12">词典</span>
               <span className="basis-1/12 text-right">操作</span>
             </div>
 

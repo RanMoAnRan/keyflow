@@ -1,11 +1,13 @@
 import DesktopShell from './components/DesktopShell'
 import Loading from './components/Loading'
+import MobileSubPageShell from './components/MobileSubPageShell'
 import './index.css'
 import { ErrorBook } from './pages/ErrorBook'
 import GalleryPage from './pages/Gallery-N'
 import MobilePage from './pages/Mobile'
 import TypingPage from './pages/Typing'
 import {
+  loadAboutPage,
   loadAdminPage,
   loadAnalysisPage,
   loadArticleGalleryPage,
@@ -30,6 +32,7 @@ import 'react-app-polyfill/stable'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
+const AboutPage = lazy(loadAboutPage)
 const AnalysisPage = lazy(loadAnalysisPage)
 const LoginPage = lazy(() => import('./pages/Auth/Login'))
 const SignUpPage = lazy(() => import('./pages/Auth/SignUp'))
@@ -166,12 +169,79 @@ function Root() {
             <Route path="/payment" element={<Navigate to="/go-premium" replace />} />
             <Route path="/payment/*" element={<Navigate to="/go-premium" replace />} />
             <Route path="/share/*" element={<Navigate to="/go-premium" replace />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/mobile" element={<MobilePage />} />
             {isMobile ? (
               <>
-                <Route path="/go-premium" element={<PremiumPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/*" element={<Navigate to="/mobile" />} />
+                <Route
+                  path="/review"
+                  element={
+                    <MobileSubPageShell title="每日复习">
+                      <DailyReviewPage />
+                    </MobileSubPageShell>
+                  }
+                />
+                <Route
+                  path="/word-book"
+                  element={
+                    <MobileSubPageShell title="生词 / 熟词本">
+                      <WordBookPage />
+                    </MobileSubPageShell>
+                  }
+                />
+                <Route
+                  path="/error-book"
+                  element={
+                    <MobileSubPageShell title="错题本">
+                      <ErrorBook />
+                    </MobileSubPageShell>
+                  }
+                />
+                <Route
+                  path="/analysis"
+                  element={
+                    <MobileSubPageShell title="数据统计">
+                      <AnalysisPage />
+                    </MobileSubPageShell>
+                  }
+                />
+                <Route
+                  path="/year-review"
+                  element={
+                    <MobileSubPageShell title="年度回顾" backTo="/analysis">
+                      <YearReviewPage />
+                    </MobileSubPageShell>
+                  }
+                />
+                <Route
+                  path="/settings"
+                  element={
+                    <MobileSubPageShell title="偏好设置">
+                      <SettingsPage />
+                    </MobileSubPageShell>
+                  }
+                />
+                <Route
+                  path="/go-premium"
+                  element={
+                    <MobileSubPageShell title="会员中心">
+                      <PremiumPage />
+                    </MobileSubPageShell>
+                  }
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <MobileSubPageShell title="个人资料">
+                      <ProfilePage />
+                    </MobileSubPageShell>
+                  }
+                />
+                <Route path="/sentence" element={<Navigate to="/mobile?tab=sentence" replace />} />
+                <Route path="/article" element={<Navigate to="/mobile?tab=article" replace />} />
+                <Route path="/article/:id" element={<Navigate to="/mobile?tab=article" replace />} />
+                <Route path="/article-gallery" element={<Navigate to="/mobile?tab=article" replace />} />
+                <Route path="/*" element={<Navigate to="/mobile" replace />} />
               </>
             ) : (
               <Route element={<DesktopShell />}>

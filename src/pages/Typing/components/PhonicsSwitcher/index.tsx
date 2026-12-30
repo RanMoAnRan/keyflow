@@ -87,7 +87,7 @@ export default function PhonicsSwitcher() {
                       checked={hasPro && phonicsConfig.showPhonics}
                       onChange={togglePhonics}
                       disabled={!hasPro}
-                      className={`switch-root mt-0.5 shrink-0 ${!hasPro ? 'opacity-45 cursor-not-allowed' : ''}`}
+                      className={`switch-root mt-0.5 shrink-0 ${!hasPro ? 'cursor-not-allowed opacity-50' : ''}`}
                     >
                       <span aria-hidden="true" className="switch-thumb" />
                     </Switch>

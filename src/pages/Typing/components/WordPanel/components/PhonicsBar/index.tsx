@@ -11,12 +11,12 @@ import IconSparkles from '~icons/tabler/sparkles'
 
 const CHUNK_STYLE_MAP: Record<PhonicsChunkKind, string> = {
   vowel: 'border-orange-200/90 bg-orange-50/70 text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300',
-  vowel_team: 'border-orange-300/80 bg-orange-100/70 text-orange-800 dark:border-orange-500/40 dark:bg-orange-500/15 dark:text-orange-200',
-  r_controlled: 'border-amber-300/80 bg-amber-50/80 text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200',
+  vowel_team: 'border-orange-300/80 bg-orange-100/70 text-orange-800 dark:border-orange-500/40 dark:bg-orange-500/20 dark:text-orange-200',
+  r_controlled: 'border-amber-300/80 bg-amber-50/80 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-200',
   magic_e: 'border-orange-400/70 bg-orange-500/10 text-orange-700 dark:border-orange-400/40 dark:bg-orange-500/20 dark:text-orange-200',
   consonant_digraph: 'border-sky-200/90 bg-sky-50/75 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300',
   consonant_blend: 'border-sky-200/70 bg-sky-50/50 text-sky-700 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-300',
-  suffix: 'border-violet-200/90 bg-violet-50/75 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300',
+  suffix: 'border-violet-200/90 bg-violet-50/75 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/20 dark:text-violet-300',
   silent: 'border-dashed border-zinc-300 bg-zinc-50/70 text-zinc-400 dark:border-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-500',
   consonant: 'border-zinc-200/80 bg-zinc-50/80 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300',
 }

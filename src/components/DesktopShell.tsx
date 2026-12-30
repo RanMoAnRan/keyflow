@@ -18,6 +18,7 @@ import IconBookmark from '~icons/tabler/bookmark'
 import IconBooks from '~icons/tabler/books'
 import IconChartBar from '~icons/tabler/chart-bar'
 import IconCircleX from '~icons/tabler/circle-x'
+import IconCompass from '~icons/tabler/compass'
 import IconCrown from '~icons/tabler/crown'
 import IconHome from '~icons/tabler/home'
 import IconMoon from '~icons/tabler/moon'
@@ -206,7 +207,35 @@ export default function DesktopShell() {
             </div>
           )}
 
-          <div className="mt-auto pt-2">
+          <div className="mt-auto flex flex-col gap-0.5 pt-2">
+            <NavLink
+              to="/about"
+              onMouseEnter={() => preloadRoute('/about')}
+              onFocus={() => preloadRoute('/about')}
+              className={({ isActive }) =>
+                `group relative flex h-9 w-full items-center gap-2.5 rounded-lg border px-2.5 text-left text-[13px] font-medium transition-all duration-150 ${
+                  isActive
+                    ? 'border-zinc-200/90 bg-white text-zinc-950 shadow-[0_1px_2px_rgba(9,9,11,0.04)] dark:border-zinc-700/80 dark:bg-zinc-800/90 dark:text-zinc-50'
+                    : 'border-transparent text-zinc-600 hover:bg-zinc-200/50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-100'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <span aria-hidden className="absolute bottom-2 left-0 top-2 w-[2.5px] rounded-full bg-orange-600 dark:bg-orange-500" />
+                  )}
+                  <IconCompass
+                    className={`h-4 w-4 shrink-0 transition-colors ${
+                      isActive
+                        ? 'text-orange-600 dark:text-orange-400'
+                        : 'text-zinc-400 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200'
+                    }`}
+                  />
+                  <span className="truncate">产品介绍</span>
+                </>
+              )}
+            </NavLink>
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}

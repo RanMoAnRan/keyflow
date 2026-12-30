@@ -7,7 +7,7 @@ import { Fragment, useMemo } from 'react'
 const SYLLABLE_TONE_CLASSES = [
   'border-orange-200/90 bg-orange-50/75 text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300',
   'border-sky-200/90 bg-sky-50/75 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300',
-  'border-violet-200/90 bg-violet-50/75 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300',
+  'border-violet-200/90 bg-violet-50/75 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/20 dark:text-violet-300',
   'border-emerald-200/90 bg-emerald-50/75 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300',
 ]
 

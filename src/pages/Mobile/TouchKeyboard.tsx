@@ -17,6 +17,7 @@ export default function TouchKeyboard({
   onSkip,
   showSpace = true,
   punctuations = false,
+  extraKeys = [],
 }: {
   onKey: (key: string) => void
   onBackspace?: () => void
@@ -24,6 +25,7 @@ export default function TouchKeyboard({
   onSkip?: () => void
   showSpace?: boolean
   punctuations?: boolean
+  extraKeys?: string[]
 }) {
   const [shifted, setShifted] = useState(false)
 
@@ -102,6 +104,16 @@ export default function TouchKeyboard({
               空格
             </button>
           )}
+          {extraKeys.map((symbol) => (
+            <button
+              key={symbol}
+              type="button"
+              onClick={() => onKey(symbol)}
+              className="flex h-10 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white font-mono text-sm font-medium text-zinc-700 shadow-[0_1px_0_rgba(0,0,0,0.08)] active:scale-95 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+            >
+              {symbol}
+            </button>
+          ))}
           {punctuations && (
             <button
               type="button"

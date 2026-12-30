@@ -1,5 +1,5 @@
 .tab-content {
-  @apply flex w-full flex-col items-start justify-start overflow-y-auto px-6 pb-16 pt-2;
+  @apply flex w-full flex-col items-start justify-start overflow-y-auto px-4 pb-16 pt-2 sm:px-6;
 }
 
 .tab-content > * + * {
