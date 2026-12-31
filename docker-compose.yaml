@@ -1,7 +1,7 @@
 version: '3'
 
 services:
-  qwertylearner:
+  keyflow:
     build:
       context: .
       dockerfile: Dockerfile
